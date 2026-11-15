@@ -27,9 +27,9 @@ AI Agent
 ## Dotaz používaný nástrojem
 
 ```sql
-SELECT sku, name, category, price_eur, stock_quantity
+SELECT *
 FROM ukol2_demo.products
-ORDER BY name;
+LIMIT 20;
 ```
 
 Dotaz ponecháváme v režimu **Fixed**. Neprovádí zápis ani změnu databázových záznamů. Nástroj vrací všechny produkty a agent z nich odvozuje odpověď.
@@ -65,6 +65,9 @@ Celkem bylo v tabulce při testování **10 produktů** a všechny tři kontroln
 
 ## Soubor workflow
 
-Export aktuálního workflow z n8n se uloží do tohoto adresáře jako `skola-ai-product-agent.json`. Soubor je potřeba získat přímo z lokálního n8n (**Workflow menu → Download/Export**), aby odpovídal skutečně otestovanému řešení.
+- **[skola-ai-product-agent.json](skola-ai-product-agent.json)** – importovatelný n8n workflow (4 uzly: Chat Trigger → AI Agent, OpenAI model a Postgres Tool).
+- Export odpovídá místně otestovanému workflow. Před publikací byly odstraněny interní identifikátory instance, ID přihlašovacích údajů a ID webhooku. Odstraněn byl i chybný úvodní fragment ze systémové instrukce.
+- Soubor **neobsahuje API klíče ani hesla**. Po importu je potřeba nastavit vlastní OpenAI a PostgreSQL credentials.
+- Poslední test místní konfigurace: 3 ze 3 kontrolních dotazů úspěšné. Samotný publikovaný export nebyl po sanitizaci znovu importován a otestován.
 
-> Stav: Implementace a testování fungují. Výsledný workflow JSON je třeba ještě exportovat a nahrát do repozitáře.
+> Stav: Dokumentace, SQL seed a export workflow jsou uložené v GitHub repozitáři. Přesné oficiální zadání školy je potřeba ještě porovnat s odevzdáním.
