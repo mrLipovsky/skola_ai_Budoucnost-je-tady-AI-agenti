@@ -87,3 +87,43 @@ Najdi monitory a porovnej jejich ceny.
 - odevzdani je ve forme zdrojoveho kodu na GitHubu
 
 Poznamka: MCP by bylo mozne doplnit jako dalsi vrstvu pro standardizovane externi tooly. Pro tento ukol jsou pouzity nativni function tooly OpenAI Agents SDK, aby byl projekt jednoduchy, samostatny a snadno spustitelny.
+
+
+## Automaticke testy
+
+Projekt obsahuje dva typy testu:
+
+- `test_tools.py` overuje kalkulacku a SQLite databazove tooly bez volani LLM API.
+- `test_agent.py` pouziva oficialni `ScriptedModel` z OpenAI Agents SDK a deterministicky overuje cely agentni cyklus: model vyzada tool -> SDK tool vykona -> vysledek se vrati modelu -> model vytvori finalni odpoved.
+
+Spusteni:
+
+```bash
+pytest -v
+```
+
+Tyto testy nepotrebuji `OPENAI_API_KEY` ani API kredit.
+
+## Manualni end-to-end test s OpenAI
+
+Po nastaveni `OPENAI_API_KEY` spust:
+
+```bash
+python3 main.py
+```
+
+Doporuceny testovaci scenar:
+
+```text
+Ktere produkty momentalne nejsou skladem?
+Ktery notebook je nejlevnejsi a je skladem?
+Kolik stoji 3 kusy Monitor Office 24?
+Najdi monitory a porovnej jejich ceny.
+```
+
+Ocekavane hodnoty z ukazkove databaze:
+
+- mimo sklad: Notebook Travel 13 a USB-C Hub
+- nejlevnejsi notebook skladem: Notebook Study 14 za 599 EUR
+- 3x Monitor Office 24: 447 EUR
+- monitory: Monitor Office 24 za 149 EUR a Monitor Design 27 za 329 EUR
