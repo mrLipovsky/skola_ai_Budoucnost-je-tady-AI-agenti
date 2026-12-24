@@ -1,0 +1,18 @@
+# The settings of the API and the workers. No secrets here - the keys are Secrets.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+data:
+  # the AI gateway (ai-gateway repo, litellm/) on this Mac, seen from k3d on Podman.
+  # Docker Desktop: http://host.docker.internal:24000/v1 · a real cluster: your gateway's Service
+  LITELLM_BASE_URL: http://host.containers.internal:24000/v1
+  # an alias of the gateway - the gateway decides which engine answers
+  MODEL_NAME: unsloth-gemma4-e4b
+  REDIS_URL: redis://redis:6379/0
+  # no password in the URLs - psycopg reads it from PGPASSWORD (a Secret)
+  CHECKPOINT_URL: postgresql://logistics@postgres:5432/logistics
+  EVENTS_URL: postgresql://logistics@postgres:5432/logistics
+  # seconds until Redis gives an unfinished event to another worker. Longer than the
+  # longest run (graph.py: 3 plans x 60 s x 2 tries), or two workers run one event
+  VISIBILITY_TIMEOUT: "600"

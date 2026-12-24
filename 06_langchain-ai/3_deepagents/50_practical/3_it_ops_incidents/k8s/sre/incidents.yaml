@@ -1,0 +1,76 @@
+# The incident service: the alert receiver, the watcher and the agent in one pod.
+#
+# It is a Deployment, not a Job: alerts come at any time, and a person
+# approves a rollback minutes or hours later. Between the two, the paused run
+# waits in Postgres (the checkpointer), not in this pod. Replace the pod, and
+# the approval still works.
+#
+# One replica: the watcher and a running investigation live in this process.
+# Postgres keeps the rest. With two, the UNIQUE open_key in store.py still
+# allows only one incident per alert - but both pods would watch.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: incidents
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate                 # never two watchers at once, also not during an update
+  selector:
+    matchLabels:
+      app: incidents
+  template:
+    metadata:
+      labels:
+        app: incidents
+    spec:
+      serviceAccountName: sre-agent  # rbac.yaml: read in sre-demo, patch the one Deployment there
+      containers:
+        - name: incidents
+          image: localhost/sre-incidents:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: agent-settings     # LITELLM_BASE_URL, DEEPAGENTS_MODEL
+            - secretRef:
+                name: model-api-key      # LITELLM_API_KEY
+          env:
+            - name: PORT
+              value: "8000"
+            - name: DATABASE_URL         # no password in the URL - psycopg reads PGPASSWORD
+              value: postgresql://sre@postgres:5432/sre
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+          volumeMounts:
+            - name: tmp                  # the root filesystem is read-only
+              mountPath: /tmp
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 768Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: incidents
+spec:
+  selector:
+    app: incidents
+  ports:
+    - port: 8000

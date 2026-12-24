@@ -1,0 +1,21 @@
+MERIDIAN CNC SERVICES
+Zone Industrielle Nord, 68000 Colmar, France
+
+                    INVOICE  INV-2207
+
+Invoice date:  2026-08-01
+Terms:         Net 30
+
+Customer:  Helix Robotics s.r.o.
+           Purkynova 649/127, 612 00 Brno, Czech Republic
+
+  Machined motor mount, 5-axis      qty 150   @  19.80   =  2,970.00
+  Deburring and finishing           qty 150   @   3.10   =    465.00
+  First article inspection report   qty   1   @ 220.00   =    220.00
+
+                                       Subtotal      3,655.00
+                                       Tax               0.00
+                                       Total USD     3,655.00
+
+Note: PO number was not supplied at time of order - please advise
+      so we can reference it on future invoices.

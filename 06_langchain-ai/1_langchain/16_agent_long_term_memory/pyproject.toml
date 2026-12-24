@@ -1,0 +1,14 @@
+[project]
+name = "16-agent-long-term-memory"
+version = "0.1.0"
+description = "LangChain agent with long-term memory: a store with facts per user, shared by all threads"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain[openai]>=1.4.7",
+    "langgraph>=1.2.16",
+    "langgraph-checkpoint-postgres>=3.2.0",
+    "psycopg[binary,pool]>=3.3.6",
+    "python-dotenv>=1.1.0",
+    "sentence-transformers>=6.2.0",
+]

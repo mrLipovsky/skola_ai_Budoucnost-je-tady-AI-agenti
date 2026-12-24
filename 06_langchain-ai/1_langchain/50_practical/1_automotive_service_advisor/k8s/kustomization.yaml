@@ -1,0 +1,20 @@
+# Everything of the automotive example, in its own namespace:
+#   kubectl apply -k k8s/        (kustomize is built into kubectl)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: auto
+resources:
+  - namespace.yaml
+  - secrets.yaml
+  - postgres.yaml
+  - agent-settings.yaml
+  - rbac.yaml
+  - backend.yaml
+  - frontend.yaml
+# The Job is NOT applied here. Its YAML goes into a ConfigMap, the backend reads
+# it and creates one Job per customer request. Change the file, apply again,
+# and the next Job uses it - no new backend image.
+configMapGenerator:
+  - name: agent-job
+    files:
+      - agent-job.yaml

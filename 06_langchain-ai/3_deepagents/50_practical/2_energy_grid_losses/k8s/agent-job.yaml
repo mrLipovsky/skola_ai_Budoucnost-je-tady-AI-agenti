@@ -1,0 +1,58 @@
+# One question = one Job. The pod runs the deep agent - but never the model's code.
+# For that it creates its own sandbox Pod (sandbox-pod.yaml) and sends commands into it.
+# Exit code 0 = the Job is Complete. Any other exit code = a failure, and the Job tries again.
+#
+# The backend (jobs.py) reads this file and adds QUESTION, INPUT_URL,
+# PROGRESS_URL, RESULT_URL and RESULT_TOKEN to the env. Ask from the UI.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: grid-analyst-     # Kubernetes adds a random suffix: one name per analysis
+  labels:
+    app: grid-analyst
+spec:
+  backoffLimit: 1                # a second try, then the Job is Failed. A try costs minutes of GPU.
+  activeDeadlineSeconds: 1800    # an analysis takes 2 to 10 minutes - stop a lost run after 30
+  ttlSecondsAfterFinished: 3600  # delete the Job and its pod 1 hour after the end
+  template:
+    metadata:
+      labels:
+        app: grid-analyst
+    spec:
+      restartPolicy: Never       # a failed pod stays for its logs; the Job starts a new pod
+      serviceAccountName: analyst  # rbac.yaml: may create, exec into and delete Pods - nothing else
+      containers:
+        - name: analyst
+          image: localhost/grid-analyst:1.0
+          imagePullPolicy: IfNotPresent  # the nodes have it (k3d image import), no registry
+          envFrom:
+            - configMapRef:
+                name: agent-settings     # LITELLM_BASE_URL, DEEPAGENTS_MODEL
+            - secretRef:
+                name: model-api-key      # LITELLM_API_KEY
+          env:
+            - name: SANDBOX_RUNNER       # sandbox.py: a Pod, not a local container
+              value: kubernetes
+            - name: SANDBOX_TEMPLATE
+              value: /etc/sandbox/sandbox-pod.yaml
+            - name: POD_NAME             # the sandbox names this pod as its owner, so it is
+              valueFrom:                 # deleted with it (the downward API fills these in)
+                fieldRef: {fieldPath: metadata.name}
+            - name: POD_UID
+              valueFrom:
+                fieldRef: {fieldPath: metadata.uid}
+          volumeMounts:
+            - name: sandbox-pod
+              mountPath: /etc/sandbox
+              readOnly: true
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {memory: 768Mi}      # the model runs elsewhere, the code in the sandbox
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+      volumes:
+        - name: sandbox-pod
+          configMap:
+            name: sandbox-pod            # kustomization.yaml: no hash suffix, so this name holds

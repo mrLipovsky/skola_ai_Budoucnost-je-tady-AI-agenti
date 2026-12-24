@@ -1,0 +1,6 @@
+.env
+__pycache__/
+# Rebuildable from seed.py - but the Qdrant index IS committed (see README),
+# because rebuilding it needs LM Studio and the point is that lesson 1 runs.
+support.db
+qdrant_db/.lock

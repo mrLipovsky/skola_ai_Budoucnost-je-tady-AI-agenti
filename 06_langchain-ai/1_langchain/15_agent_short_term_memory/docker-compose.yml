@@ -1,0 +1,29 @@
+# One Postgres for lesson 15 (checkpointer) and lesson 16 (store).
+# Pin the project name, so both lessons use the same container and volume.
+name: langchain-memory
+
+services:
+  postgres:
+    # postgres 18 + the pgvector extension. The checkpointer runs on plain
+    # postgres:18. The store in lesson 16 needs pgvector for semantic search.
+    image: pgvector/pgvector:pg18
+    container_name: langchain-memory-postgres
+    ports:
+      - "5436:5432" # 5432-5435 and 5439 are taken by other lessons on this Mac
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Heslo_1234
+      POSTGRES_DB: memory
+    volumes:
+      # postgres:18 sets PGDATA to /var/lib/postgresql/18/docker and declares
+      # the volume one level up, so mount /var/lib/postgresql (NOT .../data).
+      - postgres_data:/var/lib/postgresql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d memory"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

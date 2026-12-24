@@ -1,0 +1,99 @@
+{
+  "name": "3_1_2_Postgres_Select",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-440, -80],
+      "id": "809b797b-2681-4d14-97f8-4b34b61600fe",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "products",
+          "mode": "list",
+          "cachedResultName": "products"
+        },
+        "limit": 10,
+        "sort": {
+          "values": [
+            {
+              "column": "price",
+              "direction": "DESC"
+            }
+          ]
+        },
+        "options": {
+          "outputColumns": ["id", "sku", "name", "brand", "price", "rating"]
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [-220, -80],
+      "id": "3f04555d-4c69-47a9-bfc9-2338bee05016",
+      "name": "Postgres",
+      "credentials": {
+        "postgres": {
+          "id": "5twCMZ7n6HKzKHgv",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "console.log($input.all())\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, -80],
+      "id": "96d855c5-fd8a-4a97-a7bd-081fea87635b",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ec549834-1cc5-4faa-9e40-915aa6762f7b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "41d606a1a24293c789026869c85829c359b37aa1d75ba26c221717836b27fec2"
+  },
+  "id": "qVHYXz3hi6CvjSOk",
+  "tags": []
+}

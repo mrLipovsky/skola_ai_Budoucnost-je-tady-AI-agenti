@@ -1,0 +1,19 @@
+# The Traefik dashboard. K3s turns it on (--api.dashboard=true) but does not
+# publish it. This route serves it on Traefik's own port 8080, not on
+# port 8088, so the apps never show it:
+#   kubectl apply -f traefik-dashboard.yaml
+#   kubectl -n kube-system port-forward deploy/traefik 9000:8080
+#   open http://localhost:9000/dashboard/
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: traefik-dashboard
+  namespace: kube-system
+spec:
+  entryPoints: [traefik]          # port 8080 in the Traefik pod
+  routes:
+    - match: PathPrefix(`/dashboard`) || PathPrefix(`/api`)
+      kind: Rule
+      services:
+        - name: api@internal      # the dashboard and its API, inside Traefik
+          kind: TraefikService

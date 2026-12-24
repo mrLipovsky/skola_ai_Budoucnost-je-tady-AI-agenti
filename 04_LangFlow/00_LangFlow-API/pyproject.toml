@@ -1,0 +1,10 @@
+[project]
+name = "00-langflow-api"
+version = "0.1.0"
+description = "CLI to import, delete, and backup LangFlow flows via the LangFlow API"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+]

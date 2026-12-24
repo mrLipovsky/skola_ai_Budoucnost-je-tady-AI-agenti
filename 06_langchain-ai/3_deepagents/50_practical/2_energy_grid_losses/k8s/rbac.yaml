@@ -1,0 +1,60 @@
+# Two identities, each with only what it needs.
+#
+# grid-ops (the backend) creates the analyst Jobs - only Jobs.
+# analyst  (each Job's pod) creates ONE sandbox Pod, runs commands in it
+#          (pods/exec) and deletes it - only Pods, only in this namespace.
+# The sandbox itself gets no identity at all (automountServiceAccountToken: false).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: grid-ops
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: run-agent-jobs
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs", "jobs/status"]
+    verbs: ["create", "get", "list", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: grid-ops-run-agent-jobs
+subjects:
+  - kind: ServiceAccount
+    name: grid-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: run-agent-jobs
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: analyst
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: run-sandboxes
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["create", "get", "delete"]
+  - apiGroups: [""]
+    resources: ["pods/exec"]   # the websocket of `exec` asks for both
+    verbs: ["create", "get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: analyst-run-sandboxes
+subjects:
+  - kind: ServiceAccount
+    name: analyst
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: run-sandboxes

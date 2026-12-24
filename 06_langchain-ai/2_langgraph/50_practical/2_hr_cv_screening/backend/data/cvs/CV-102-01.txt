@@ -1,0 +1,20 @@
+Name: Petra Svobodova
+Email: petra.svobodova@example.cz
+Phone: +420 604 555 201
+Born: 1991
+Nationality: Czech
+Marital status: married
+Photo: attached
+
+SUMMARY
+QA automation engineer, 6 years. I test software that moves real hardware.
+
+EXPERIENCE
+2021 - now   Test Automation Engineer, Brakes & Co (automotive supplier), Pilsen
+             pytest framework for brake controller firmware on hardware-in-the-loop rigs.
+             Tests run in GitLab CI on every merge request.
+2019 - 2021  QA Engineer, ShopFlow, Prague
+             Playwright end-to-end tests, Locust load tests.
+
+LANGUAGES
+Czech (native), English (C1)

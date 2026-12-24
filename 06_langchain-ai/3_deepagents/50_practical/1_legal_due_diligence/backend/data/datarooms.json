@@ -1,0 +1,29 @@
+{
+  "DR-1": {
+    "target": "Pragosoft a.s.",
+    "deal": "Morava Capital Partners buys 100% of the shares of Pragosoft a.s., a Prague retail analytics SaaS company.",
+    "buyer_note": "Morava Capital already owns two retail software companies in Germany and Austria.",
+    "closing": "2027-01-31",
+    "index": [
+      "CUS-01_bohemia_retail_msa.txt",
+      "CUS-02_danube_bank_msa.txt",
+      "CUS-03_tatra_foods_order.txt",
+      "EMP-01_cto_employment.txt",
+      "LIC-01_geocore_licence.txt",
+      "NDA-01_kepler_analytics_nda.txt",
+      "RES-01_alpen_partners_reseller.txt",
+      "SUP-01_cloudnine_hosting.txt"
+    ]
+  },
+  "DR-2": {
+    "target": "Labe Robotics s.r.o.",
+    "deal": "Morava Capital Partners buys 70% of the shares of Labe Robotics s.r.o., a maker of welding robot cells.",
+    "buyer_note": "Morava Capital owns no other robotics or automotive company.",
+    "closing": "2027-03-31",
+    "index": [
+      "CUS-01_elbe_automotive_supply.txt",
+      "EMP-01_managing_director.txt",
+      "SUP-01_servotech_components.txt"
+    ]
+  }
+}

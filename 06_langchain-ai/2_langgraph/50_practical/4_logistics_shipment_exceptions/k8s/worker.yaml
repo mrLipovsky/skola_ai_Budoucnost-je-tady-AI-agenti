@@ -1,0 +1,58 @@
+# The queue workers: the same image as the API, a different command. They take
+# events from Redis and run the graph. No Service - nobody calls a worker; the
+# worker calls Redis. More events: more replicas (by hand, or KEDA on the queue length).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      # kubectl delete pod / a rollout sends SIGTERM: Celery stops taking new events and
+      # finishes the running ones. Give it the time of a long run before SIGKILL.
+      terminationGracePeriodSeconds: 180
+      # wait for Redis first: a worker that starts before Redis connects later and says
+      # "ready", but takes no message (measured 2026-10-25 on the first deploy)
+      initContainers:
+        - name: wait-for-redis
+          image: localhost/logistics-backend:1.0
+          imagePullPolicy: IfNotPresent
+          command: ["/app/.venv/bin/python", "-c",
+                    "import os, time, redis\nwhile True:\n    try:\n        redis.Redis.from_url(os.environ['REDIS_URL']).ping(); break\n    except redis.ConnectionError:\n        print('waiting for Redis', flush=True); time.sleep(2)"]
+          envFrom:
+            - configMapRef:
+                name: settings
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+      containers:
+        - name: worker
+          image: localhost/logistics-backend:1.0
+          imagePullPolicy: IfNotPresent
+          # 2 threads per pod x 2 pods = at most 4 model calls at the same time
+          command: ["/app/.venv/bin/celery", "-A", "worker", "worker",
+                    "--pool", "threads", "--concurrency", "2", "--loglevel", "info"]
+          envFrom:
+            - configMapRef:
+                name: settings
+            - secretRef:
+                name: model-api-key       # LITELLM_API_KEY - only the workers call the model
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}       # the model runs elsewhere - the worker itself is small
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false

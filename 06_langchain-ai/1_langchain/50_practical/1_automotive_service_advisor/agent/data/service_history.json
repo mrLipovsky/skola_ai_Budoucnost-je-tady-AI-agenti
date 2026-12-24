@@ -1,0 +1,11 @@
+{
+  "3VV2B7AX8KM123456": {
+    "owner": "Jana Novakova",
+    "last_mileage_km": 84210,
+    "completed_recalls": ["18V824000", "19V188000"],
+    "visits": [
+      {"date": "2025-04-11", "mileage_km": 71400, "work": "Annual service, brake fluid"},
+      {"date": "2025-10-02", "mileage_km": 84210, "work": "Winter tyres, recall 19V188000 (rear coil springs)"}
+    ]
+  }
+}

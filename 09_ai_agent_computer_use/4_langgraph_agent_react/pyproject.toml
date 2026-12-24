@@ -1,0 +1,18 @@
+[project]
+name = "langgraph-agent-react-computer-use"
+version = "0.2.0"
+description = "ReAct computer-use agent: LangGraph + MCP 2026-07-28 + a local model behind LiteLLM"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    # The [mcp] extra brings langchain.mcp (MCPAdapter, beta) on fastmcp 4.x /
+    # mcp 2.x - it speaks the 2026-07-28 protocol of ../2_mcp_cu_server.
+    "langchain[mcp,openai]>=1.4.7",
+    "langgraph>=1.2.10",
+    "httpx>=0.28,<1",
+    "pillow>=11.0.0",
+    "python-dotenv>=1.1.0",
+]
+
+# No pyautogui here. Version_2's Plan-Execute agent depended on it as a
+# fallback for a tool the server did not have; the server has it now.

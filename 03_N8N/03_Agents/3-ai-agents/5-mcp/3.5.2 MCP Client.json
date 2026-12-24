@@ -1,0 +1,130 @@
+{
+  "name": "3.5.2 MCP Client",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "730f718d-cec7-4e19-8e75-c7ff3a9c1e8b",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d4c1f77b-0219-46b8-878d-414a2b73d4e2"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistant. Your tools come from an MCP server. Use them to answer, also for simple math, and say which tool you used."
+        }
+      },
+      "id": "c0050c9e-76fc-4caa-91b4-20272b53a341",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {}
+      },
+      "id": "1fc8a445-12fd-4d52-969c-8e3c118bbe98",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        120,
+        240
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "hEpuRg0PpPg5e5lU",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://host.docker.internal:8002/mcp",
+        "serverTransport": "httpStreamable",
+        "options": {}
+      },
+      "id": "30906693-2dbe-46aa-b723-128b5e2e0777",
+      "name": "MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Prompts\n\nWhat is 2 + 3?\n\nAdd 1234 and 4321.\n\nWhich process id does the MCP server run as?\n\n## How it works\n\nThe agent gets ALL its tools (`add`, `server_pid`) from the MCP lesson server `02_MCP/v2/1_BASICS/1_transports/2_mcpserver`. Start it first:\n\n`uv run python server.py --http`\n\nn8n runs in a container, so the URL is `http://host.docker.internal:8002/mcp`. Not `localhost`: that is the container itself. Not your LAN IP: the server listens on 127.0.0.1 only.\n\nThe server allows the Host `host.docker.internal` (`TRANSPORT_SECURITY` in server.py). Without it the server answers 421, and n8n shows \"Could not connect to your MCP server\".\n\nTo use n8n's own MCP server instead (workflow **3.5.1 MCP Server**), set the URL to `http://localhost:5678/mcp/n8n-course-tools`.",
+        "height": 640,
+        "width": 480
+      },
+      "id": "50c5dcae-9325-46e3-bad3-58108db933fc",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -60
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

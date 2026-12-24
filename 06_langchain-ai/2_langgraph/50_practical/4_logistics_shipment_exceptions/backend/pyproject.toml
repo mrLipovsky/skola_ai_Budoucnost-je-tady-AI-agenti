@@ -1,0 +1,18 @@
+[project]
+name = "lg50-4-logistics-shipment-exceptions"
+version = "0.1.0"
+description = "Practical LangGraph: carrier exceptions through a Celery + Redis queue - plan, check in code, loop, escalate (interrupt) - CLI, webhook API and worker"
+readme = "../README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "celery[redis]>=5.6.3",
+    "fastapi>=0.161.1",
+    "langchain[openai]>=1.4.7",
+    "langgraph>=1.2.16",
+    "langgraph-checkpoint-postgres>=3.2.0",
+    "langgraph-checkpoint-sqlite>=3.1.2",
+    "psycopg-pool>=3.3.3",
+    "psycopg[binary]>=3.3.6",
+    "python-dotenv>=1.1.0",
+    "uvicorn>=0.54.0",
+]

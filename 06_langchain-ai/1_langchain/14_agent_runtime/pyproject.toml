@@ -1,0 +1,10 @@
+[project]
+name = "14-agent-runtime"
+version = "0.1.0"
+description = "Agent runtime: context_schema + invoke(context=...), read through ToolRuntime and @dynamic_prompt"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain[openai]>=1.4.7",
+    "python-dotenv>=1.1.0",
+]

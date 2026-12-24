@@ -1,0 +1,8 @@
+[project]
+name = "50-2-store-mcp-server"
+version = "0.1.0"
+description = "Peak & Trail storefront MCP server (catalog, policies, cart)"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastmcp==4.1.0",
+]

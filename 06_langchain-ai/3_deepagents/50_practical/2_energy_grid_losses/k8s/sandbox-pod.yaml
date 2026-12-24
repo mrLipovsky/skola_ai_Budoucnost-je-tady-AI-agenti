@@ -1,0 +1,48 @@
+# The box for the MODEL'S code. One per analysis, created by the Job's pod (sandbox.py),
+# which also adds an ownerReference to itself: delete the Job and this Pod goes too.
+#
+# What the code in here cannot do:
+#   reach any network       - sandbox-policy.yaml (k3s enforces NetworkPolicy)
+#   talk to Kubernetes      - no ServiceAccount token in the pod
+#   become root, write /    - runAsNonRoot, readOnlyRootFilesystem
+#   eat the node            - 1 CPU, 1 GiB, 256 processes
+#   run forever             - activeDeadlineSeconds: 30 minutes, then Kubernetes stops it
+apiVersion: v1
+kind: Pod
+metadata:
+  generateName: grid-sandbox-
+  labels:
+    app: grid-sandbox            # sandbox-policy.yaml selects this label
+spec:
+  automountServiceAccountToken: false
+  enableServiceLinks: false      # no env vars that name the other Services
+  restartPolicy: Never
+  activeDeadlineSeconds: 1800
+  containers:
+    - name: sandbox
+      image: localhost/grid-sandbox:1.0
+      imagePullPolicy: IfNotPresent
+      resources:
+        requests: {cpu: 250m, memory: 256Mi}
+        limits: {cpu: "1", memory: 1Gi}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: workspace
+          mountPath: /workspace
+        - name: tmp
+          mountPath: /tmp
+  securityContext:
+    fsGroup: 10001               # the emptyDirs belong to the sandbox user
+  volumes:
+    - name: workspace
+      emptyDir:
+        sizeLimit: 200Mi
+    - name: tmp
+      emptyDir:
+        sizeLimit: 50Mi

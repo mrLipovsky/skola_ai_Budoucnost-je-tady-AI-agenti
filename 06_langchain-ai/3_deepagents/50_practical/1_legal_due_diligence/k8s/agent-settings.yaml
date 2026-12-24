@@ -1,0 +1,11 @@
+# The settings of every reviewer Job. No secrets here - the API key is a Secret.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-settings
+data:
+  # the AI gateway (ai-gateway repo, litellm/) on this Mac, seen from k3d on Podman.
+  # Docker Desktop: http://host.docker.internal:24000/v1 · a real cluster: your gateway's Service
+  LITELLM_BASE_URL: http://host.containers.internal:24000/v1
+  # an alias of the gateway - the gateway decides which engine answers
+  DEEPAGENTS_MODEL: unsloth-gemma4-26b

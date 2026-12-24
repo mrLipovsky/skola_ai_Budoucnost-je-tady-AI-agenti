@@ -1,0 +1,29 @@
+# The local cluster for all practical examples (1_langchain and 2_langgraph):
+#   k3d cluster create --config cluster.yaml
+# Every node is a container on your Docker or Podman.
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: langchain-agents          # the kubectl context is k3d-langchain-agents
+subnet: "10.89.100.0/24"          # k3d gives the server a fixed IP, so a stop and a start keep it
+servers: 1                       # the control plane
+agents: 2                         # 2 worker nodes, so pods spread over 3 nodes
+image: docker.io/rancher/k3s:v1.36.4-k3s1
+ports:
+  - port: 8088:80                 # localhost:8088 → Traefik, the Ingress of k3s
+    nodeFilters:
+      - loadbalancer
+options:
+  k3d:
+    wait: true                    # return only when the cluster answers
+    timeout: "300s"
+  kubeconfig:
+    updateDefaultKubeconfig: true # add the cluster to ~/.kube/config
+    switchCurrentContext: true    # and make it the current context
+  runtime:
+    labels:                       # Podman Desktop and Docker Desktop show the 4 containers as one group
+      - label: com.docker.compose.project=langchain-agents
+        nodeFilters:
+          - server:*
+          - agent:*
+          - loadbalancer

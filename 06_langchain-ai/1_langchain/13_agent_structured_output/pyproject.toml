@@ -1,0 +1,11 @@
+[project]
+name = "13-agent-structured-output"
+version = "0.1.0"
+description = "Agent with structured output: create_agent(..., response_format=Schema)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain[openai]>=1.4.7",
+    "python-dotenv>=1.1.0",
+    "yfinance>=0.2.66",
+]

@@ -1,0 +1,21 @@
+[project]
+name = "mcp-tools-server"
+version = "0.2.0"
+description = "MCP v2 (2026-07-28) server with the tools the custom agent framework uses"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    # MCP v2 = the official SDK 2.x. It brings Starlette and uvicorn itself.
+    "mcp==2.3.0",
+    "httpx>=0.28.1",
+    "tavily-python>=0.8.5",
+    "python-dotenv>=1.2.4",
+    # Not used by the server. The python_repl tool runs code with THIS
+    # interpreter, so these are the libraries the agent's scripts can import.
+    # Gemma reaches for pandas and requests in every data task. Without them
+    # each download script fails with ModuleNotFoundError.
+    "numpy>=2.3.0",
+    "pandas>=2.3.0",
+    "matplotlib>=3.10.0",
+    "requests>=2.32.0",
+]

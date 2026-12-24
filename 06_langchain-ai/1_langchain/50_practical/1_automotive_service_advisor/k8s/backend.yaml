@@ -1,0 +1,66 @@
+# The service desk's web server. No agent and no model inside: it starts one
+# Job per request (rbac.yaml) and stores the requests and the answers in Postgres.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 2                       # a Job's answer can reach any pod: the requests are in Postgres
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      serviceAccountName: service-desk
+      containers:
+        - name: backend
+          image: localhost/service-desk-backend:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: JOB_RUNNER             # jobs.py: one Kubernetes Job per request
+              value: kubernetes
+            - name: JOB_TEMPLATE           # agent-job.yaml, from the ConfigMap below
+              value: /etc/agent-job/agent-job.yaml
+            - name: CALLBACK_URL           # where a Job sends its RepairOrder: this Service
+              value: http://backend:8000
+            - name: DATABASE_URL           # no password in the URL - psycopg reads PGPASSWORD
+              value: postgresql://auto@postgres:5432/auto
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+          volumeMounts:
+            - name: agent-job
+              mountPath: /etc/agent-job
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+      volumes:
+        - name: agent-job
+          configMap:
+            name: agent-job                # kustomize adds a hash suffix and fixes this name
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 8000

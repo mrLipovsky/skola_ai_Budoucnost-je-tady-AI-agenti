@@ -1,0 +1,10 @@
+# The agent's side, all in the namespace sre.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sre
+resources:
+  - secrets.yaml
+  - postgres.yaml
+  - agent-settings.yaml
+  - incidents.yaml
+  - frontend.yaml

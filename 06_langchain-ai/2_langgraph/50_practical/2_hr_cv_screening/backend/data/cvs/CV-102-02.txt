@@ -1,0 +1,19 @@
+Name: Jakub Dvorak
+Email: jakub.dvorak@example.cz
+Phone: +420 609 555 202
+Born: 1993
+Nationality: Czech
+Marital status: single
+Photo: none
+
+SUMMARY
+Tester for 6 years: 4 years manual, then 2 years of automation.
+
+EXPERIENCE
+2024 - now   Test Automation Engineer, InsurTech CZ, Brno
+             Selenium tests in Java with TestNG, run nightly in Jenkins.
+2020 - 2024  Manual Tester, InsurTech CZ
+             Test cases in TestRail, exploratory testing.
+
+LANGUAGES
+Czech (native), English (B2)

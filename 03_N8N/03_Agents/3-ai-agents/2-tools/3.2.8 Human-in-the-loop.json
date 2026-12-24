@@ -1,0 +1,242 @@
+{
+  "name": "3.2.8 Human-in-the-loop",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "id": "88a0dc03-77e4-4649-aa9b-ce6cccea5eb7",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "19dccd74-974e-405b-9487-2415ce6fcef1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a catalog assistant for an online shop.\n\nTools:\n- \"Wikipedia\": look up general facts. No approval needed.\n- \"Add product\": adds a product to the n8n_products demo table. A human must approve every call.\n\nIf the human denies \"Add product\", do not try again. Tell the user that the product was not added and ask what to change."
+        }
+      },
+      "id": "e7f9bcf2-164a-4b76-a651-3ff247aae742",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {}
+      },
+      "id": "c8f40674-b0fc-4265-b8b1-f6a3743ab6bd",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        100,
+        240
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "hEpuRg0PpPg5e5lU",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "d5692e5b-12bc-44a7-83c4-8b471c4236d2",
+      "name": "Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "24078dba-c726-48cd-95d5-d573a616a1bb",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        380,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "message": "=The agent wants to run **{{ $tool.name }}** with this input:\n\n{{ JSON.stringify($tool.parameters, null, 2) }}\n\nDo you approve?",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {}
+      },
+      "id": "bb52232c-cf74-478e-80a4-b10f1239c5d1",
+      "name": "Ask for approval",
+      "type": "@n8n/n8n-nodes-langchain.chatHitlTool",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Add a new product to the n8n_products demo table. It never writes to the shop table products.",
+        "operation": "executeQuery",
+        "query": "CREATE TABLE IF NOT EXISTS n8n_products (\n  id          SERIAL PRIMARY KEY,\n  title       VARCHAR(255) NOT NULL,\n  description TEXT,\n  price       NUMERIC(10, 2) NOT NULL,\n  created_at  TIMESTAMP DEFAULT now()\n);\nINSERT INTO n8n_products (title, description, price)\nVALUES ($1, $2, $3)\nRETURNING id, title, price;",
+        "options": {
+          "queryReplacement": "={{ [ $fromAI('title', 'Product name', 'string'), $fromAI('description', 'One-sentence product description', 'string'), $fromAI('price', 'Price in USD, for example 19.99', 'number') ] }}"
+        }
+      },
+      "id": "f116d5fc-c711-4016-ad63-c0b6063c6c89",
+      "name": "Add product",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.8,
+      "position": [
+        560,
+        620
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "5twCMZ7n6HKzKHgv",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output }}",
+        "waitUserReply": false,
+        "options": {}
+      },
+      "id": "a1879092-2b37-446b-92a4-38008ca79182",
+      "name": "Respond to Chat",
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Prompts\n\nAdd a product \"Trail Running Socks\" for 12.99 USD.\n\nWho invented the bicycle? Then add a product named after him for 99 USD.\n\n## How it works\n\n- **Add product** is connected to **Ask for approval**, not to the agent.\n- Before the tool runs, the chat shows Approve / Decline.\n- **Wikipedia** runs without approval.\n- The chat trigger uses **Response Mode: Using Response Nodes**, so the answer goes out through **Respond to Chat**.",
+        "height": 440,
+        "width": 440
+      },
+      "id": "73dacb86-b69b-45f5-8fcf-b34ec5c7e27a",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -60
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for approval": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add product": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ask for approval",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

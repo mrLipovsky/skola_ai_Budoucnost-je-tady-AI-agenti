@@ -1,0 +1,20 @@
+Name: Tomas Cerny
+Email: tomas.cerny@example.cz
+Phone: +420 602 555 204
+Born: 2003
+Nationality: Czech
+Marital status: single
+Photo: attached
+
+SUMMARY
+Computer science student, looking for my first full-time QA role.
+
+EXPERIENCE
+2025         QA Intern (3 months), GameDev Studio, Pilsen
+             Wrote my first pytest tests for the save-game service.
+
+EDUCATION
+University of West Bohemia, Computer Science (graduating 2027)
+
+LANGUAGES
+Czech (native), English (B2)

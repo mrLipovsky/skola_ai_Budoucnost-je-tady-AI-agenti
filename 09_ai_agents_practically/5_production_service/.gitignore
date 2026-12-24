@@ -1,0 +1,6 @@
+.env
+__pycache__/
+support.db
+checkpoints.sqlite*
+qdrant_db/.lock
+evals/report.md

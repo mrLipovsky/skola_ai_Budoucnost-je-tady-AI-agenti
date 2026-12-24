@@ -1,0 +1,43 @@
+# The night run: every night at 02:00 Prague time, a Job triages every open alert.
+# A run that wants to block a card is saved in Postgres and the Job goes on -
+# it ends when every alert has an outcome. The analyst answers in the morning.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: night-triage
+spec:
+  schedule: "0 2 * * *"
+  timeZone: Europe/Prague
+  concurrencyPolicy: Forbid          # never two night runs at the same time
+  successfulJobsHistoryLimit: 3      # keep the last 3 Jobs (and their logs)
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2                # exit code 1 -> 2 more tries; done alerts are skipped
+      activeDeadlineSeconds: 1800    # stop the whole run after 30 minutes
+      ttlSecondsAfterFinished: 86400 # delete a finished Job after a day
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: night-run
+              image: localhost/fraud-backend:1.0
+              imagePullPolicy: IfNotPresent
+              command: ["/app/.venv/bin/python", "night_run.py"]
+              envFrom:
+                - configMapRef:
+                    name: settings
+                - secretRef:
+                    name: model-api-key   # LITELLM_API_KEY
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres
+                      key: password
+              resources:
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {memory: 512Mi}
+              securityContext:
+                runAsNonRoot: true
+                allowPrivilegeEscalation: false

@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- non-blocking: the deck renders at once offline; installed fonts are used when this cannot load -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-deck="Deep Agents">
+
+<!-- shared arrow heads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker>
+    <marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B4FE0"/></marker>
+    <marker id="ah-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F0603C"/></marker>
+    <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1B8A4B"/></marker>
+    <marker id="ah-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C8352B"/></marker>
+  </defs>
+</svg>
+
+<div class="stage">
+
+<!-- ================================================================== INTRO -->
+
+<section class="slide cover" data-section="Intro" data-title="Deep Agents">
+  <div>
+    <div class="eyebrow">AI Agents Course · Version 3 · 06 · Deep Agents</div>
+    <h1 class="cover-title">Deep Agents<span>A harness for long tasks</span></h1>
+    <p class="cover-sub">LangGraph ended with the limits of a graph on a long task. Deep Agents resolves them: the agent <b>writes its own plan</b>, keeps notes in <b>files</b>, and sends work to <b>sub-agents</b> with their own context. Part 3 of 3.</p>
+    <div class="chips">
+      <span class="chip">deepagents 0.7.34</span>
+      <span class="chip">Gemma 4 26B-A4B · LiteLLM · local</span>
+      <span class="chip">7 lessons</span>
+      <span class="chip">6 code stops</span>
+    </div>
+    <p class="hint">Press <kbd>→</kbd> to start · <kbd>P</kbd> presenter window · <kbd>?</kbd> all keys</p>
+  </div>
+  <svg viewBox="0 0 640 600" width="640" height="600" aria-label="A deep agent in the middle; a to-do list and files above it; two sub-agents with their own context below it">
+    <path class="dg-line a" d="M222,250 L140,174" marker-end="url(#ah-a)"/>
+    <path class="dg-line a" d="M418,250 L500,174" marker-end="url(#ah-a)"/>
+    <path class="dg-line o flow" d="M262,350 L160,466"/>
+    <path class="dg-line o flow" d="M378,350 L480,466"/>
+    <circle r="6" class="dot-o"><animateMotion dur="2.4s" repeatCount="indefinite" path="M262,350 L160,466"/></circle>
+    <circle r="6" class="dot-o"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M378,350 L480,466"/></circle>
+    <rect class="dg-box soft" x="0" y="20" width="260" height="150" rx="14"/>
+    <text class="dg-t" x="22" y="56">write_todos</text>
+    <text class="dg-t s" x="22" y="92">[x] plan 3 questions</text>
+    <text class="dg-t s" x="22" y="118" style="fill:#5B4FE0">[&gt;] research each one</text>
+    <text class="dg-t s" x="22" y="144">[ ] write the report</text>
+    <rect class="dg-box soft" x="380" y="20" width="260" height="150" rx="14"/>
+    <text class="dg-t" x="402" y="56">files</text>
+    <text class="dg-t s" x="402" y="92">/notes.md</text>
+    <text class="dg-t s" x="402" y="118">/report.md</text>
+    <text class="dg-t s" x="402" y="144">/large_tool_results/</text>
+    <rect class="dg-box accent" x="170" y="250" width="300" height="100" rx="16"/>
+    <text class="dg-t l" x="320" y="292" text-anchor="middle">deep agent</text>
+    <text class="dg-t s" x="320" y="320" text-anchor="middle">plans · delegates · writes</text>
+    <text class="dg-t s" x="320" y="420" text-anchor="middle" style="fill:#B9401F">task</text>
+    <rect class="dg-box accent" x="20" y="470" width="250" height="90" rx="14"/>
+    <text class="dg-t" x="145" y="508" text-anchor="middle">researcher</text>
+    <text class="dg-t s" x="145" y="536" text-anchor="middle">its own context</text>
+    <rect class="dg-box accent" x="370" y="470" width="250" height="90" rx="14"/>
+    <text class="dg-t" x="495" y="508" text-anchor="middle">writer</text>
+    <text class="dg-t s" x="495" y="536" text-anchor="middle">its own context</text>
+  </svg>
+  <aside class="notes">
+    <ul>
+      <li>Part 3 of 3. LangChain gave us one agent; LangGraph gave the control flow back to us. The LangGraph deck ended with five limits on a long, open task.</li>
+      <li>Deep Agents is the answer: the model drives again, but inside a harness — a to-do list it keeps up to date, files for notes, and sub-agents that work in their own context.</li>
+      <li>About <b>87 minutes</b>, seven small lessons, six code stops. Every lesson runs locally: Gemma 4 26B-A4B in Unsloth Studio, reached through the AI gateway (LiteLLM, <code>:24000</code>).</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-section="Intro" data-title="Agenda">
+  <header class="hd"><div class="eyebrow">Agenda</div><h2 class="title">Six sections, six code stops</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="agenda-bar">
+      <div style="--m:14;--i:0">01</div><div style="--m:16;--i:1">02</div><div style="--m:18;--i:2">03</div><div style="--m:14;--i:3">04</div><div style="--m:17;--i:4">05</div><div style="--m:8;--i:5">06</div>
+    </div>
+    <div class="agenda-ticks abs"><span style="left:0">0:00</span><span style="left:34.48%">0:30</span><span style="left:68.97%">1:00</span><span class="end">1:27</span></div>
+    <div class="agenda-grid">
+      <div class="agenda-item anim" style="--d:.30s"><div class="n">01</div><div><div class="t">From a graph to a harness</div><div class="s">five limits of LangGraph, five answers · what create_deep_agent is</div></div><div class="m">14′</div></div>
+      <div class="agenda-item anim" style="--d:.35s"><div class="n">02</div><div><div class="t">The basics</div><div class="s">01–03 · a plan and files · your tools · MCP tools</div></div><div class="m">16′</div></div>
+      <div class="agenda-item anim" style="--d:.40s"><div class="n">03</div><div><div class="t">Files and memory</div><div class="s">04 · four backends · copy or share · big results in files</div></div><div class="m">18′</div></div>
+      <div class="agenda-item anim" style="--d:.45s"><div class="n">04</div><div><div class="t">Skills and a person</div><div class="s">05–06 · SKILL.md on demand · approve a write</div></div><div class="m">14′</div></div>
+      <div class="agenda-item anim" style="--d:.50s"><div class="n">05</div><div><div class="t">Sub-agents</div><div class="s">07 · the task tool · a helper with its own context, skills and rules · not a supervisor</div></div><div class="m">17′</div></div>
+      <div class="agenda-item anim" style="--d:.55s"><div class="n">06</div><div><div class="t">Wrap-up</div><div class="s">three decks, one stack · what bites · exercises</div></div><div class="m">8′</div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Section 01 is the bridge from the LangGraph deck: each limit gets its answer, and we open the box of <code>create_deep_agent</code>.</li>
+      <li>Sections 02 to 05 follow the lesson folders 01 to 07.</li>
+      <li>Sub-agents come after files, skills and the person on purpose: a sub-agent can carry its own file rules, skills and interrupts, so those come first.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 01 FROM A GRAPH TO A HARNESS -->
+
+<section class="slide divider" data-section="01 · From a graph to a harness" data-min="14" data-title="01 · From a graph to a harness">
+  <div class="num">01</div>
+  <h2>From a graph to a harness</h2>
+  <p class="sub">The LangGraph deck ended with five limits on a long task. Here each one gets its answer — and we look inside <code>create_deep_agent</code>.</p>
+  <div class="meta"><span class="chip time">≈ 14 min</span><span class="chip">theory · picks up 2_langgraph</span><span class="chip">no code stop</span></div>
+  <aside class="notes"><p>Ask the room: “Write a research report on a topic you do not know yet. Can you draw the steps first?” No. That is the problem this chapter solves.</p></aside>
+</section>
+
+<section class="slide" data-title="Where 2_langgraph stopped">
+  <header class="hd"><div class="eyebrow">01 · From a graph to a harness · where we stopped</div><h2 class="title">Where 2_langgraph stopped: <span class="hl">five limits</span> on a long task</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid3" style="gap:16px 20px">
+      <div class="card tight anim" style="--d:.10s"><div class="kicker bad">1 · Unknown steps</div><p>A graph runs the steps you drew. An open task has no drawing.</p></div>
+      <div class="card tight anim" style="--d:.15s"><div class="kicker bad">2 · No plan</div><p>Nothing in the state says “3 of 5 done”. The supervisor re-reads the history and guesses.</p></div>
+      <div class="card tight anim" style="--d:.20s"><div class="kicker bad">3 · The context fills</div><p>Every message stays. <code>state["messages"]</code> goes to the model on every turn.</p></div>
+      <div class="card tight anim" style="--d:.25s"><div class="kicker bad">4 · Every rule, every turn</div><p>All know-how sits in the system prompt. It goes to the model on every turn, needed or not.</p></div>
+      <div class="card tight anim" style="--d:.30s"><div class="kicker bad">5 · A bare helper</div><p><code>2_agent_as_tool</code>: no file tools, no summary, one string back. A <code>@tool</code> wrapper for each helper.</p></div>
+      <div class="card tight anim" style="--d:.35s"><div class="kicker">The one cause</div><p><b>You own the control flow — and all the plumbing.</b> Good for a known process, heavy for an open task.</p></div>
+    </div>
+    <div class="callout mt-m f"><span class="lbl">And now</span>Okay — and now, thanks to <b>Deep Agents</b>, we can resolve the limitations from LangGraph.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The last section of the LangGraph deck, in short. Card 3 is a line from <code>06_agents/3_supervision</code>.</li>
+      <li>Card 4: a long task needs many how-tos — a report format, a citation rule, a database guide. In a graph they all go in the prompt, and every turn pays for them.</li>
+      <li>Card 5 compares with the best LangGraph pattern for helpers, <code>2_agent_as_tool</code>. It already gives each helper its own context. What it lacks: a harness inside the helper, and a way back bigger than one string.</li>
+      <li>Read the sixth card: in LangChain the model owned the flow, in LangGraph we own it — plus every plan, note and helper.</li>
+      <li><kbd>→</kbd> The promise of this chapter.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Five limits, five answers">
+  <header class="hd"><div class="eyebrow">01 · From a graph to a harness · the answers</div><h2 class="title">Five limits, <span class="hl">five answers</span> — in this deck</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th>The limit</th><th>The Deep Agents answer</th><th>Lesson</th></tr></thead>
+      <tbody>
+        <tr class="f"><td>1 · unknown steps</td><td>the model plans the steps itself: <code>write_todos</code></td><td>01</td></tr>
+        <tr class="f"><td>2 · no plan</td><td>the to-do list is state: <code>result["todos"]</code></td><td>01</td></tr>
+        <tr class="f"><td>3 · the context fills</td><td>notes in files · big tool results to files · a summary</td><td>04</td></tr>
+        <tr class="f"><td>4 · every rule, every turn</td><td>skills: one line per skill in the prompt · <code>SKILL.md</code> is read only when needed</td><td>05</td></tr>
+        <tr class="f"><td>5 · a bare helper</td><td>file tools and a summary in every sub-agent · shared files: <code>/report.md</code>, not one long string · a new one is a dict</td><td>07 · 04</td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:14px">
+      <div class="card f"><div class="kicker">Not a new runtime</div><p><code>create_deep_agent</code> ends with <code>return create_agent(...)</code>. So: LangChain on LangGraph. Checkpoints, <code>interrupt</code>, streaming still work.</p><div class="src mt-s">deepagents 0.7.34 · <code>deepagents/graph.py</code></div></div>
+      <div class="callout f"><span class="lbl">So</span>The model drives again — as in LangChain — but inside a harness that keeps it on track.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One row per limit, and the lesson that shows the answer.</li>
+      <li>Row 1 is the big turn: we do not draw the steps any more. The model writes them as a to-do list and ticks them off.</li>
+      <li>Rows 3 and 5 work together: files keep the main context small — also for what a sub-agent sends back.</li>
+      <li>Row 4 keeps the prompt small: a skill costs one line until the model needs it.</li>
+      <li><kbd>→</kbd> Everything from the two decks before still applies — it is the same stack.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="One stack, three levels">
+  <header class="hd"><div class="eyebrow">01 · From a graph to a harness · the stack</div><h2 class="title">Deep Agents is the <span class="hl">top</span> of the stack</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <div class="layer app anim" style="--d:.10s"><div class="ln-t">Deep Agents<br><span style="font-size:18px;opacity:.8">create_deep_agent()</span></div><p>A plan, files, sub-agents, skills, a summary. <b>This deck.</b></p></div>
+      <div class="layer proto anim" style="--d:.20s"><div class="ln-t">LangChain<br><span class="small">create_agent()</span></div><p>The agent loop and its middleware. <b>Part 1</b></p></div>
+      <div class="layer proto anim" style="--d:.30s"><div class="ln-t">LangGraph<br><span class="small">StateGraph()</span></div><p>The runtime: state, checkpoints, interrupts. <b>Part 2</b></p></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="kicker">The docs say it this way</div>
+      <div class="card tight f"><p>“Deep Agents is the agent harness for complex, multi-step work.”</p><div class="src mt-s"><a href="https://docs.langchain.com/oss/python/deepagents/overview" target="_blank" rel="noopener">deepagents/overview</a></div></div>
+      <div class="card tight f"><p>“It adds planning, a virtual filesystem for context, subagent spawning, and long-term memory on top of LangChain and LangGraph.”</p><div class="src mt-s"><a href="https://docs.langchain.com/oss/python/deepagents/overview" target="_blank" rel="noopener">deepagents/overview</a></div></div>
+      <div class="card tight f"><p>“Deep Agents is built on LangChain agents, which run on LangGraph.”</p><div class="src mt-s"><a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">langgraph/overview</a></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The same three layers as in the first two decks. Now the top one is highlighted.</li>
+      <li><kbd>→</kbd> “Harness” is the word from the LangChain docs: everything around the loop — prompt, tools, middleware. Deep Agents is a ready-made harness.</li>
+      <li><kbd>→</kbd> The second quote lists the parts. Planning, a filesystem, sub-agents, memory. Each one is a lesson today.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What create_deep_agent adds">
+  <header class="hd"><div class="eyebrow">01 · From a graph to a harness · inside the box</div><h2 class="title"><code>create_deep_agent</code> = <code>create_agent</code> + <span class="hl">middlewares</span></h2><div class="rule"></div></header>
+  <div class="body" style="display:grid;grid-template-columns:2.3fr 1fr;gap:32px">
+    <table class="t compact">
+      <thead><tr><th>Middleware, in order</th><th>On by default?</th><th>Gives the model</th><th>Comes from</th></tr></thead>
+      <tbody>
+        <tr class="f"><td><code>FilesystemMiddleware</code></td><td><span class="tag ok">yes</span></td><td><code>ls</code> <code>read_file</code> <code>write_file</code> <code>edit_file</code> <code>delete</code> <code>glob</code> <code>grep</code> <code>execute</code></td><td>deepagents</td></tr>
+        <tr class="f"><td><code>SubAgentMiddleware</code></td><td><span class="tag ok">yes</span></td><td><code>task</code></td><td>deepagents</td></tr>
+        <tr class="f"><td>summarization</td><td><span class="tag ok">yes</span></td><td>a summary instead of old turns</td><td>deepagents</td></tr>
+        <tr class="f"><td>your <code>middleware=[…]</code></td><td><span class="tag warn">no</span> <code>middleware=[…]</code></td><td><code>TodoListMiddleware</code> → <code>write_todos</code>, or anything from lesson 20</td><td>langchain · lesson 20</td></tr>
+        <tr class="f"><td><code>SkillsMiddleware</code></td><td><span class="tag warn">no</span> <code>skills=[…]</code></td><td>the skill list in the prompt</td><td>deepagents</td></tr>
+        <tr class="f"><td><code>HumanInTheLoopMiddleware</code></td><td><span class="tag warn">no</span> <code>interrupt_on={…}</code></td><td>the pause</td><td>langchain · lesson 21</td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:12px">
+      <div class="code-title">deepagents/graph.py · 0.7.34 · the last line</div>
+<pre class="code xs" data-lang="py"><code>return create_agent(
+    model,
+    middleware=deepagent_middleware,
+    ...
+).with_config({
+    "recursion_limit": 9_999,
+    ...
+})</code></pre>
+      <div class="callout warn f"><span class="lbl">Careful</span><code>execute</code> (a shell) is offered only on a <b>sandbox</b> backend. On any other backend the model does not see it. <code>9_999</code> steps is a lot for a local model: the lessons pass <code>recursion_limit=50</code>.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>This table is the middleware stack of the main agent, read from the installed package, in order.</li>
+      <li>“On by default?”: only the first three are always there. The last three appear only when you pass the argument. HITL also turns on with <code>permissions=</code> rules that ask for approval.</li>
+      <li>Two old friends: <code>TodoListMiddleware</code> from LangChain lesson 20, script 7, and <code>HumanInTheLoopMiddleware</code> from lesson 21. Since 0.7 the todo list is <b>not</b> in the stack: you add it in <code>middleware=[…]</code>. Without it, a prompt that asks for a plan gets none.</li>
+      <li>The filesystem tools work on a “backend” — state, disk, a store. Section 04.</li>
+      <li><kbd>→</kbd> The return value is a normal LangChain agent, so a LangGraph graph. <code>invoke</code>, <code>stream</code>, a checkpointer — all as before.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="Who drives">
+  <blockquote>LangChain: the model drives.<br>LangGraph: <em>you</em> drive. Deep Agents:<br>the model drives — <em>with a plan.</em></blockquote>
+  <p class="by">Three decks, one question: who picks the next step?</p>
+  <aside class="notes">
+    <ul>
+      <li>The question from the start of the LangGraph deck, answered for all three levels.</li>
+      <li>A deep agent is “one agent” again — but with a to-do list, files and helpers it does not get lost so fast.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Which one when">
+  <header class="hd"><div class="eyebrow">01 · From a graph to a harness · which one</div><h2 class="title">Pick the <span class="hl">smallest</span> one that does the job</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid3">
+      <div class="card fast anim" style="--d:.10s">
+        <div class="kicker fast">1 · create_agent</div>
+        <h3>A short job</h3>
+        <ul><li>a few tools, a few turns</li><li>the order does not matter</li><li>seconds, not minutes</li></ul>
+      </div>
+      <div class="card off anim" style="--d:.20s">
+        <div class="kicker off">2 · StateGraph</div>
+        <h3>A known process</h3>
+        <ul><li>you can draw the steps</li><li>a fixed order, parallel steps</li><li>a person in the middle</li></ul>
+      </div>
+      <div class="card low anim" style="--d:.30s">
+        <div class="kicker low">3 · create_deep_agent</div>
+        <h3>A long, open task</h3>
+        <ul><li>steps nobody knows yet</li><li>lots of material to read</li><li>parts that can go to helpers</li></ul>
+      </div>
+    </div>
+    <div class="callout mt-m f"><span class="lbl">The price</span>Every agent sends all its tools on every turn — that is not new. New is <b>how much</b> and <b>how often</b>: the harness adds 8 tools, about <b>2,500 tokens</b> per call (one plain tool: about 60). It also takes more turns (plan, read, write), and each <code>task</code> helper is a new loop that pays about 2,200 again. On a local model that adds up to <b>minutes</b>, not seconds.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Card 1: the LangChain chapter. Card 2: the LangGraph chapter. Card 3: today.</li>
+      <li>Do not use a deep agent for a short job. It is slower and harder to predict.</li>
+      <li>The numbers are measured on 0.7.34: a fake HTTP endpoint caught the real request body, counted with tiktoken. <code>create_agent</code> + one weather tool: 111 tokens. <code>create_deep_agent</code> + the same tool: 2,605 tokens. Almost all of it is the descriptions of <code>ls</code> <code>read_file</code> <code>write_file</code> <code>edit_file</code> <code>delete</code> <code>glob</code> <code>grep</code> <code>task</code>. The extra system prompt is empty: in 0.7 the instructions live in the tool descriptions.</li>
+      <li>The helper does <b>not</b> get the parent's prompt or history. Its request has only the task text, a 55-token prompt and its own 7 file tools: 2,186 tokens. So the cost is not “a big prompt to the helper” — it is the same harness, paid again by every helper.</li>
+      <li><kbd>→</kbd> The model file of this chapter says it: a local GPU reads a big agent prompt for minutes before the first token, so the gateway timeout is 3600 s.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 02 THE BASICS -->
+
+<section class="slide divider" data-section="02 · The basics" data-min="16" data-title="02 · The basics">
+  <div class="num">02</div>
+  <h2>The basics</h2>
+  <p class="sub">One call gives you the whole harness. Then add your own tools and MCP tools — they sit next to the built-in ones.</p>
+  <div class="meta"><span class="chip time">≈ 16 min</span><span class="chip">01–03 · 3 folders</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>Start the gateway and Unsloth Studio now if they do not run yet: the first call to the 26B model takes a while.</p></aside>
+</section>
+
+<section class="slide" data-title="One call, a whole harness">
+  <header class="hd"><div class="eyebrow">02 · The basics · 01_basics</div><h2 class="title">One call, a <span class="hl">plan</span> and <span class="hl">files</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:12px">
+      <div class="code-title">01_basics/main.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-8@1-1 9-15@2-2 16-18@3"><code>agent = create_deep_agent(
+    model=llm,
+    middleware=[TodoListMiddleware()],   # write_todos
+    system_prompt=(
+        "You are a helpful writing assistant. "
+        "For multi-step requests: first plan your work "
+        "with the write_todos tool, ..."),
+)
+result = agent.invoke(
+    {"messages": [{"role": "user", "content": (
+        "Use the write_todos tool to plan this work first, "
+        "then execute it: write a haiku about mountains and "
+        "a haiku about the sea, and save them as "
+        "/haiku_mountains.txt and /haiku_sea.txt. ...")}]},
+    config={"recursion_limit": 50})
+result["todos"]       # [{'content': ..., 'status': 'completed'}, ...]
+result["files"]       # {'/haiku_sea.txt': {'content': ...}, ...}
+result["messages"][-1].content</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">No tools given</div><p>Still, the model sees seven file tools, <code>execute</code> and <code>task</code>. The harness brings them. <code>write_todos</code> is one middleware away — opt-in since 0.7.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">Name the tool in the prompt</div><p>A local model plans more reliably when the prompt says <b>“use write_todos”</b>. The same lesson as LangChain lesson 13: name the tool.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">The plan and the files are state</div><p><code>todos</code> and <code>files</code> are keys of the agent state, next to <code>messages</code>. No disk yet — the default backend is the state.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the agent has no tools of ours. The harness gives it nine, and <code>TodoListMiddleware</code> adds <code>write_todos</code> as the tenth. Ask the room to name them.</li>
+      <li>Step 2: the system prompt and the user message both say “write_todos”. On Gemma 4 26B that is the difference between a plan and no plan.</li>
+      <li>Step 3: the result is a dict with three keys. The files are “virtual” — they live in the state of this run and die with it. Section 04 changes that.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 1 basics">
+  <header class="hd"><div class="eyebrow">Code stop 1 / 6 ·02 · The basics</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">3_deepagents/</span>01_basics</code><span class="stop-meta"><span class="stop-chip">LiteLLM :24000 · Unsloth :8888</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">01_basics/</span>
+├── <span class="go">main.py</span>    <span class="c">create_deep_agent · todos · files</span>
+├── <span class="go">model.py</span>   <span class="c">the alias · the gateway</span>
+└── README.md</pre>
+        <div class="callout mt-s"><span class="lbl">Before</span>Unsloth Studio with <code>gemma-4-26B-A4B-it-qat-GGUF</code>, then <code>podman compose up -d</code> in <code>ai-gateway/litellm</code>.</div></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>model.py</code> — the docstring: why each setting.</li><li><code>main.py</code> — no tools in the call.</li><li>Run it. Read the steps: <code>write_todos</code> first, then two <code>write_file</code>.</li><li>The three prints: todos, files, the answer.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>01_basics · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">---- Conversation steps ----
+[AIMessage] -&gt; <span class="hi">write_todos</span>(<span class="c">{'todos': [...]}</span>)
+[AIMessage] -&gt; write_file(<span class="c">{'file_path': '/haiku_mountains.txt', ...}</span>)
+---- Todos ----
+[completed] <span class="c">&lt;the steps the model wrote&gt;</span>
+---- Files ----
+/haiku_mountains.txt:</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The run takes about a minute on the 26B. Use the time to show <code>model.py</code>.</li>
+      <li>The plan differs from run to run. That is the point: the model wrote it, not us.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Your tools and MCP tools">
+  <header class="hd"><div class="eyebrow">02 · The basics · 02_custom_tools · 03_mcp</div><h2 class="title">Your tools are <span class="hl">added</span> to the harness</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:28px">
+    <div class="col" style="gap:12px">
+      <div class="code-title">02_custom_tools/main.py · shortened</div>
+<pre class="code xs" data-lang="py"><code>@tool
+def get_weather(city: str) -> str:
+    """Get the current weather for a city."""
+    return mock_data.get(city.lower(), ...)   # a mock
+
+agent = create_deep_agent(
+    model=llm,
+    tools=[get_weather, get_stock_price],
+)
+for step in agent.stream(..., stream_mode="updates"):
+    ...</code></pre>
+      <div class="card tight f"><div class="kicker">Added, not replaced</div><p>The model now sees 2 + 8 tools. The same <code>@tool</code> as in LangChain lesson 02.</p></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="code-title">03_mcp/main.py · shortened</div>
+<pre class="code xs" data-lang="py"><code>mcp = MCPAdapter({"mcpServers": {"currency": {
+    "command": sys.executable,
+    "args": [str(Path(__file__).parent / "server.py")]}}})
+
+async with mcp:                       # one server for the run
+    tools = await mcp.list_tools()
+    agent = create_deep_agent(model=llm, tools=tools)
+    async for step in agent.astream(...):   # MCP tools are async
+        ...</code></pre>
+      <div class="card tight f"><div class="kicker">Our own MCP server</div><p><code>server.py</code>: <code>list_supported_currencies</code> and <code>convert_currency</code> over stdio. No key, no internet.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: two mock tools, so the run never depends on the internet. <code>stream_mode="updates"</code> prints each step as it happens — useful when a deep agent runs for a minute.</li>
+      <li>Right: the same <code>MCPAdapter</code> as in LangChain lessons 03 and 12. MCP tools are async: <code>astream</code>, not <code>stream</code>.</li>
+      <li>So far nothing is new compared with LangChain. The new parts come in sections 03 and 04.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 2 tools and MCP">
+  <header class="hd"><div class="eyebrow">Code stop 2 / 6 ·02 · The basics · tools · MCP</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">3_deepagents/</span>02_custom_tools · 03_mcp</code><span class="stop-meta"><span class="stop-chip">LiteLLM · Unsloth</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folders</div><pre class="stop-tree"><span class="d">3_deepagents/</span>
+├── <span class="d">02_custom_tools/</span>
+│   └── <span class="go">main.py</span>   <span class="c">get_weather · get_stock_price</span>
+└── <span class="d">03_mcp/</span>
+    ├── <span class="go">server.py</span> <span class="c">FastMCP · 2 currency tools</span>
+    └── <span class="go">main.py</span>   <span class="c">MCPAdapter · astream</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>02/main.py</code> — the mock tools. Run it: Prague, London, MSFT, then <code>/report.txt</code>.</li><li><code>03/server.py</code> — a whole MCP server in one file.</li><li><code>03/main.py</code> — the run stays inside <code>async with</code>.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>02_custom_tools · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">===== Step: model =====
+<span class="c">&lt;tool calls&gt;</span>
+get_weather Prague       →  22°C, sunny
+get_weather London       →  16°C, light rain
+get_stock_price MSFT     →  <span class="hi">512.30 USD</span>
+<span class="c">… write_file /report.txt</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The values are fixed mock data in the tool, so they are always the same. The order and the wording around them change.</li>
+      <li>The <code>langchain.mcp</code> import prints a <code>LangChainBetaWarning</code>. That is expected.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 03 FILES AND MEMORY -->
+
+<section class="slide divider" data-section="03 · Files and memory" data-min="18" data-title="03 · Files and memory">
+  <div class="num">03</div>
+  <h2>Files and memory</h2>
+  <p class="sub">The file tools work on a <b>backend</b>: the state, a real disk, or a store that lasts. Files keep the context small and let agents hand work over.</p>
+  <div class="meta"><span class="chip time">≈ 18 min</span><span class="chip">04 · 6 scripts</span><span class="chip">1 code stop</span></div>
+  <aside class="notes"><p>This section answers limit 3 of the LangGraph deck: the context fills. A file is a note the agent reads only when it needs it.</p></aside>
+</section>
+
+<section class="slide" data-title="Four backends">
+  <header class="hd"><div class="eyebrow">03 · Files and memory · 04_backends</div><h2 class="title">Same tools, <span class="hl">four</span> places to keep files</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>Backend</th><th>Storage</th><th>Lives for</th><th>Shared with</th><th>Script</th></tr></thead>
+      <tbody>
+        <tr class="f"><td><code>StateBackend</code> · default</td><td>the agent state</td><td>one thread</td><td>nobody</td><td><code>1_state_backend.py</code></td></tr>
+        <tr class="f"><td><code>FilesystemBackend</code></td><td>real files on disk</td><td>forever</td><td>anything on that machine</td><td><code>2_filesystem_backend.py</code></td></tr>
+        <tr class="f"><td><code>StoreBackend</code></td><td>a LangGraph <code>BaseStore</code></td><td>across conversations</td><td>every agent on the same store + namespace</td><td><code>3_store_backend.py</code></td></tr>
+        <tr class="f"><td><code>CompositeBackend</code></td><td>routes by path prefix</td><td>mixed</td><td>mixed</td><td><code>4_composite_backend.py</code></td></tr>
+      </tbody>
+    </table>
+    <div class="grid2 mt-m" style="gap:20px">
+      <div class="card tight f"><div class="kicker">The model sees no difference</div><p><code>ls</code>, <code>read_file</code>, <code>write_file</code> — the same six tools on every backend. You pick the storage in code.</p></div>
+      <div class="card tight f"><div class="kicker">Old friends</div><p>State = the checkpointer of LangChain lesson 15. Store = the store of lesson 16. The backends sit on them.</p></div>
+    </div>
+    <div class="src mt-s">Table: 04_backends/README.md</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Read the “Lives for” column, the same as the context/state/store table in the LangChain deck.</li>
+      <li>Row 1: lesson 01 used this one without saying so. The files died with the run.</li>
+      <li>Row 2: real disk — powerful and dangerous. <code>virtual_mode=True</code> keeps the agent inside one folder.</li>
+      <li>Row 3: memory across conversations, per namespace.</li>
+      <li>Row 4: all three at once, by path. Next slide.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="One agent, three places">
+  <header class="hd"><div class="eyebrow">03 · Files and memory · 4_composite_backend</div><h2 class="title">One agent, <span class="hl">three places</span>, by path</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:12px">
+      <div class="code-title">04_backends/4_composite_backend.py</div>
+<pre class="code xs" data-lang="py"><code>store = InMemoryStore()
+MEMORIES = ("memories", "lukas")
+
+backend = CompositeBackend(
+    default=StateBackend(),
+    routes={
+        "/memories/": StoreBackend(
+            store=store, namespace=lambda _rt: MEMORIES),
+        "/workspace/": FilesystemBackend(
+            root_dir=WORKSPACE, virtual_mode=True),
+    },
+)</code></pre>
+      <div class="callout warn f"><span class="lbl">Careful</span>The prefix is cut off: <code>/memories/profile.md</code> is stored as <code>profile.md</code>. A missing file is reported as <code>File '/profile.md' not found</code>.</div>
+    </div>
+    <svg viewBox="0 0 640 400" width="640" height="400" aria-label="write_file with three paths goes to three backends">
+      <rect class="dg-box accent" x="0" y="160" width="200" height="80" rx="14"/>
+      <text class="dg-t" x="100" y="196" text-anchor="middle">write_file</text>
+      <text class="dg-t s" x="100" y="220" text-anchor="middle">one turn, 3 files</text>
+      <path class="dg-line a" d="M200,180 L296,70" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M200,200 L296,200" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M200,220 L296,330" marker-end="url(#ah-a)"/>
+      <rect class="dg-box ok" x="300" y="30" width="340" height="80" rx="14"/>
+      <text class="dg-t" x="320" y="64">/memories/…</text>
+      <text class="dg-t s" x="320" y="90">store · next conversation: yes</text>
+      <rect class="dg-box ok" x="300" y="160" width="340" height="80" rx="14"/>
+      <text class="dg-t" x="320" y="194">/workspace/…</text>
+      <text class="dg-t s" x="320" y="220">disk · next conversation: yes</text>
+      <rect class="dg-box bad" x="300" y="290" width="340" height="80" rx="14"/>
+      <text class="dg-t" x="320" y="324">/anything_else</text>
+      <text class="dg-t s" x="320" y="350">state · next conversation: no</text>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The script asks for three files in one turn. The path decides where each one goes.</li>
+      <li>The next conversation finds two of the three: the memory and the workspace file. The scratch file is gone — that is on purpose.</li>
+      <li><kbd>→</kbd> The routed backend never sees the prefix. Remember it when an error message shows a path you did not write.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Copy or share">
+  <header class="hd"><div class="eyebrow">03 · Files and memory · two agents</div><h2 class="title">Two agents: <span class="hl">copy</span> the files, or <span class="hl">share</span> them</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th></th><th class="fast">Copy · <code>5_two_agents_scratchpad.py</code></th><th class="off">Share · <code>6_two_agents_memory.py</code></th></tr></thead>
+      <tbody>
+        <tr><td>How</td><td>pass <code>files={...}</code> on <code>invoke</code></td><td>both agents use the same store + namespace</td></tr>
+        <tr><td>Who decides what crosses</td><td><b>you</b>, at each handover</td><td>the path prefix, once</td></tr>
+        <tr><td>When B sees a change</td><td>only when you hand it over</td><td>on its next turn</td></tr>
+        <tr><td>Good for</td><td>a pipeline: research → write → review</td><td>a team that must stay in sync</td></tr>
+      </tbody>
+    </table>
+    <div class="grid2 mt-m" style="gap:20px">
+      <div class="card tight f"><div class="kicker">Copy is a dict</div><p><code>result["files"]</code> is a plain dict. Filter it and pass it as agent B’s start. The file you leave out stays private.</p></div>
+      <div class="card tight f"><div class="kicker warn">Share has no lock</div><p>Two agents, one path: the last write wins. There is no locking.</p></div>
+    </div>
+    <div class="src mt-s">04_backends/README.md · “Two agents: copy or share?” · “Things that bite”</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Two ways to hand work from one agent to another without one shared message list — the opposite of the LangGraph supervisor.</li>
+      <li>Copy: explicit, safe, one direction. Share: automatic, both directions, and racy.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Big results go to files">
+  <header class="hd"><div class="eyebrow">03 · Files and memory · the context</div><h2 class="title">Big results go to <span class="hl">files</span>, old turns to a <span class="hl">summary</span></h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:28px">
+    <div class="col" style="gap:12px">
+      <div class="kicker">1 · Offload a big tool result</div>
+      <div class="card tight"><p>“Large tool results may be offloaded to a file; the tool message gives the path.” … “Offloaded large tool results live under the artifacts root (<code>/large_tool_results/</code> by default)”</p><div class="src mt-s">the <code>read_file</code> and <code>grep</code> tool descriptions · deepagents 0.7.34</div></div>
+      <p>The model gets a short pointer and reads the file in parts with <code>read_file</code> or <code>grep</code> — only when it needs it.</p>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="kicker">2 · Summarize old turns</div>
+      <div class="card tight"><p>The base stack has a summarization middleware: when the history gets long, old messages become a summary. The same idea as <code>SummarizationMiddleware</code> in LangChain lesson 15.</p><div class="src mt-s"><code>create_summarization_middleware(model, backend)</code> · <code>deepagents/graph.py</code></div></div>
+      <div class="callout f"><span class="lbl">Limit 3</span>The supervisor of LangGraph sent <code>state["messages"]</code> on every turn. Here big things live in files, and old turns shrink.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Both are on by default — you write nothing. This is the “context management” row of the chapter README.</li>
+      <li>Left: a web page or a big SQL result does not stay in the messages. The model gets a path.</li>
+      <li>Right: on a long run the old turns are replaced by a summary, so the prompt stops growing.</li>
+      <li>This is why a deep agent can run for many steps without filling the context window.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 3 backends">
+  <header class="hd"><div class="eyebrow">Code stop 3 / 6 ·03 · Files and memory</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">3_deepagents/</span>04_backends</code><span class="stop-meta"><span class="stop-chip">LiteLLM · Unsloth</span><span class="stop-chip">≈ 9 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">04_backends/</span>
+├── <span class="go">1_state_backend.py</span>       <span class="c">the scratchpad</span>
+├── 2_filesystem_backend.py  <span class="c">real files</span>
+├── 3_store_backend.py       <span class="c">long-term memory</span>
+├── <span class="go">4_composite_backend.py</span>   <span class="c">3 places by path</span>
+├── 5_two_agents_scratchpad.py <span class="c">copy</span>
+├── <span class="go">6_two_agents_memory.py</span>   <span class="c">share</span>
+├── helpers.py
+└── <span class="d">workspace/</span>                <span class="c">the disk folder</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>1</code> — a new invoke starts empty; a checkpointer keeps one thread.</li><li><code>4</code> — run it, then open <code>workspace/</code>.</li><li><code>6</code> — what A writes under <code>/memories/</code>, B reads.</li><li>“Things that bite” in the README.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>4_composite_backend · what to look for</span></div>
+<pre><span class="cmd">uv run 4_composite_backend.py</span><span class="out"><span class="c">conversation 1 writes three files</span>
+/memories/…   → <span class="hi">store</span>
+/workspace/…  → <span class="hi">disk</span>
+/…            → state
+<span class="c">conversation 2 finds two of the three</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Six scripts, about a minute each on the 26B. Pick three: 1, 4 and 6 tell the whole story.</li>
+      <li>A small local model likes to rename files. Script 6 tells it “use exactly the file path the user asks for”.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 04 SKILLS AND A PERSON -->
+
+<section class="slide divider" data-section="04 · Skills and a person" data-min="14" data-title="04 · Skills and a person">
+  <div class="num">04</div>
+  <h2>Skills and a person</h2>
+  <p class="sub">A skill is a folder with instructions the agent reads only when the task needs them. A person approves a write before it happens.</p>
+  <div class="meta"><span class="chip time">≈ 14 min</span><span class="chip">05–06 · 2 folders</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>Skills answer limit 4 of the LangGraph deck, “every rule, every turn”: the know-how waits in a folder until a step needs it. The person part is the same middleware as in LangChain lesson 21.</p></aside>
+</section>
+
+<section class="slide" data-title="Skills: instructions on demand">
+  <header class="hd"><div class="eyebrow">04 · Skills · 05_skills</div><h2 class="title">A skill: instructions <span class="hl">on demand</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:12px">
+      <div class="code-title">05_skills/skills/status-report/SKILL.md · start</div>
+<pre class="code xs" data-lang="text"><code>---
+name: status-report
+description: How to write a project status report
+  in this company's required format
+---
+# Status Report Skill
+
+Whenever you are asked to write a project status
+report, you MUST use exactly this structure: ...</code></pre>
+      <div class="code-title">05_skills/main.py · shortened</div>
+<pre class="code xs" data-lang="py"><code>agent = create_deep_agent(
+    model=llm,
+    backend=FilesystemBackend(root_dir=LESSON_DIR,
+                              virtual_mode=True),
+    skills=["/skills/"],
+)</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="num-list">
+        <div class="f"><span>The prompt holds only the <b>name and description</b> of each skill — a few lines.</span></div>
+        <div class="f"><span>The task matches the description → the agent calls <code>read_file</code> on <code>SKILL.md</code>.</span></div>
+        <div class="f"><span>It follows the instructions — and reads more files from the skill folder if they are named.</span></div>
+      </div>
+      <div class="card tight f"><div class="kicker">Progressive disclosure</div><p>“you see their name and description above, but only read full instructions when needed”</p><div class="src mt-s">the prompt of <code>SkillsMiddleware</code> · deepagents 0.7.34</div></div>
+      <div class="callout f"><span class="lbl">Limit 4</span>In a graph every rule sat in the prompt, on every turn. Here ten skills cost ten lines, not ten documents.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>A skill is a folder with a <code>SKILL.md</code>: YAML frontmatter, then plain Markdown. The pattern comes from Anthropic’s Agent Skills; deepagents implements it.</li>
+      <li>The backend is real disk here, so the agent can read the skill files and write the report to <code>/output/</code>.</li>
+      <li>The three steps: what the model sees, when it reads, what it does.</li>
+      <li><kbd>→</kbd> Compare with a long system prompt that holds every rule: skills load only what this task needs.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 4 skills">
+  <header class="hd"><div class="eyebrow">Code stop 4 / 6 ·04 · Skills</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">3_deepagents/</span>05_skills</code><span class="stop-meta"><span class="stop-chip">LiteLLM · Unsloth</span><span class="stop-chip">≈ 5 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">05_skills/</span>
+├── <span class="go">main.py</span>
+├── <span class="d">skills/</span>
+│   └── <span class="d">status-report/</span>
+│       └── <span class="go">SKILL.md</span>   <span class="c">the required format</span>
+└── <span class="d">output/</span>
+    └── website_redesign_report.md</pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>SKILL.md</code> — the frontmatter, then the format.</li><li><code>main.py</code> — <code>skills=["/skills/"]</code>, nothing else.</li><li>Run it: “Agent read the skill: read_file(…SKILL.md)”.</li><li>Open the report: the format of the skill.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>output/website_redesign_report.md · a saved run</span></div>
+<pre><span class="out"># Status Report: Website Redesign
+
+**Overall status:** <span class="hi">🟡 at risk</span>
+
+## Executive Summary
+The new landing page was successfully shipped this week. However,
+the payment provider integration is currently delayed ...
+## Progress This Period · ## Risks · ## Next Steps</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The terminal shows the report file that is in the folder now (a saved run, file date 2026-11-06, deepagents 0.7.34). Your run writes a new one.</li>
+      <li>The user message never named the format. The traffic light and the four sections come from the skill.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="A person before a write">
+  <header class="hd"><div class="eyebrow">04 · A person · 06_human_in_loop</div><h2 class="title">A person approves the write — <span class="hl">the same</span> middleware</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:12px">
+      <div class="code-title">06_human_in_loop/main.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-5@1-1 6-8@2-2 9-12@3"><code>agent = create_deep_agent(
+    model=llm,
+    interrupt_on={"write_file": True},
+    checkpointer=InMemorySaver(),
+)
+result = agent.invoke({...}, config=config)
+while "__interrupt__" in result:    # it can try again
+    actions = result["__interrupt__"][0].value["action_requests"]
+    decision = ask_human(actions)   # approve, or reject + why
+    result = agent.invoke(
+        Command(resume={"decisions": [decision for _ in actions]}),
+        config=config)</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">One argument</div><p><code>interrupt_on=</code> puts <code>HumanInTheLoopMiddleware</code> into the stack — the one from LangChain lesson 21.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">The run stops</div><p><code>result["__interrupt__"]</code> holds the tool and its arguments. The checkpointer keeps the run.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">Four decisions</div><p><code>approve</code> · <code>reject</code> · <code>edit</code> (change the arguments) · <code>respond</code>. One decision per action request. A reject can carry a <code>message</code>.</p></div>
+      <div class="callout f" data-step="3"><span class="lbl">Same stack</span>Under it is LangGraph’s <code>interrupt()</code> — the pause from the LangGraph deck, section 03.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Nothing new here — and that is the point of the stack. The deep agent is a LangChain agent, so the LangChain middleware works.</li>
+      <li>Step 2: the first <code>invoke</code> returns early. Without a checkpointer there is nothing to resume.</li>
+      <li>Step 3: the script asks y/n. After a reject, Gemma 4 26B tried once more with <code>note.txt</code> in 3 of 3 runs (2026-11-06). So the script asks again until the run ends without a pause. Reject twice: the file is not in the state.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 5 human in the loop">
+  <header class="hd"><div class="eyebrow">Code stop 5 / 6 ·04 · A person</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">3_deepagents/</span>06_human_in_loop</code><span class="stop-meta"><span class="stop-chip">LiteLLM · Unsloth</span><span class="stop-chip">≈ 4 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">06_human_in_loop/</span>
+├── <span class="go">main.py</span>    <span class="c">interrupt_on · Command(resume=…)</span>
+├── model.py
+└── README.md  <span class="c">the four decision types</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li>Run it, answer <code>y</code>: the file is in the state.</li><li>Run it again, answer <code>n</code> — and <code>n</code> again when it asks again: no file.</li><li>Change the code to an <code>edit</code> decision with a new path.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>06_human_in_loop · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">---- Agent wants to run ----
+tool: <span class="hi">write_file</span>
+args: {'file_path': '/note.txt', 'content': 'Ship the deepagents tutorial'}
+
+Approve? [y/n]</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The model can format the arguments a little differently. The tool name and the path stay the same.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 05 SUB-AGENTS -->
+
+<section class="slide divider" data-section="05 · Sub-agents" data-min="17" data-title="05 · Sub-agents">
+  <div class="num">05</div>
+  <h2>Sub-agents</h2>
+  <p class="sub">The <code>task</code> tool starts a helper with a fresh context. It does the work, returns one answer, and its messages never reach the main agent.</p>
+  <div class="meta"><span class="chip time">≈ 17 min</span><span class="chip">07 · 1 folder</span><span class="chip">1 code stop</span></div>
+  <aside class="notes"><p>This section answers limit 5 of the LangGraph deck, a bare helper: no harness inside, and only one string back. It comes after sections 03 and 04 on purpose: a sub-agent can carry its own file rules, skills and interrupts.</p></aside>
+</section>
+
+<section class="slide" data-title="The task tool">
+  <header class="hd"><div class="eyebrow">05 · Sub-agents · 07_subagents</div><h2 class="title">The <span class="hl">task</span> tool: a helper with its own context</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <svg viewBox="0 0 780 430" width="780" height="430" aria-label="The main agent's messages on the left; the researcher's own, fresh messages on the right; only one answer goes back">
+      <rect class="dg-box host" x="0" y="0" width="340" height="400" rx="16"/>
+      <text class="dg-t" x="20" y="38">main agent</text>
+      <text class="dg-t s" x="20" y="80">system + 8 tools</text>
+      <text class="dg-t s" x="20" y="115">user: an article, please</text>
+      <text class="dg-t s" x="20" y="150" style="fill:#B9401F">AI: task → researcher</text>
+      <text class="dg-t s" x="20" y="185" style="fill:#1B8A4B">Tool: 3 bullet points</text>
+      <text class="dg-t s" x="20" y="220">AI: task → writer</text>
+      <text class="dg-t s" x="20" y="255">Tool: the article</text>
+      <text class="dg-t s" x="20" y="290">AI: write_file /article.md</text>
+      <text class="dg-t s" x="20" y="325">AI: done</text>
+      <rect class="dg-box accent" x="440" y="50" width="340" height="250" rx="16"/>
+      <text class="dg-t" x="460" y="88">researcher · fresh context</text>
+      <text class="dg-t s" x="460" y="128">system: the researcher prompt</text>
+      <text class="dg-t s" x="460" y="163">human: the task text</text>
+      <text class="dg-t s" x="460" y="198">AI: search_knowledge_base</text>
+      <text class="dg-t s" x="460" y="233">Tool: LangGraph is …</text>
+      <text class="dg-t s" x="460" y="268" style="fill:#1B8A4B">AI: 2–3 bullet points</text>
+      <path class="dg-line o" d="M232,145 L436,118" marker-end="url(#ah-o)"/>
+      <path class="dg-line" d="M436,262 L210,186" stroke="#1B8A4B" stroke-dasharray="6 5" marker-end="url(#ah-ok)"/>
+      <text class="dg-t s" x="610" y="340" text-anchor="middle">only the last message goes back</text>
+      <text class="dg-t s" x="610" y="366" text-anchor="middle">the rest is thrown away</text>
+    </svg>
+    <div class="col" style="gap:12px">
+      <div class="card tight f"><div class="kicker">The tool description</div><p>“Each invocation is stateless by default: the agent sees only the prompt you give it and returns a single final report.”</p><div class="src mt-s">deepagents 0.7.34 · <code>middleware/subagents.py</code></div></div>
+      <div class="card tight f"><div class="kicker">The main context stays small</div><p>Many tool calls inside the researcher cost the main agent <b>two</b> messages: the call and the answer.</p></div>
+      <div class="card tight f"><div class="kicker">LangGraph, for compare</div><p><code>2_agent_as_tool</code> did the same, by hand. Only <code>3_supervision</code> gave the worker the whole history.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: the messages of the main agent. Right: the messages of the researcher. Two separate lists.</li>
+      <li>The orange arrow is a normal tool call: <code>task</code> with a <code>subagent_type</code> and a description. The description is the only thing the researcher gets.</li>
+      <li>The green arrow: the last message of the researcher becomes one tool result in the main agent. Everything else on the right disappears.</li>
+      <li><kbd>→</kbd> The quote is the real tool description the model reads. “Sees only the prompt you give it” is not new: <code>2_agent_as_tool</code> did it by hand. What is new — shared files and a harness in each helper — comes on the next slides.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="A sub-agent is a dict">
+  <header class="hd"><div class="eyebrow">05 · Sub-agents · 07_subagents</div><h2 class="title">A sub-agent is a <span class="hl">dict</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:12px">
+      <div class="code-title">07_subagents/main.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-7@1-1 8-12@2-2 13-19@3"><code>researcher = {
+    "name": "researcher",
+    "description": "Researches ONE topic in the knowledge base "
+                   "and reports concise findings.",
+    "system_prompt": "You are a researcher. ...",
+    "tools": [search_knowledge_base],
+}
+writer = {
+    "name": "writer",
+    "description": "Turns research notes into a short article.",
+    "system_prompt": "You are a technical writer. ...",
+}
+agent = create_deep_agent(
+    model=llm,
+    subagents=[researcher, writer],
+    system_prompt="You are an orchestrator. You never research "
+                  "or write yourself. Delegate research to the "
+                  "'researcher' sub-agent (one topic per task "
+                  "call) and writing to the 'writer' ...")</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <table class="t compact">
+        <thead><tr><th>A new helper</th><th>LangGraph 2_agent_as_tool</th><th>Deep Agents</th></tr></thead>
+        <tbody>
+          <tr><td>what you add</td><td>an agent · a <code>@tool</code> wrapper · a list entry</td><td>one dict</td></tr>
+          <tr><td>its harness</td><td>none: a plain <code>create_agent</code></td><td>file tools · a summary</td></tr>
+        </tbody>
+      </table>
+      <div class="card tight f" data-step="1"><div class="kicker">The description is the menu</div><p>The model reads <code>name</code> + <code>description</code> to pick a helper. Write it like a tool description.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">One more for free</div><p>A <code>general-purpose</code> sub-agent is added on its own, with the same tools as the main agent — unless you give one with that name.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the researcher has a tool. The description says “ONE topic” — that makes the model call it once per topic.</li>
+      <li>Step 2: the writer has no tools. It only turns notes into text.</li>
+      <li>Step 3: the main prompt forbids the orchestrator to do the work itself. Without that line a capable model often skips the helpers.</li>
+      <li>The table: limit 5 of the LangGraph deck. One wrapper per helper became one dict — and the dict brings file tools and a summary with it.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="A sub-agent carries its own stack">
+  <header class="hd"><div class="eyebrow">05 · Sub-agents · 07_subagents</div><h2 class="title">Each sub-agent carries <span class="hl">its own</span> stack</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:12px">
+      <table class="t compact">
+        <thead><tr><th>Key in the dict</th><th>Its own …</th><th>Left out =</th></tr></thead>
+        <tbody>
+          <tr class="f"><td><code>skills</code></td><td>skill folders · section 04</td><td><b>no skills</b></td></tr>
+          <tr class="f"><td><code>permissions</code></td><td>file rules · section 03</td><td>the main agent’s</td></tr>
+          <tr class="f"><td><code>interrupt_on</code></td><td>approvals · section 04</td><td>the main agent’s</td></tr>
+          <tr class="f"><td><code>middleware</code></td><td>extra hooks, after the default stack</td><td>the default stack</td></tr>
+          <tr class="f"><td><code>model</code> · <code>tools</code></td><td>model and tools</td><td>the main agent’s</td></tr>
+          <tr class="f"><td><code>response_format</code></td><td>a JSON answer</td><td>the last message</td></tr>
+        </tbody>
+      </table>
+      <div class="src mt-s">deepagents 0.7.34 · <code>SubAgent</code> in <code>middleware/subagents.py</code> · defaults in <code>graph.py</code></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f"><div class="kicker bad">Skills are not inherited</div><p><code>skills=</code> on <code>create_deep_agent</code> reaches the main agent and <code>general-purpose</code> only. Give each helper its own list.</p></div>
+      <div class="card tight f"><div class="kicker">One pause stops the run</div><p>An <code>interrupt_on</code> in a helper pauses the whole run: the parent gets the <code>__interrupt__</code>.</p></div>
+      <div class="callout f"><span class="lbl">In the code</span>All of them are in <code>07_subagents/main.py</code>, commented out. Uncomment one at a time.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>This is why sub-agents come after files, skills and the person: each row reuses a section before.</li>
+      <li>Row 1 is the surprise. The main agent’s skills do <b>not</b> flow down to your own sub-agents — only to the built-in <code>general-purpose</code> one.</li>
+      <li>Row 2: the researcher in the lesson may read files but never write — like Codex <code>sandbox_mode = "read-only"</code>.</li>
+      <li>There is no <code>color</code> key, as Claude Code has. Nothing in deepagents would show it. The dicts are not checked either: a typo is silently ignored.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Not a supervisor">
+  <header class="hd"><div class="eyebrow">05 · Sub-agents · compare with 2_langgraph</div><h2 class="title">Sub-agents are <span class="hl">agents as tools</span> — not a supervisor</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th style="width:19%"></th><th>LangGraph · 3 supervisor</th><th class="off">LangGraph · 2 agent as a tool</th><th class="off">Deep Agents · sub-agents</th></tr></thead>
+      <tbody>
+        <tr><td>The boss decides</td><td><b>who</b> works next</td><td><b>who</b>, and <b>on what</b></td><td><b>who</b>, and <b>on what</b></td></tr>
+        <tr><td>The boss’s call</td><td><code>transfer_to_coder()</code></td><td><code>research_assistant(query)</code></td><td><code>task(description, subagent_type)</code></td></tr>
+        <tr><td>The worker sees</td><td>the user request + earlier replies</td><td>only <code>query</code></td><td><code>description</code> + the shared files</td></tr>
+        <tr><td>Comes back</td><td>last message, into the shared list</td><td>last message, as a tool result</td><td>final text + changed files</td></tr>
+        <tr><td>Workers per turn</td><td>one</td><td>many, at the same time</td><td>many, at the same time</td></tr>
+        <tr><td>The routing lives in</td><td>your code</td><td>the model</td><td>the model</td></tr>
+        <tr><td>A new worker</td><td>4 edits</td><td>an agent + a <code>@tool</code> wrapper</td><td>one dict</td></tr>
+        <tr><td>The worker’s harness</td><td>plain <code>create_agent</code></td><td>plain <code>create_agent</code></td><td>files · summary · its own stack</td></tr>
+      </tbody>
+    </table>
+    <div class="callout mt-m f"><span class="lbl">The same mechanism</span>The two teal columns: a tool call runs a whole agent on a fresh message list, and only its final text comes back. Deep Agents adds one generic <code>task</code> tool, shared files, and a harness in every helper.</div>
+    <div class="src mt-s">deepagents 0.7.34 · <code>middleware/subagents.py</code>: <code>subagent_state["messages"] = [HumanMessage(content=description)]</code></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The question from the room: “a main agent with sub-agents — is that not a supervisor?” Same boss, different mechanism.</li>
+      <li>Row 1 is the key. The LangGraph supervisor only routes: its menu tools take no arguments, so the worker must read the whole shared list to find its part. The <code>task</code> tool delegates: the model writes the job into <code>description</code>.</li>
+      <li>The teal columns are one pattern. Even the prompts match. <code>2_agent_as_tool</code>: “The controller agent and user only see your final message”. deepagents: “The calling agent only sees your final assistant message”.</li>
+      <li>What Deep Agents adds to pattern 2: one <code>task</code> tool for all helpers, not one wrapper each · the same backend, so a helper reads and writes the main agent’s files · the default stack in every helper (files, summary — the slide before) · the built-in <code>general-purpose</code> helper.</li>
+      <li>One exception: <code>"mode": "fork"</code> in the dict gives the helper the parent’s history. Then it looks like the supervisor’s shared list again. The default is <code>"isolated"</code>.</li>
+      <li>The plan is not in this table on purpose: <code>write_todos</code> comes from <code>TodoListMiddleware</code>, and that works in any <code>create_agent</code> — in the controller of pattern 2 too.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 6 sub-agents">
+  <header class="hd"><div class="eyebrow">Code stop 6 / 6 ·05 · Sub-agents</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">3_deepagents/</span>07_subagents</code><span class="stop-meta"><span class="stop-chip">LiteLLM · Unsloth</span><span class="stop-chip">≈ 7 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">07_subagents/</span>
+├── <span class="go">main.py</span>    <span class="c">researcher · writer · task</span>
+├── skills/article-writing/SKILL.md  <span class="c">for the writer</span>
+├── model.py
+└── README.md</pre>
+        <div class="callout mt-s"><span class="lbl">The data</span><code>search_knowledge_base</code> knows two topics: <code>langgraph</code> and <code>mcp</code>. No internet.</div></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li>The two dicts, then the orchestrator prompt.</li><li>Run it. Watch the <code>[task]</code> lines: which helper, which topic.</li><li>The <code>[result]</code> lines: only the short answers come back.</li><li><code>/article.md</code> at the end.</li><li>The commented keys. Uncomment the writer’s <code>skills</code> and the backend, and run again.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>07_subagents · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">[task] -&gt; sub-agent '<span class="hi">researcher</span>': <span class="c">LangGraph ...</span>
+[task] -&gt; sub-agent '<span class="hi">researcher</span>': <span class="c">MCP ...</span>
+[result] <span class="c">- LangGraph is a low-level orchestration ...</span>
+[task] -&gt; sub-agent '<span class="hi">writer</span>': <span class="c">&lt;the notes&gt;</span>
+[tool] -&gt; write_file(<span class="c">{'file_path': '/article.md', ...}</span>)</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The script streams with <code>stream_mode="values"</code> and prints only the last message of each step, so the output is short.</li>
+      <li>The model can call both researchers in one turn — then they run in parallel.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 06 WRAP-UP -->
+
+<section class="slide divider" data-section="06 · Wrap-up" data-min="8" data-title="06 · Wrap-up">
+  <div class="num">06</div>
+  <h2>Wrap-up</h2>
+  <p class="sub">Three decks, one stack. The things that bite, one exercise per section, and what comes next.</p>
+  <div class="meta"><span class="chip time">≈ 8 min</span><span class="chip">theory only · no code</span></div>
+  <aside class="notes"><p>Close the whole chapter, not only this deck: LangChain, LangGraph, Deep Agents.</p></aside>
+</section>
+
+<section class="slide" data-title="Three decks, one stack">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · the chapter</div><h2 class="title">Three decks, <span class="hl">one stack</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th></th><th>1_langchain</th><th>2_langgraph</th><th>3_deepagents</th></tr></thead>
+      <tbody>
+        <tr><td>The call</td><td><code>create_agent</code></td><td><code>StateGraph</code></td><td><code>create_deep_agent</code></td></tr>
+        <tr><td>Who picks the next step</td><td>the model</td><td>you, with edges</td><td>the model, with a plan</td></tr>
+        <tr><td>A team</td><td>—</td><td>nodes · tools · supervisor · swarm</td><td>the <code>task</code> tool</td></tr>
+        <tr><td>The context</td><td>all messages</td><td>all messages · own contexts by hand</td><td>files · summary · own contexts</td></tr>
+        <tr><td>Good for</td><td>a short job</td><td>a known process</td><td>a long, open task</td></tr>
+        <tr class="bad-row"><td>Its limit</td><td>no shape</td><td>all plumbing is yours</td><td>slow, harder to predict</td></tr>
+      </tbody>
+    </table>
+    <div class="callout mt-m f"><span class="lbl">The thread</span>Each deck ended with limits, and the next deck started with their answers. Each level is built on the one below — so nothing you learned is lost.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One column per deck. Read the row “Who picks the next step” first — it is the question of the chapter.</li>
+      <li>The last row is honest about Deep Agents too: a big prompt and many turns cost time, and the plan differs from run to run.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What bites">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · lessons learned</div><h2 class="title">Eight things that <span class="hl">bite</span></h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:14px 24px">
+    <div class="card tight f"><div class="kicker bad">1 · 9,999 steps</div><p>The default <code>recursion_limit</code>. A lost local run goes on and on. Pass 50.</p></div>
+    <div class="card tight f"><div class="kicker bad">2 · A small model loses the plot</div><p>The 4B alias in a many-tool prompt. Use the 26B-A4B.</p></div>
+    <div class="card tight f"><div class="kicker bad">3 · An empty answer</div><p>The 26B thinks first. A small <code>max_tokens</code> → empty <code>content</code>, no error.</p></div>
+    <div class="card tight f"><div class="kicker bad">4 · Renamed files</div><p>A small model picks its own path. Say “use exactly the file path the user asks for”.</p></div>
+    <div class="card tight f"><div class="kicker warn">5 · InMemoryStore dies</div><p>With the process. Use a <code>PostgresStore</code> for real memory.</p></div>
+    <div class="card tight f"><div class="kicker warn">6 · The namespace is a wall</div><p><code>("memories", user_id)</code>. A wrong one shows A’s notes to B.</p></div>
+    <div class="card tight f"><div class="kicker warn">7 · Real disk is real</div><p><code>FilesystemBackend</code>: keep <code>virtual_mode=True</code> and a dedicated folder.</p></div>
+    <div class="card tight f"><div class="kicker warn">8 · Last write wins</div><p>Two agents, one path, no locking.</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Red: the model and the run — from <code>model.py</code>, the chapter README and <code>graph.py</code>. Orange: the backends — from the “Things that bite” list of lesson 04.</li>
+      <li>Card 4 is the same lesson as in LangChain: a local model follows a named tool or a named path much better.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Your turn">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · exercises</div><h2 class="title">Your turn: <span class="hl">one change</span> per section</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:18px 24px">
+    <div class="card accent-top f"><div class="kicker">02 · the basics</div><h3>A smaller model</h3><p>Run <code>01_basics</code> with <code>DEEPAGENTS_MODEL=unsloth-gemma4-e4b</code>. Does the 4B still write a plan?</p></div>
+    <div class="card accent-top f"><div class="kicker">03 · backends</div><h3>Reports on disk</h3><p>In <code>4_composite_backend</code>, route <code>/reports/</code> to a <code>FilesystemBackend</code>.</p></div>
+    <div class="card accent-top f"><div class="kicker">04 · skills</div><h3>A second skill</h3><p>Write <code>meeting-notes/SKILL.md</code>. Ask for meeting notes. Does the agent pick the right skill?</p></div>
+    <div class="card accent-top f"><div class="kicker">05 · sub-agents</div><h3>A reviewer</h3><p>Add a third dict to <code>07_subagents</code>. Count the lines — then compare with a <code>@tool</code> wrapper in <code>2_agent_as_tool</code>.</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Each exercise is a few lines. Exercise 4 makes the LangGraph comparison concrete.</li>
+      <li>Exercise 1 is the “small model loses the plot” card, on your own machine. Exercise 3 tests progressive disclosure: two descriptions, one task.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What is next">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · what is next</div><h2 class="title">Next: four deep agents in <span class="hl">production shape</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid4" style="gap:18px">
+      <div class="card tight accent-top"><div class="kicker">1 · legal</div><h4>Due diligence</h4><p>a data room in, a memo out · a Kubernetes <b>Job</b></p></div>
+      <div class="card tight accent-top"><div class="kicker">2 · energy</div><h4>Grid losses</h4><p>analysis code in a <b>sandbox Pod</b> · a Job</p></div>
+      <div class="card tight accent-top"><div class="kicker">3 · IT ops</div><h4>Incidents</h4><p>alerts, a person decides · a <b>Deployment</b></p></div>
+      <div class="card tight accent-top"><div class="kicker">4 · pharma</div><h4>Literature</h4><p>new papers every Monday · a <b>CronJob</b></p></div>
+    </div>
+    <div class="grid2 mt-m" style="gap:24px">
+      <div class="card f"><div class="kicker">3_deepagents/50_practical</div><p>The same harness with a backend, a React UI and Postgres. It has its own deck: <code>50_practical/presentation</code>.</p></div>
+      <div class="card f"><div class="kicker">Long work reports while it works</div><p>A deep agent runs for minutes. The practical lesson shows the progress to the user, step by step.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The four practical examples, one line each. The Kubernetes shape follows the work: a Job for one task, a Deployment for alerts, a CronJob for a schedule.</li>
+      <li>The energy example uses a sandbox: the <code>execute</code> tool from section 01, in a Pod with no network.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="The end">
+  <blockquote>One agent for a short job.<br>A graph for a known process.<br>A <em>deep agent</em> for a long, open task.</blockquote>
+  <p class="by">3_deepagents · 01 → 07 · the end of the LangChain AI chapter</p>
+  <aside class="notes">
+    <ul>
+      <li>The whole chapter in three lines.</li>
+      <li>Questions. Then pick one exercise.</li>
+    </ul>
+  </aside>
+</section>
+
+</div>
+
+<script src="deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+Name: Martin Novotny
+Email: m.novotny@example.cz
+Phone: +420 608 555 104
+Born: 1984
+Nationality: Czech
+Marital status: married
+Photo: attached
+
+SUMMARY
+Java architect with 12 years of Spring. Python for scripts and data jobs for the last 2 years.
+
+EXPERIENCE
+2016 - now   Lead Java Engineer, BankSoft, Prague
+             Spring Boot microservices on Kubernetes (OpenShift), PostgreSQL and Oracle in production.
+             Python scripts for data migration and Airflow DAGs since 2024.
+2012 - 2016  Java Developer, Telco Systems
+
+LANGUAGES
+Czech (native), English (C1)

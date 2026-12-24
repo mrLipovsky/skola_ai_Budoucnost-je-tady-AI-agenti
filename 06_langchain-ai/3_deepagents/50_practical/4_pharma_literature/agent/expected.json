@@ -1,0 +1,14 @@
+{
+  "_what": "The test week 2026-10-12 to 2026-10-18 for semaglutide (60 papers), read by a person who is not a drug safety professional. Only the terminal uses it. PMIDs only - the abstracts are not in this repo.",
+  "cases": ["42871539", "42872071"],
+  "_cases": {
+    "42871539": "a 52-year-old with severe iron deficiency anemia on semaglutide, recovered after it was stopped",
+    "42872071": "a case series of 5; case 4 had pancreatitis on semaglutide, which was stopped - the paper is not tagged as a case report"
+  },
+  "_not_cases": {
+    "42877389": "atrial fibrillation stopped after semaglutide - a good effect, not an adverse reaction",
+    "42862815": "weight loss in two sisters - a wanted effect",
+    "42862792": "weight maintenance in an adolescent - a wanted effect",
+    "42865987": "two adolescents on tirzepatide - another drug"
+  }
+}

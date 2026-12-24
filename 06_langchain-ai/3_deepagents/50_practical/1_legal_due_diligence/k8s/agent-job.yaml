@@ -1,0 +1,48 @@
+# One data room = one Job. The pod runs the deep agent: a lead agent and one
+# reviewer sub-agent per contract. It posts its progress and the memo back and exits.
+# Exit code 0 = the Job is Complete. Any other exit code = a failure, and the Job tries again.
+#
+# The backend (jobs.py) reads this file and adds DATAROOM_ID, INPUT_URL,
+# PROGRESS_URL, RESULT_URL and RESULT_TOKEN to the env. Start a review from the UI.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: dd-reviewer-      # Kubernetes adds a random suffix: one name per review
+  labels:
+    app: dd-reviewer
+spec:
+  backoffLimit: 1                # a second try, then the Job is Failed. A try costs minutes of GPU.
+  activeDeadlineSeconds: 1800    # 8 contracts take about 2 minutes on the 26B - stop a lost run after 30
+  ttlSecondsAfterFinished: 3600  # delete the Job and its pod 1 hour after the end
+  template:
+    metadata:
+      labels:
+        app: dd-reviewer
+    spec:
+      restartPolicy: Never       # a failed pod stays for its logs; the Job starts a new pod
+      containers:
+        - name: reviewer
+          image: localhost/dd-reviewer:1.0
+          imagePullPolicy: IfNotPresent  # the nodes have it (k3d image import), no registry
+          envFrom:
+            - configMapRef:
+                name: agent-settings     # LITELLM_BASE_URL, DEEPAGENTS_MODEL
+            - secretRef:
+                name: model-api-key      # LITELLM_API_KEY
+          env:
+            - name: TMPDIR               # the data room is copied here: /dataroom/ for the agents
+              value: /work
+          volumeMounts:
+            - name: work
+              mountPath: /work
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {memory: 768Mi}      # the model runs elsewhere - the agent itself is small
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true # the agent writes only into /work
+      volumes:
+        - name: work
+          emptyDir:
+            sizeLimit: 100Mi             # gone with the pod: no contract stays on the node

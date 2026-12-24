@@ -1,0 +1,28 @@
+NORDIC STEEL SUPPLY AB
+Kungsgatan 44, 111 35 Stockholm, Sweden
+VAT SE556789012301
+
+                                        INVOICE
+
+Invoice number:   INV-2201
+Invoice date:     2026-07-14
+Payment terms:    Net 30
+Due date:         2026-08-13
+Purchase order:   PO-4417
+
+Bill to:
+  Helix Robotics s.r.o.
+  Purkynova 649/127, 612 00 Brno, Czech Republic
+
+------------------------------------------------------------------
+Description                        Qty    Unit price      Amount
+------------------------------------------------------------------
+Aluminium extrusion 6061-T6, 2m     40        28.50      1,140.00
+Stainless fasteners M4 (box/500)     6        42.00        252.00
+Anodising service, batch             1       310.00        310.00
+------------------------------------------------------------------
+                                        Subtotal        1,702.00
+                                        Tax (0%)            0.00
+                                        TOTAL USD       1,702.00
+
+Remit to: SEB Bank, IBAN SE35 5000 0000 0549 1000 0003

@@ -1,0 +1,67 @@
+# The one piece of infrastructure shared by all five lessons.
+#
+# Pinned project name: volumes are `agents-practically_*`. Do NOT run this with
+# a different `-p` - that silently creates a second, empty set of volumes and
+# you lose every spend log you were about to look at.
+name: agents-practically
+
+services:
+  # LiteLLM needs a database for spend logs, virtual keys and the admin UI.
+  # Without one the proxy still boots and completions still work, but those
+  # endpoints answer {"error":"No connected db."}, which is a confusing thing
+  # to debug from the UI side.
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: litellm
+      POSTGRES_DB: litellmdb
+    ports:
+      # 5434 on the host: 5432 and 5433 are commonly already taken by other
+      # stacks on this machine. Nothing outside this file needs the port at
+      # all - it is exposed only so you can inspect the spend log by hand.
+      - "5434:5432"
+    volumes:
+      - litellm_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm -d litellmdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    ports:
+      # 4100, not LiteLLM's usual 4000, which other projects on this machine
+      # already claim. Lessons read this from LLM_GATEWAY_URL in their .env.
+      - "4100:4000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://litellm:litellm@postgres:5432/litellmdb
+      # How the CONTAINER reaches the engines running natively on the HOST.
+      # `localhost` here would mean the container itself. Overridable from
+      # .env if an engine lives on another machine on your network.
+      #   Unsloth Studio  -> agent, chat
+      #   LM Studio       -> embed only (see litellm_config.yaml)
+      UNSLOTH_API_BASE: ${UNSLOTH_API_BASE:-http://host.docker.internal:8888/v1}
+      LM_STUDIO_API_BASE: ${LM_STUDIO_API_BASE:-http://host.docker.internal:1234/v1}
+      # Unsloth's key is personal: it comes from your SHELL (or this folder's
+      # .env), never from a committed file. A container does not inherit your
+      # shell env on its own - this line is what passes it in. If it is empty,
+      # the gateway still boots and every Unsloth call answers 401.
+      UNSLOTH_API_KEY: ${UNSLOTH_API_KEY:-}
+    volumes:
+      - ./litellm_config.yaml:/app/config.yaml:ro
+    extra_hosts:
+      # Docker Desktop on macOS provides host.docker.internal already; this
+      # line is what makes the same file work on plain Linux Docker and under
+      # Podman, where it is not automatic.
+      - "host.docker.internal:host-gateway"
+    command: ["--config", "/app/config.yaml", "--port", "4000", "--num_workers", "4"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  litellm_postgres_data:

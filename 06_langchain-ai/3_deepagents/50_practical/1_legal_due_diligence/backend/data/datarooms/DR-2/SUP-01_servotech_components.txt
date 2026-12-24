@@ -1,0 +1,36 @@
+PURCHASE AGREEMENT FOR COMPONENTS
+Contract no. SUP-01
+
+Between:
+ServoTech a.s., Kralova 7, Plzen, Czech Republic ("Seller")
+and
+Labe Robotics s.r.o., Prumyslova 3, Usti nad Labem, Czech Republic ("Purchaser")
+
+Date: 12 January 2024
+
+1. Subject
+1.1 The Seller supplies servo motors and drives to the Purchaser under purchase orders.
+
+2. Prices
+2.1 Prices are set out in the Seller's price list, which the Seller may change once per year with 60 days' notice.
+
+3. Delivery
+3.1 The Seller delivers within 6 weeks of a purchase order.
+
+4. Warranty
+4.1 The Seller warrants the components for 18 months from delivery.
+
+5. Liability
+5.1 The Seller's liability is limited to the price of the defective components.
+
+6. Term
+6.1 This Agreement runs for 2 years and renews automatically for further periods of 1 year unless either party gives notice at least 3 months before the end of the current period.
+
+7. Assignment
+7.1 Either party may assign this Agreement to a company in its group without consent.
+
+8. Governing Law
+8.1 This Agreement is governed by the laws of the Czech Republic.
+
+Signed for the Seller: Roman Kral, Sales Director
+Signed for the Purchaser: Pavel Cerny, Managing Director

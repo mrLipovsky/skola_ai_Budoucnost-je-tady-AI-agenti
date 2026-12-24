@@ -1,0 +1,56 @@
+{
+  "_note": "Elbe Mutual is a fictional insurer. Every person, car and number here is invented.",
+  "policies": {
+    "MOT-20417": {
+      "holder": "Jana Dvorakova",
+      "vehicle": "2021 Skoda Octavia, 1BM 4417",
+      "product": "Casco Plus",
+      "start": "2026-03-01",
+      "end": "2027-02-28",
+      "covers": ["collision", "glass", "theft", "vandalism", "hail", "fire"],
+      "deductible_eur": 200,
+      "sum_insured_eur": 21000,
+      "prior_claims": []
+    },
+    "MOT-31872": {
+      "holder": "Marek Svoboda",
+      "vehicle": "2024 Hyundai Tucson, 2BC 1187",
+      "product": "Casco Basic",
+      "start": "2026-10-10",
+      "end": "2027-10-09",
+      "covers": ["collision", "theft"],
+      "deductible_eur": 500,
+      "sum_insured_eur": 31000,
+      "prior_claims": ["2024-02-11", "2025-06-03"]
+    },
+    "MOT-11590": {
+      "holder": "Petra Kralova",
+      "vehicle": "2017 Kia Ceed, 5T2 9031",
+      "product": "Casco Basic",
+      "start": "2025-10-01",
+      "end": "2026-09-30",
+      "covers": ["collision", "theft"],
+      "deductible_eur": 300,
+      "sum_insured_eur": 9000,
+      "prior_claims": []
+    }
+  },
+  "examples": [
+    {
+      "policy_id": "MOT-20417",
+      "text": "On 20 October 2026 a stone from a truck hit my windscreen on the D1 near Jihlava. There is a 30 cm crack right in front of the driver. The glass shop quoted 640 EUR for a new windscreen."
+    },
+    {
+      "policy_id": "MOT-20417",
+      "text": "On 18 October 2026 my car was parked at the Tesco in Brno. Someone reversed into it and drove off. The rear bumper and the left tail light are broken. The body shop quoted 1,840 EUR."
+    },
+    {
+      "policy_id": "MOT-31872",
+      "text": "My Tucson was stolen from the street in front of my house in Ostrava in the night from 14 to 15 October 2026. I still have both keys. The police case number is KRPT-48213/2026. The car is worth about 29,500 EUR."
+    },
+    {
+      "policy_id": "MOT-11590",
+      "text": "Yesterday, 21 October 2026, I slid on ice into a lamp post in Liberec. The front of the car is badly damaged. The garage says the repair costs 2,300 EUR."
+    }
+  ]
+}

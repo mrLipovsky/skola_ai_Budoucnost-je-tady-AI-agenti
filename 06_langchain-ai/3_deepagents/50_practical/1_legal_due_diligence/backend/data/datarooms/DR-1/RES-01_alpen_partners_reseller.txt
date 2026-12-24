@@ -1,0 +1,50 @@
+RESELLER AGREEMENT
+Contract no. RES-01
+
+Between:
+Pragosoft a.s., Na Florenci 15, Prague, Czech Republic ("Pragosoft")
+and
+Alpen Partners AG, Bahnhofstrasse 40, Zurich, Switzerland ("Reseller")
+
+Date: 15 November 2023
+
+1. Appointment
+1.1 Pragosoft appoints the Reseller as its reseller of the Pragosoft Retail Analytics platform in Germany, Austria and Switzerland (the "Territory").
+
+2. Prices and Margin
+2.1 The Reseller buys subscriptions at Pragosoft's list price minus 30%.
+2.2 The Reseller sets its own resale prices.
+
+3. Marketing
+3.1 The Reseller shall spend at least EUR 50,000 per year on marketing the platform in the Territory.
+
+4. Reporting
+4.1 The Reseller shall report its sales and pipeline every quarter.
+
+5. Exclusivity and Non-Competition
+5.1 Pragosoft shall not appoint another reseller, distributor or agent for the platform in the Territory.
+5.2 Pragosoft shall not sell the platform directly to customers in the Territory, except to the customers listed in Annex 1.
+5.3 The Reseller shall not resell products that compete with the platform.
+5.4 During the term and for 2 years after it ends, Pragosoft and its Affiliates shall not offer, directly or indirectly, any retail analytics product in the Territory other than through the Reseller.
+5.5 "Affiliate" means any entity that controls, is controlled by, or is under common control with Pragosoft, now or in the future.
+
+6. Trademarks
+6.1 The Reseller may use the Pragosoft trademarks only to market the platform in the Territory.
+
+7. Term
+7.1 This Agreement runs for 5 years from its date.
+
+8. Liability
+8.1 Each party's total liability is limited to EUR 250,000.
+
+9. Termination
+9.1 Either party may terminate this Agreement for material breach not cured within 60 days of notice.
+
+10. Governing Law
+10.1 This Agreement is governed by Swiss law. The courts of Zurich have exclusive jurisdiction.
+
+11. Side Letter
+11.1 The parties signed a side letter on the date of this Agreement. The side letter forms part of this Agreement.
+
+Signed for Pragosoft: Jan Novak, CEO
+Signed for the Reseller: Andrea Keller, Chief Executive Officer

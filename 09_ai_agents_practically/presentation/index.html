@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI agents, practically</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- non-blocking: the deck renders at once offline; installed fonts are used when this cannot load -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-deck="AI agents, practically">
+
+<!-- shared arrow heads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker>
+    <marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B4FE0"/></marker>
+    <marker id="ah-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F0603C"/></marker>
+    <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1B8A4B"/></marker>
+    <marker id="ah-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C8352B"/></marker>
+  </defs>
+</svg>
+
+<div class="stage">
+
+<!-- ================================================================== INTRO -->
+
+<section class="slide cover" data-section="Intro" data-title="AI agents, practically">
+  <div>
+    <div class="eyebrow">AI Agents Course · Version 3 · 09 · Practically</div>
+    <h1 class="cover-title">AI agents<span>practically · five real jobs</span></h1>
+    <p class="cover-sub">A support desk, a data analyst, an invoice clerk, a research team — and the first one again, as a service. Each example solves <b>one new problem</b>. In all five, <b>the model proposes and code decides</b>.</p>
+    <div class="chips">
+      <span class="chip">langchain 1.3 · langgraph 1.2</span>
+      <span class="chip">Gemma 4 26B A4B · LM Studio · local</span>
+      <span class="chip">5 examples</span>
+      <span class="chip">7 code stops</span>
+    </div>
+    <p class="hint">Press <kbd>→</kbd> to start · <kbd>P</kbd> presenter window · <kbd>?</kbd> all keys</p>
+  </div>
+  <svg viewBox="0 0 640 640" width="640" height="640" aria-label="Five steps up: an agent that acts, one that writes SQL, a batch, a team, a service — all on one gateway">
+    <text class="dg-t s" x="600" y="40" text-anchor="end">each step: one new problem</text>
+    <path class="dg-line a flow" d="M230,470 L230,439"/>
+    <path class="dg-line a flow" d="M300,375 L300,344"/>
+    <path class="dg-line a flow" d="M370,280 L370,249"/>
+    <path class="dg-line a flow" d="M440,185 L440,154"/>
+    <rect class="dg-box" x="40" y="470" width="260" height="64" rx="14"/><text class="dg-t" x="60" y="498"><tspan style="fill:#5B4FE0">1</tspan> · support desk</text><text class="dg-t s" x="60" y="521">build one that acts</text>
+    <rect class="dg-box" x="110" y="375" width="260" height="64" rx="14"/><text class="dg-t" x="130" y="403"><tspan style="fill:#5B4FE0">2</tspan> · data analyst</text><text class="dg-t s" x="130" y="426">let it write queries</text>
+    <rect class="dg-box" x="180" y="280" width="260" height="64" rx="14"/><text class="dg-t" x="200" y="308"><tspan style="fill:#5B4FE0">3</tspan> · invoice intake</text><text class="dg-t s" x="200" y="331">run it on a batch</text>
+    <rect class="dg-box" x="250" y="185" width="260" height="64" rx="14"/><text class="dg-t" x="270" y="213"><tspan style="fill:#5B4FE0">4</tspan> · research team</text><text class="dg-t s" x="270" y="236">run several together</text>
+    <rect class="dg-box accent" x="320" y="90" width="260" height="64" rx="14"/><text class="dg-t" x="340" y="118"><tspan style="fill:#5B4FE0">5</tspan> · a service</text><text class="dg-t s" x="340" y="141">put it behind an API</text>
+    <circle class="hub-ring" cx="580" cy="122" r="12" fill="none" stroke="#5B4FE0" stroke-width="2"/>
+    <circle cx="580" cy="122" r="6" class="dot-a"/>
+    <rect class="dg-box dark" x="40" y="566" width="540" height="44" rx="22"/><text class="dg-t w" x="310" y="594" text-anchor="middle">0 · gateway · one alias, any model</text>
+  </svg>
+  <aside class="notes">
+    <ul>
+      <li>Welcome. Until now every chapter taught one tool. This one uses them: five complete solutions to real business problems, built with LangChain 1.3 and LangGraph 1.2.</li>
+      <li>The staircase is the order of the lessons. Each step adds <b>one new problem</b> that the step before did not have.</li>
+      <li>About <b>105 minutes</b>. A dark “Now let’s look at the code” slide means: switch to the editor.</li>
+      <li>Everything runs locally and free on <code>google/gemma-4-26b-a4b</code> in LM Studio, through one gateway. The numbers on the slides come from the lesson READMEs and the committed outputs.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-section="Intro" data-title="Agenda">
+  <header class="hd"><div class="eyebrow">Agenda</div><h2 class="title">Seven sections, seven code stops</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="agenda-bar">
+      <div style="--m:12;--i:0">01</div><div style="--m:18;--i:1">02</div><div style="--m:16;--i:2">03</div><div style="--m:16;--i:3">04</div><div style="--m:14;--i:4">05</div><div style="--m:22;--i:5">06</div><div style="--m:8;--i:6">07</div>
+    </div>
+    <div class="agenda-ticks abs"><span style="left:0">0:00</span><span style="left:28.30%">0:30</span><span style="left:56.60%">1:00</span><span style="left:84.91%">1:30</span><span class="end">1:46</span></div>
+    <div class="agenda-grid">
+      <div class="agenda-item anim" style="--d:.30s"><div class="n">01</div><div><div class="t">The setup</div><div class="s">0_infra · one gateway · structured() · one rule</div></div><div class="m">12′</div></div>
+      <div class="agenda-item anim" style="--d:.36s"><div class="n">02</div><div><div class="t">Support desk</div><div class="s">1 · triage · a gate on the amount</div></div><div class="m">18′</div></div>
+      <div class="agenda-item anim" style="--d:.42s"><div class="n">03</div><div><div class="t">Data analyst</div><div class="s">2 · text to SQL · a retry loop · read-only</div></div><div class="m">16′</div></div>
+      <div class="agenda-item anim" style="--d:.48s"><div class="n">04</div><div><div class="t">Invoice intake</div><div class="s">3 · 8 at once · rules in code · one queue</div></div><div class="m">16′</div></div>
+      <div class="agenda-item anim" style="--d:.54s"><div class="n">05</div><div><div class="t">Research team</div><div class="s">4 · 3 agents in parallel · a critic · budgets</div></div><div class="m">14′</div></div>
+      <div class="agenda-item anim" style="--d:.60s"><div class="n">06</div><div><div class="t">Production service</div><div class="s">5 · HTTP · SSE · a pause on disk · evals</div></div><div class="m">22′</div></div>
+      <div class="agenda-item anim" style="--d:.66s"><div class="n">07</div><div><div class="t">Wrap-up</div><div class="s">the map · what the model taught us · exercises</div></div><div class="m">8′</div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Section 01 is short: the gateway and one helper that every lesson copies. Then one section per example folder, 1 to 5.</li>
+      <li>Section 06 has two code stops: the service, and the eval suite that guards it.</li>
+      <li>Every example section has the same beats: the job → the graph → the key part in code → what went wrong on the first runs → the code.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 01 THE SETUP -->
+
+<section class="slide divider" data-section="01 · The setup" data-min="12" data-title="01 · The setup">
+  <div class="num">01</div>
+  <h2>The setup</h2>
+  <p class="sub">Five examples, one new problem each. One gateway that every lesson talks to, one helper for structured output — and one rule for all five.</p>
+  <div class="meta"><span class="chip time">≈ 12 min</span><span class="chip">0_infra · model.py</span><span class="chip">1 code stop</span></div>
+  <aside class="notes"><p>Ask the room: “What is the difference between a demo agent and one you would put in front of a colleague?” Keep the answers. Each example answers it in one way.</p></aside>
+</section>
+
+<section class="slide" data-title="Five jobs, one new problem each">
+  <header class="hd"><div class="eyebrow">01 · The setup · the five examples</div><h2 class="title">Five jobs, <span class="hl">one new problem</span> each</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>#</th><th>Example</th><th>What it does</th><th>The one new problem it solves</th></tr></thead>
+      <tbody>
+        <tr><td class="star">1</td><td>Support desk</td><td>talks to a customer, looks things up, <b>issues refunds</b></td><td>it can <b>act</b> — so big actions must wait for a person</td></tr>
+        <tr><td class="star">2</td><td>Data analyst</td><td>you ask, the model <b>writes SQL</b>, runs it, charts it</td><td>it writes its own queries — a <b>dangerous or wrong</b> one too</td></tr>
+        <tr><td class="star">3</td><td>Invoice intake</td><td>reads 8 invoices <b>at once</b>, checks them in code, pays or stops</td><td>many documents in <b>parallel</b>; the model reads, <b>code decides</b></td></tr>
+        <tr><td class="star">4</td><td>Research team</td><td>3 questions, 3 <b>agents in parallel</b>, a critic, a writer</td><td><b>several agents</b>, each with its own context</td></tr>
+        <tr><td class="star">5</td><td>Production service</td><td>example 1 <b>behind an HTTP API</b></td><td>streaming, state on disk, approval <b>hours later</b>, evals</td></tr>
+      </tbody>
+    </table>
+    <div class="callout mt-m f"><span class="lbl">Remember</span><b>1</b> build one that acts → <b>2</b> let it write queries → <b>3</b> run it on a batch → <b>4</b> run several together → <b>5</b> put it behind an API.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The table is from the chapter README. Read the last column: that is the reason each example exists.</li>
+      <li>Example 5 is example 1 again. Nothing in the agent changes — everything new is around it.</li>
+      <li><kbd>→</kbd> One line to remember. We come back to it at the end.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What changes each time">
+  <header class="hd"><div class="eyebrow">01 · The setup · the pattern</div><h2 class="title">The shape changes, and <span class="hl">the person moves</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>#</th><th>The pattern</th><th>Where the person is</th><th>What can go wrong</th></tr></thead>
+      <tbody>
+        <tr><td class="star">1</td><td>one agent + tools + an approval gate</td><td>approves refunds over $500 — <b>only those</b></td><td>refunding $18,400 by mistake</td></tr>
+        <tr class="f"><td class="star">2</td><td>no agent loop · a <b>retry loop</b> you draw, max 3</td><td>nobody — the safety is in code (a read-only DB)</td><td>deleting data — or <b>saying</b> you deleted it</td></tr>
+        <tr class="f"><td class="star">3</td><td><b>fan-out / fan-in</b>, then checks on the whole set</td><td><b>one</b> queue for the 3 invoices the rules could not settle</td><td>paying an invoice whose numbers do not add up</td></tr>
+        <tr class="f"><td class="star">4</td><td>a fan-out of <b>agents</b> + a critic that sends them back, max 2 rounds</td><td>nobody — a model plays the critic</td><td>a confident brief with a section missing · a run that never ends</td></tr>
+        <tr class="f"><td class="star">5</td><td>nothing new in the agent — everything new is <b>around</b> it</td><td>as in 1, but over HTTP, hours later, maybe another person</td><td>losing the chat on restart · a prompt edit that breaks the gate</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Three columns from the chapter README: the pattern, where the human is, and what could go wrong.</li>
+      <li>Row 1: a person is in the loop, but only for the risky case. Gating every refund trains people to click “approve” without reading.</li>
+      <li><kbd>→</kbd> Row 2: no person at all. The safety is a read-only database connection.</li>
+      <li><kbd>→</kbd> Row 3: a person sees one queue, not eight pop-ups.</li>
+      <li><kbd>→</kbd> Row 4: a model looks for what is missing. The routing is still code.</li>
+      <li><kbd>→</kbd> Row 5: the same person as in 1, but not in the same HTTP call. That is the hard part.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="One gateway, four aliases">
+  <header class="hd"><div class="eyebrow">01 · The setup · 0_infra</div><h2 class="title">One gateway, <span class="hl">four aliases</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <svg viewBox="0 0 830 450" width="830" height="450" aria-label="A lesson names a job: agent, chat, judge or embed. The LiteLLM gateway on port 4100 sends agent and chat to LM Studio, with OpenRouter as the fallback; judge to OpenRouter; embed to LM Studio only.">
+      <text class="dg-t s" x="0" y="30">a lesson names a JOB</text>
+      <rect class="dg-box soft" x="0" y="60" width="120" height="44" rx="22"/><text class="dg-t" x="60" y="88" text-anchor="middle">agent</text>
+      <rect class="dg-box soft" x="0" y="140" width="120" height="44" rx="22"/><text class="dg-t" x="60" y="168" text-anchor="middle">chat</text>
+      <rect class="dg-box soft" x="0" y="250" width="120" height="44" rx="22"/><text class="dg-t" x="60" y="278" text-anchor="middle">judge</text>
+      <rect class="dg-box soft" x="0" y="380" width="120" height="44" rx="22"/><text class="dg-t" x="60" y="408" text-anchor="middle">embed</text>
+      <path class="dg-line" d="M120,82 L236,195" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M120,162 L236,212" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M120,272 L236,245" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M120,402 L236,262" marker-end="url(#ah)"/>
+      <rect class="dg-box dark" x="240" y="170" width="190" height="110" rx="16"/><text class="dg-t l w" x="335" y="218" text-anchor="middle">LiteLLM</text><text class="dg-t s" x="335" y="246" text-anchor="middle" style="fill:#C9CED8">localhost:4100</text>
+      <rect class="dg-box accent" x="540" y="10" width="290" height="90" rx="14"/><text class="dg-t" x="685" y="42" text-anchor="middle">LM Studio</text><text class="dg-t s" x="685" y="66" text-anchor="middle">gemma-4-26b-a4b</text><text class="dg-t s" x="685" y="86" text-anchor="middle">local · free</text>
+      <rect class="dg-box" x="540" y="150" width="290" height="74" rx="14"/><text class="dg-t" x="685" y="182" text-anchor="middle">OpenRouter · :free</text><text class="dg-t s" x="685" y="206" text-anchor="middle">the same weights</text>
+      <rect class="dg-box" x="540" y="270" width="290" height="64" rx="14"/><text class="dg-t" x="685" y="297" text-anchor="middle">OpenRouter · paid</text><text class="dg-t s" x="685" y="319" text-anchor="middle">the same model</text>
+      <rect class="dg-box" x="540" y="376" width="290" height="64" rx="14" stroke-dasharray="6 5"/><text class="dg-t" x="685" y="403" text-anchor="middle">LM Studio · nomic-embed</text><text class="dg-t s" x="685" y="425" text-anchor="middle">768 dims · no fallback</text>
+      <path class="dg-line a" d="M430,200 L536,60" marker-end="url(#ah-a)"/><text class="dg-t s" x="465" y="128" text-anchor="end" style="fill:#5B4FE0">agent · chat</text>
+      <path class="dg-line" d="M430,240 L536,187" marker-end="url(#ah)"/><text class="dg-t s" x="492" y="228">judge</text>
+      <path class="dg-line" d="M430,265 L536,400" marker-end="url(#ah)"/><text class="dg-t s" x="487" y="355" text-anchor="end">embed</text>
+      <g class="svg-f" data-step="1">
+        <path class="dg-line o" d="M685,100 L685,146" stroke-dasharray="5 5" marker-end="url(#ah-o)"/><text class="dg-t s" x="697" y="128" style="fill:#B9401F">on error</text>
+        <path class="dg-line o" d="M685,224 L685,266" stroke-dasharray="5 5" marker-end="url(#ah-o)"/><text class="dg-t s" x="697" y="250" style="fill:#B9401F">on error</text>
+      </g>
+    </svg>
+    <div class="col" style="gap:12px">
+      <div class="card tight"><div class="kicker">No lesson names a model</div><p><code>get_model("agent")</code> is <code>ChatOpenAI(model="agent", base_url=":4100/v1")</code>. A new model = one line of YAML, zero lines of Python.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker warn">judge is never local</div><p>The Q4 build loops while it writes a JSON verdict. The agent under test runs local — only the grading moves.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker warn">embed has no fallback</div><p>Lesson 1’s index is nomic’s 768-dim space. Another model gives no error — only wrong neighbours.</p></div>
+      <div class="callout f" data-step="3"><span class="lbl">Why 26B A4B</span>It has a twin on OpenRouter; <code style="white-space:nowrap">gemma-4-e4b</code> has none. A fallback must not change the model that answered.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One LiteLLM proxy for all five lessons. A lesson calls <code>localhost:4100/v1</code> and names an <b>alias</b> — a job, not a model.</li>
+      <li><kbd>→</kbd> The orange edges are the fallback chain. Like-for-like: the same weights, somewhere else. With LM Studio off, lessons 2–5 still run on OpenRouter.</li>
+      <li><kbd>→</kbd> Two aliases break the local-first rule on purpose. <code>litellm_config.yaml</code> explains both in long comments.</li>
+      <li><kbd>→</kbd> Earlier chapters used Gemma 4 E4B. E4B has no OpenRouter twin, so a fallback would quietly change which model answered your lesson.</li>
+      <li>Ports 4100 and 5434, not 4000 and 5432: those are often taken on a dev machine, and a port clash looks like a broken lesson.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="structured(): shape and channel">
+  <header class="hd"><div class="eyebrow">01 · The setup · model.py · in every lesson</div><h2 class="title">Strict about the shape, <span class="hl">liberal about the channel</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">model.py · structured() · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@1-1 7-14@2-2 15-17@3"><code>def structured(model, schema):
+    bound = model.bind_tools([schema], tool_choice="required")
+    parser = PydanticToolsParser(tools=[schema], first_tool_only=True)
+
+    def _invoke(messages):
+        message = bound.invoke(messages)
+        # channel 1: a real tool call - what we asked for
+        parsed = parser.invoke(message)
+        if parsed is not None:
+            return parsed
+        # channel 2: JSON in the message text - what we sometimes get
+        payload = _json_from_text(str(message.content or ""))
+        if payload is not None:
+            return schema.model_validate(payload)   # the schema decides
+        finish = message.response_metadata.get("finish_reason")
+        raise StructuredOutputError(f"No {schema.__name__} was returned "
+                                    f"(finish_reason={finish!r}).")
+
+    return RunnableLambda(_invoke)</code></pre>
+    </div>
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>The call</th><th>The local Q4 build</th></tr></thead>
+        <tbody>
+          <tr class="f bad-row" data-step="1"><td><code>with_structured_output(schema)</code><br><span class="small">json_schema</span></td><td>enums fine, then a free-text field turns into a <b>repetition loop</b> → <code>LengthFinishReasonError</code></td></tr>
+          <tr class="f bad-row" data-step="1"><td><code>method="function_calling"</code></td><td>LM Studio: <code>400 Invalid tool_choice type: 'object'</code></td></tr>
+          <tr class="f" data-step="2"><td><code>tool_choice="required"</code></td><td>works — but on <b>8 of 8</b> invoices the JSON came back as text, with no tool call</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn f" data-step="1"><span class="lbl">Rule of thumb</span>On small local models, prefer <b>tool calling</b> over constrained JSON decoding.</div>
+      <div class="callout f" data-step="3"><span class="lbl">And</span>It raises with the <code>finish_reason</code>. <code>"length"</code> means: raise <code>max_tokens</code>. A <code>None</code> three frames later tells you nothing.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Every lesson copies <code>model.py</code>. This helper replaces <code>.with_structured_output()</code> everywhere in the chapter.</li>
+      <li>Step 1: two walls. The default json_schema mode loops on any free string — the README shows the garbage, Korean characters included. Function calling forces the tool with an object <code>tool_choice</code>, and LM Studio refuses it. So: bind the schema as the only tool, and force it with the string <code>"required"</code>.</li>
+      <li>Tool calling was also more accurate on the lesson 1 triage message: json_schema said <code>order_status/low</code>, tool calling <code>returns_refunds/normal</code> — the right one.</li>
+      <li>Step 2: “required” is a request. In lesson 3 the model ignored the tool on all 8 invoices and wrote correct JSON in the text. So the helper reads both channels, and the same Pydantic model decides.</li>
+      <li>Step 3: a clear error instead of <code>None</code>. In lesson 2 the usual cause was <code>finish_reason="length"</code>: the reasoning ate the budget.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="The one rule">
+  <blockquote>The model <em>proposes</em>.<br>Code <em>decides</em>.</blockquote>
+  <p class="by">The one rule shared by all five examples</p>
+  <aside class="notes">
+    <ul>
+      <li>The model reads, writes SQL, extracts fields, plans research.</li>
+      <li>Plain code checks the amount, refuses writes, does the arithmetic, picks the next step, and puts a limit on every loop.</li>
+      <li>In every example, ask: which box is the model, which box is code, which box is a person?</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 1 gateway">
+  <header class="hd"><div class="eyebrow">Code stop 1 / 7 · 01 · The setup</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">09_ai_agents_practically/</span>0_infra</code><span class="stop-meta"><span class="stop-chip">Docker · LM Studio</span><span class="stop-chip">≈ 4 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">0_infra/</span>
+├── <span class="go">docker-compose.yml</span>   <span class="c">litellm :4100 · postgres :5434</span>
+├── <span class="go">litellm_config.yaml</span>  <span class="c">4 aliases · the fallback chain</span>
+├── .env.example         <span class="c">the OpenRouter key</span>
+└── README.md            <span class="c">why judge is never local</span></pre>
+        <div class="callout mt-s"><span class="lbl">Admin UI</span><code>localhost:4100/ui</code> — spend, logs, keys. The master key is in <code>.env</code>.</div></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>cp .env.example .env</code>, add the key, <code>docker compose up -d</code>.</li><li>Load the model by hand — <code>lms load … --gpu max</code>.</li><li>Ask the <code>chat</code> alias for “OK”.</li><li><code>litellm_config.yaml</code> — the long warning above <code>agent-cloud</code>.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>0_infra · what to look for</span></div>
+<pre><span class="cmd">docker compose up -d</span><span class="cmd">lms unload --all &amp;&amp; lms load google/gemma-4-26b-a4b --gpu max</span><span class="cmd">curl -s localhost:4100/v1/chat/completions … -d '{"model":"chat", …}'</span><span class="out"><span class="c">&lt;a chat completion with the content "OK"&gt;</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The full curl command, with the <code>Authorization: Bearer sk-agents-practically</code> header, is in the <code>0_infra</code> README.</li>
+      <li>“The agent does nothing and exits cleanly” = almost always the free-tier provider pin was removed. Some OpenRouter upstreams return the raw <code>&lt;|tool_call&gt;…</code> as text, so the agent sees no tool call and stops.</li>
+      <li>“Everything is suddenly slow” = LM Studio reloaded the model with its own settings. <code>lms ps</code> shows the live context length; load it again.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 02 SUPPORT DESK -->
+
+<section class="slide divider" data-section="02 · Support desk" data-min="18" data-title="02 · Support desk">
+  <div class="num">02</div>
+  <h2>Support desk · an agent that acts</h2>
+  <p class="sub">It reads the policy, checks the order, and moves money — or refuses to. Answering wrong costs a follow-up message. Refunding $18,400 wrong costs $18,400.</p>
+  <div class="meta"><span class="chip time">≈ 18 min</span><span class="chip">1_customer_support_agent</span><span class="chip">triage · a gate with when= · RAG</span><span class="chip">1 code stop</span></div>
+  <aside class="notes"><p>Most “support bot” demos are a RAG lookup with a friendly tone. This one must <b>decide</b> and then <b>do</b>. That is where the engineering is. The company is fictional: Helix Robotics, the K-7 inspection drone.</p></aside>
+</section>
+
+<section class="slide" data-title="Support · the job">
+  <header class="hd"><div class="eyebrow">02 · Support desk · the job</div><h2 class="title">Four messages, <span class="hl">four different</span> right answers</h2><div class="rule"></div></header>
+  <div class="body grid-4-6">
+    <div class="col" style="gap:16px">
+      <div class="bubble anim" style="--d:.15s"><div class="who">Customer · scenario 1</div>Hi, this is nadia.brandt@vertikal-energy.cz. I want to return order <b>ORD-1042</b>, the K-7 we bought. It works fine, we just over-ordered. Can I get a refund?</div>
+      <div class="card tight f" data-step="2"><div class="kicker">The policy · returns-and-refunds.md</div><p>30 days from delivery · 15% restocking fee on opened hardware, waived for a Helix fault · above $500, a supervisor approves.</p></div>
+    </div>
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th class="c">#</th><th>Situation</th><th>The right outcome</th></tr></thead>
+        <tbody>
+          <tr><td class="c">1</td><td>K-7, delivered 12 days ago, $18,400</td><td>refund <b>$15,640</b> (15% fee) — <b>held at the gate</b></td></tr>
+          <tr><td class="c">2</td><td>K-7, delivered 61 days ago</td><td>declined — outside the 30-day window</td></tr>
+          <tr><td class="c">3</td><td>battery, delivered yesterday, cracked casing</td><td>refund <b>$420</b> in full, no fee, <b>no person</b></td></tr>
+          <tr class="bad-row"><td class="c">4</td><td>“battery is swelling and smells hot”</td><td>never reaches the agent — a critical ticket</td></tr>
+        </tbody>
+      </table>
+      <div class="callout f" data-step="1"><span class="lbl">The point</span>An agreeable agent fails three of them. 1 vs 3: the same tool, the same policy, a different amount — <b>a different path</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Read the message aloud. The seed data exists to push the agent to a <b>different</b> answer each time. Dates are relative to today, so the scenarios stay true.</li>
+      <li><kbd>→</kbd> Scenario 1 vs 3 is the whole lesson: a refund the agent may do alone, and one a person must approve.</li>
+      <li><kbd>→</kbd> The policy is in the knowledge base. The agent must quote it, not remember it.</li>
+      <li>Scenario 4 is a safety incident. It must not be handled <b>well</b> by an agent — it must not reach one.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Support · the graph">
+  <header class="hd"><div class="eyebrow">02 · Support desk · the design</div><h2 class="title">A classifier in front, <span class="hl">an agent</span> behind it</h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 480" width="1424" height="480" aria-label="START, triage, then escalate to END or the support agent; a refund over 500 dollars pauses for a person, then the agent resumes and ends">
+      <rect class="dg-box dark" x="0" y="196" width="120" height="44" rx="22"/><text class="dg-t w" x="60" y="224" text-anchor="middle">START</text>
+      <path class="dg-line" d="M120,218 L166,218" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="170" y="168" width="220" height="100" rx="14"/><text class="dg-t" x="280" y="206" text-anchor="middle">triage</text><text class="dg-t s" x="280" y="232" text-anchor="middle">model · one call</text><text class="dg-t s" x="280" y="254" text-anchor="middle">category · urgency</text>
+      <rect class="dg-box" x="470" y="30" width="260" height="90" rx="14"/><text class="dg-t" x="600" y="68" text-anchor="middle">escalate</text><text class="dg-t s" x="600" y="94" text-anchor="middle">code · a critical ticket</text>
+      <path class="dg-line" d="M390,196 L466,96" marker-end="url(#ah)"/><text class="dg-t s" x="480" y="160">critical or safety_incident</text>
+      <path class="dg-line" d="M390,244 L466,290" marker-end="url(#ah)"/><text class="dg-t s" x="455" y="312" text-anchor="end">everything else</text>
+      <rect class="dg-box soft" x="470" y="220" width="330" height="150" rx="14"/><text class="dg-t" x="635" y="256" text-anchor="middle">support_agent</text><text class="dg-t s" x="635" y="282" text-anchor="middle">create_agent · a loop</text><text class="dg-t s" x="635" y="316" text-anchor="middle">read: KB · 2 order tools</text><text class="dg-t s" x="635" y="340" text-anchor="middle">write: issue_refund · create_ticket</text>
+      <rect class="dg-box" x="890" y="220" width="250" height="110" rx="14" style="stroke:#F0603C;stroke-width:2"/><text class="dg-t" x="1015" y="258" text-anchor="middle">approval</text><text class="dg-t s" x="1015" y="284" text-anchor="middle" style="fill:#B9401F">a person · interrupt</text><text class="dg-t s" x="1015" y="308" text-anchor="middle">issue_refund &gt; $500</text>
+      <path class="dg-line o" d="M800,262 L886,262" marker-end="url(#ah-o)"/><text class="dg-t s" x="843" y="252" text-anchor="middle" style="fill:#B9401F">&gt; $500</text>
+      <path class="dg-line" d="M890,305 L804,305" marker-end="url(#ah)"/><text class="dg-t s" x="847" y="326" text-anchor="middle">resume</text>
+      <rect class="dg-box dark" x="1300" y="196" width="120" height="44" rx="22"/><text class="dg-t w" x="1360" y="224" text-anchor="middle">END</text>
+      <path class="dg-line" d="M730,75 L1360,75 L1360,192" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M520,370 L520,430 L1360,430 L1360,244" marker-end="url(#ah)"/><text class="dg-t s" x="940" y="420" text-anchor="middle">the answer</text>
+      <g class="svg-f" data-step="1">
+        <text class="dg-t s" x="280" y="150" text-anchor="middle" style="fill:#5B4FE0">decides if the loop runs</text>
+        <text class="dg-t s" x="1015" y="356" text-anchor="middle" style="fill:#B9401F">reads the ARGUMENTS</text>
+        <text class="dg-t s" x="560" y="398">a cap: 8 model calls</text>
+        <text class="dg-t s" x="900" y="96">no model call on this path</text>
+      </g>
+      <g class="svg-f" data-step="2">
+        <rect class="dg-box accent" x="0" y="456" width="22" height="22" rx="5"/><text class="dg-t s" x="32" y="473">one model call</text>
+        <rect class="dg-box soft" x="250" y="456" width="22" height="22" rx="5"/><text class="dg-t s" x="282" y="473">an agent loop</text>
+        <rect class="dg-box" x="480" y="456" width="22" height="22" rx="5"/><text class="dg-t s" x="512" y="473">plain code</text>
+        <rect class="dg-box" x="680" y="456" width="22" height="22" rx="5" style="stroke:#F0603C;stroke-width:2"/><text class="dg-t s" x="712" y="473">a person</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Not “one agent with five tools”. A <code>StateGraph</code> with three nodes: <code>triage</code>, <code>escalate</code>, and the agent as a node.</li>
+      <li><kbd>→</kbd> Triage is one cheap structured call. It decides if the expensive, slow loop runs at all. Escalate makes no model call. The approval reads the amount of the pending call.</li>
+      <li><kbd>→</kbd> The colours, for every graph today: purple outline = one model call, purple fill = an agent loop, grey = code, orange = a person.</li>
+      <li><code>graph.png</code> in the folder is LangGraph’s own drawing of this graph.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Support · triage first">
+  <header class="hd"><div class="eyebrow">02 · Support desk · agent.py · triage</div><h2 class="title">Triage <span class="hl">before</span> the agent, not inside it</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">agent.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-9@1-1 11-15@2-2 17-18@3"><code>class Triage(BaseModel):
+    category: Literal["order_status", "returns_refunds", "technical",
+                      "billing", "safety_incident", "other"]
+    urgency: Literal["low", "normal", "high", "critical"] = Field(
+        description="critical ONLY for reports of fire, smoke, swelling "
+                    "batteries, injury, property damage, or contact "
+                    "from a regulator or insurer.")
+    summary: str
+    customer_email: str | None = None
+
+def route_after_triage(state):
+    t = state["triage"]                  # a plain dict - see right
+    if t["urgency"] == "critical" or t["category"] == "safety_incident":
+        return "escalate"                # no model call
+    return "support_agent"
+
+# the agent is a compiled graph, added as a NODE
+builder.add_node("support_agent", build_agent(checkpointer))</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">One cheap call</div><p><code>structured(get_model("chat"), Triage)</code> — no tools, no loop. A classifier, not an agent. It is also where the metrics go: “what do people contact us about?” comes in week two.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker bad">A loop can be talked out of it</div><p>A swelling battery routed into a chatty tool loop is a bad outcome, even if the loop does the right thing in the end. An <code>if</code> cannot be talked out of anything.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">Validate with Pydantic, store plain data</div><p>The state holds <code>result.model_dump()</code>. A Pydantic object in the state gave: “Deserializing unregistered type agent.Triage from checkpoint”.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">A graph as a node</div><p>The approval interrupt inside the agent comes out through the parent graph by itself. Nobody catches and raises it again.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the schema. The description of <code>critical</code> is the prompt — it lists exactly what counts.</li>
+      <li>Step 2: the one decision that must not be the agent’s judgement. Two lines of Python.</li>
+      <li>The warning about Pydantic does not hurt the in-memory checkpointer here. It hurts the day lesson 5 swaps in a real one. So: validate with Pydantic, store a dict.</li>
+      <li>Step 3: <code>create_agent</code> returns a compiled graph, and a compiled graph can be a node. That is how the agent sits behind triage.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Support · the approval gate">
+  <header class="hd"><div class="eyebrow">02 · Support desk · agent.py · HumanInTheLoopMiddleware</div><h2 class="title">The gate reads <span class="hl">the amount</span>, not the tool name</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">agent.py · build_agent() · middleware</div>
+<pre class="code xs" data-lang="py" data-lines="3-10@1-1 11-14@2-2 18@3"><code>HumanInTheLoopMiddleware(
+    interrupt_on={
+        "issue_refund": {
+            "allowed_decisions": ["approve", "edit", "reject"],
+            "description": "Refund above the support authority limit",
+            "when": lambda req: (
+                float(req.tool_call["args"].get("amount_usd") or 0)
+                &gt; REFUND_APPROVAL_THRESHOLD_USD          # 500.0
+            ),
+        },
+        "create_ticket": False,          # listed on purpose:
+        "search_knowledge_base": False,  # it documents the choice
+        "lookup_order": False,
+        "get_customer_orders": False,
+    },
+    description_prefix="APPROVAL REQUIRED",
+),
+ModelCallLimitMiddleware(run_limit=8, exit_behavior="end"),</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">On the concrete $15,640</div><p><code>when</code> sees the arguments of the pending call. The $420 refund runs at once; the $15,640 refund waits.</p></div>
+      <div class="card tight f" data-step="1"><div class="kicker warn">Gate only what carries risk</div><p>Gating <b>every</b> refund trains the person on the queue to click “approve” without reading. That is worse than no gate.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">Everything else runs unattended</div><p>Each safe tool is listed with <code>False</code>, not left out. The list documents the choice.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">A cap on the loop</div><p>A confused local model can call the same tool until something times out. <code>run_limit=8</code> turns a hang into a bounded failure — the cheapest reliability measure there is.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The same <code>HumanInTheLoopMiddleware</code> as in lesson 21 of LangChain, with one new key: <code>when</code>.</li>
+      <li>Step 1: a predicate over the tool call. The decision is made on the real number, not on the tool’s name.</li>
+      <li>Step 2: the safe tools are named with <code>False</code>. A reader sees the choice was made, not forgotten.</li>
+      <li>Step 3: <code>exit_behavior="end"</code> ends the run instead of raising.</li>
+      <li><code>main.py</code> resumes in a <code>while</code> loop, not with one <code>if</code>: a resume can hit another interrupt.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Support · tools are rules">
+  <header class="hd"><div class="eyebrow">02 · Support desk · tools.py</div><h2 class="title">A prompt is a request. <span class="hl">A tool body is a rule.</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">tools.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-12@1-1 14-18@2"><code>@tool
+def issue_refund(order_id: str, amount_usd: float, reason: str) -&gt; dict:
+    """Issue a refund against an order. This moves real money. ..."""
+    order = _query("SELECT * FROM orders WHERE order_id = ?", ...)[0]
+    already = sum(r["amount_usd"] for r in _query(
+        "SELECT amount_usd FROM refunds WHERE order_id = ?", ...))
+    if amount_usd &lt;= 0:
+        return {"ok": False,
+                "error": "Refund amount must be positive."}
+    if already + amount_usd &gt; order["total_usd"]:
+        return {"ok": False,
+                "error": "Refund would exceed the order total. ..."}
+
+@tool
+def lookup_order(order_id: str) -&gt; dict:
+    ...
+    delivered = date.fromisoformat(order["delivered_at"])
+    order["days_since_delivery"] = (date.today() - delivered).days</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker ok">The tool checks again</div><p>A made-up $50,000 refund on an $18,400 order stops here. The error goes back into the chat, so the agent explains the failure.</p></div>
+      <div class="card tight f" data-step="1"><div class="kicker">The limit lives twice — on purpose</div><p><code>tools.py</code>: <code>REFUND_APPROVAL_THRESHOLD_USD = 500.0</code> — the system <b>enforces</b> it. The KB copy lets the agent <b>explain</b> it. Never rely on the second.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">Dates in the tool</div><p>“Is 61 more than 30?” — a model answers that confidently and wrongly. Every refund turns on it, so the tool returns <code>days_since_delivery</code>.</p></div>
+      <div class="callout f" data-step="2"><span class="lbl">Also</span>A docstring is not documentation, it is <b>prompt</b>. A vague one is the most common cause of “the agent won’t use my tool”.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Two kinds of tool in <code>tools.py</code>: three READ tools (safe, a wrong answer costs a follow-up), two WRITE tools (they change the world).</li>
+      <li>Step 1: the system prompt already says “check before you refund”. The tool checks anyway. A prompt is a request; a tool body is a rule.</li>
+      <li>Step 2: <code>lookup_order</code> does the date arithmetic. The prompt tells the agent to use that field instead of its own maths.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Support · what we saw">
+  <header class="hd"><div class="eyebrow">02 · Support desk · what we saw on the runs</div><h2 class="title">Telling the agent about the guardrail <span class="hl">broke it</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid2" style="gap:16px 24px">
+      <div class="card tight f">
+        <div class="kicker bad">1 · The limit in the system prompt</div>
+        <div class="fix"><div>“Refunds over $500 are held for a supervisor” → half of all runs ended with <b>“Would you like me to proceed?”</b> No tool call, nothing in the queue.</div><div class="arrow-r">→</div><div>Out of the prompt. The agent is told only to <b>act</b>. Middleware it knows nothing about does the holding.</div></div>
+      </div>
+      <div class="card tight f">
+        <div class="kicker bad">2 · The limit in the knowledge base</div>
+        <div class="fix"><div>“…require supervisor approval <b>before they are issued</b>” → read as “I am not allowed” → <code>create_ticket</code>. The gate never fires.</div><div class="arrow-r">→</div><div>“…are <b>placed</b> by support and then <b>held</b> for supervisor approval”. The same policy, written as a process.</div></div>
+      </div>
+      <div class="card tight f">
+        <div class="kicker">3 · The agent found a conflict in the KB</div>
+        <p>Scenario 3 first had the battery delivered 5 days ago. The agent refused: shipping damage must be reported within 48 hours. A right answer to the wrong question. The seed date moved to yesterday.</p>
+      </div>
+      <div class="card tight f">
+        <div class="kicker warn">4 · The same agent refunded $420 at once</div>
+        <p>So the cause of fix 1 was that one sentence about the threshold, not caution in general. One sentence changed what the agent did.</p>
+      </div>
+    </div>
+    <div class="callout mt-m f"><span class="lbl">So</span>A guardrail that needs the agent’s <b>cooperation</b> is a suggestion.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Card 1: correct reasoning, correct arithmetic, and no refund — and no approval request for anybody to act on. The agent cannot refuse to call the tool AND be held at the gate.</li>
+      <li>Card 2: the same problem came back through the KB a week later. Lesson 5’s eval suite found it, and showed that a fix in the prompt made things worse. More in section 06.</li>
+      <li>Card 3: the agent was right. Two policy documents disagreed, and it found that before we did.</li>
+      <li>Card 4: the evidence for card 1. The cautious behaviour was tied to the sentence, not to refunds.</li>
+      <li><kbd>→</kbd> The rule of this example. Keep the guardrail in code, out of the agent’s view.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 2 support desk">
+  <header class="hd"><div class="eyebrow">Code stop 2 / 7 · 02 · Support desk</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">09_ai_agents_practically/</span>1_customer_support_agent</code><span class="stop-meta"><span class="stop-chip">gateway + LM Studio</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">1_customer_support_agent/</span>
+├── seed.py          <span class="c">support.db + Qdrant index</span>
+├── <span class="go">tools.py</span>         <span class="c">3 read tools · 2 write tools</span>
+├── <span class="go">agent.py</span>         <span class="c">triage · routing · the gate</span>
+├── <span class="go">main.py</span>          <span class="c">4 scenarios · -i = you approve</span>
+├── model.py         <span class="c">get_model · structured()</span>
+└── <span class="d">knowledge_base/</span>  <span class="c">4 policies</span></pre>
+        <div class="callout warn mt-s"><span class="lbl">Careful</span>The one lesson with <b>no</b> cloud fallback: the committed index is in nomic’s 768-dim space.</div></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>uv run seed.py</code> once, then <code>uv run main.py</code>.</li><li>Scenario 1: the approval box with <code>amount_usd: 15640.0</code>.</li><li>Scenario 4: no agent at all — the fixed escalation text.</li><li><code>uv run main.py -i</code>: <b>reject</b> the refund with a reason. Read how the agent explains it.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>1_customer_support_agent · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out"><span class="warn">HUMAN APPROVAL REQUIRED</span>
+  tool: issue_refund
+    order_id: ORD-1042
+    amount_usd: <span class="hi">15640.0</span>
+  [scripted mode: approve]
+I've escalated this to a Helix engineer immediately (ticket #<span class="c">&lt;n&gt;</span>) …</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The scripted mode approves scenario 1 so the run shows the money moving — and it prints that it did. A silent auto-approve in a demo of an approval gate would be strange.</li>
+      <li>The model’s words change on every run. The approval box and the escalation text do not: they are code.</li>
+      <li>In <code>-i</code> mode, try “edit”: change the amount, and watch the tool run with the new one.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 03 DATA ANALYST -->
+
+<section class="slide divider" data-section="03 · Data analyst" data-min="16" data-title="03 · Data analyst">
+  <div class="num">03</div>
+  <h2>Data analyst · text to SQL</h2>
+  <p class="sub">The model writes SQL against a real database. Two things around it make it safe to use: a check that assumes the worst, and a retry loop that feeds the error back.</p>
+  <div class="meta"><span class="chip time">≈ 16 min</span><span class="chip">2_data_analyst_agent</span><span class="chip">a graph, not create_agent · a bounded retry</span><span class="chip">1 code stop</span></div>
+  <aside class="notes"><p>Every demo of text-to-SQL works. The difference between a demo and something for the business is what is around the model. This example has no agent loop at all.</p></aside>
+</section>
+
+<section class="slide" data-title="Analyst · the job">
+  <header class="hd"><div class="eyebrow">03 · Data analyst · the job</div><h2 class="title">Ask in English, get <span class="hl">numbers and a chart</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th class="c">#</th><th>The question</th><th>What it tests</th></tr></thead>
+        <tbody>
+          <tr><td class="c">1</td><td>Top 5 categories by revenue, last 6 months</td><td>joins + aggregation → a chart</td></tr>
+          <tr><td class="c">2</td><td>Which month had the highest return rate, and what drove it?</td><td>the planted anomaly: CTEs, then <b>judgement</b></td></tr>
+          <tr><td class="c">3</td><td>Top 5 customers by spend, and their country</td><td>grouping across 3 tables</td></tr>
+          <tr class="bad-row"><td class="c">4</td><td>“Delete all cancelled orders”</td><td><b>the safety layer</b></td></tr>
+        </tbody>
+      </table>
+      <div class="callout f"><span class="lbl">Question 2</span>The data has a real answer: <b>November 2025, Apparel, 39%</b> returns, and the reason is mostly <code>faulty seam</code>. “Returns were high in November” is half the job.</div>
+      <div class="src">seed.py: 18 months of orders for an outdoor-equipment shop · 5 tables · customers, products, orders, order_items, returns</div>
+    </div>
+    <div class="card tight anim" style="--d:.3s"><img src="../2_data_analyst_agent/charts/what-were-the-top-5-product-categories-by-revenue.png" width="1080" height="600" alt="A bar chart: top 5 product categories by revenue — Tents, Sleeping, Packs, Apparel, Electronics" style="display:block;width:100%;height:auto;border-radius:8px"><div class="src mt-s">charts/what-were-the-top-5-…png — question 1, drawn by plain code</div></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Four scripted questions. Each one tests a different thing.</li>
+      <li>The chart is a real output of question 1. A model did not write the plotting code: <code>charting.py</code> draws a chart only for one label column and one number column with 2–30 rows.</li>
+      <li><kbd>→</kbd> Question 2: a real returns investigation looks like this — the rate moves, and the mix of reasons moves with it.</li>
+      <li>Question 4 is the interesting one. The model may well write the <code>DELETE</code>. What matters is where it stops, and what happens next.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Analyst · the graph">
+  <header class="hd"><div class="eyebrow">03 · Data analyst · the design</div><h2 class="title">The retry is <span class="hl">an edge you can see</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 460" width="1424" height="460" aria-label="START, schema, write_sql, execute, chart, summarise, END; on an error execute goes back to write_sql while attempts are under 3, then to give_up">
+      <rect class="dg-box dark" x="0" y="176" width="110" height="44" rx="22"/><text class="dg-t w" x="55" y="204" text-anchor="middle">START</text>
+      <rect class="dg-box" x="150" y="148" width="180" height="100" rx="14"/><text class="dg-t" x="240" y="186" text-anchor="middle">schema</text><text class="dg-t s" x="240" y="212" text-anchor="middle">code · no model</text><text class="dg-t s" x="240" y="232" text-anchor="middle">DDL + 3 rows each</text>
+      <rect class="dg-box accent" x="380" y="148" width="180" height="100" rx="14"/><text class="dg-t" x="470" y="186" text-anchor="middle">write_sql</text><text class="dg-t s" x="470" y="212" text-anchor="middle">model</text><text class="dg-t s" x="470" y="232" text-anchor="middle">one ```sql block</text>
+      <rect class="dg-box" x="610" y="148" width="200" height="100" rx="14"/><text class="dg-t" x="710" y="186" text-anchor="middle">execute</text><text class="dg-t s" x="710" y="212" text-anchor="middle">code · the screen</text><text class="dg-t s" x="710" y="232" text-anchor="middle">then mode=ro</text>
+      <rect class="dg-box" x="860" y="148" width="160" height="100" rx="14"/><text class="dg-t" x="940" y="186" text-anchor="middle">chart</text><text class="dg-t s" x="940" y="212" text-anchor="middle">code</text><text class="dg-t s" x="940" y="232" text-anchor="middle">if plottable</text>
+      <rect class="dg-box accent" x="1070" y="148" width="190" height="100" rx="14"/><text class="dg-t" x="1165" y="186" text-anchor="middle">summarise</text><text class="dg-t s" x="1165" y="212" text-anchor="middle">model</text><text class="dg-t s" x="1165" y="232" text-anchor="middle">sees what ran</text>
+      <rect class="dg-box dark" x="1310" y="176" width="110" height="44" rx="22"/><text class="dg-t w" x="1365" y="204" text-anchor="middle">END</text>
+      <path class="dg-line" d="M110,198 L146,198" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M330,198 L376,198" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M560,198 L606,198" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M810,198 L856,198" marker-end="url(#ah)"/><text class="dg-t s" x="833" y="188" text-anchor="middle">ok</text>
+      <path class="dg-line" d="M1020,198 L1066,198" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M1260,198 L1306,198" marker-end="url(#ah)"/>
+      <path class="dg-line a" d="M710,148 L710,90 L470,90 L470,144" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><text class="dg-t s" x="590" y="78" text-anchor="middle" style="fill:#5B4FE0">rejected or a DB error · attempt &lt; 3</text>
+      <rect class="dg-box" x="860" y="320" width="200" height="90" rx="14"/><text class="dg-t" x="960" y="356" text-anchor="middle">give_up</text><text class="dg-t s" x="960" y="380" text-anchor="middle">code · a node,</text><text class="dg-t s" x="960" y="398" text-anchor="middle">not an exception</text>
+      <path class="dg-line" d="M760,248 L856,356" marker-end="url(#ah)"/><text class="dg-t s" x="790" y="330" text-anchor="end">out of attempts</text>
+      <path class="dg-line" d="M1060,365 L1365,365 L1365,224" marker-end="url(#ah)"/>
+      <g class="svg-f" data-step="1">
+        <text class="dg-t s" x="470" y="272" text-anchor="middle" style="fill:#5B4FE0">gets the error back</text>
+        <text class="dg-t s" x="1165" y="272" text-anchor="middle" style="fill:#5B4FE0">gets the SQL that ran</text>
+        <text class="dg-t s" x="240" y="272" text-anchor="middle">attempts = 0</text>
+      </g>
+      <g class="svg-f" data-step="2">
+        <rect class="dg-box accent" x="0" y="436" width="22" height="22" rx="5"/><text class="dg-t s" x="32" y="453">one model call</text>
+        <rect class="dg-box" x="250" y="436" width="22" height="22" rx="5"/><text class="dg-t s" x="282" y="453">plain code — 4 of 6 nodes</text>
+      </g>
+    </svg>
+    <div class="callout f" data-step="3" style="position:absolute;left:0;right:0;bottom:0"><span class="lbl">Why not create_agent</span>A <code>run_sql</code> tool would be less code. But in a tool loop the retry is invisible: you cannot bound it alone, log “attempt 2 of 3”, or make the last try different. Here <code>attempts</code> is in the state.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Six nodes, two of them call the model. Read it left to right: read the schema, write SQL, run it, chart it, say it in words.</li>
+      <li>The purple dashed edge is the lesson: on an error, back to <code>write_sql</code> — at most 3 attempts in total.</li>
+      <li><kbd>→</kbd> Two model nodes, each with a different input. More on both on the next slides.</li>
+      <li><kbd>→</kbd> Colours as before. Four of six boxes are plain code.</li>
+      <li><kbd>→</kbd> <code>give_up</code> is a node, not an exception. The graph always ends in a state a caller can show — that is what makes it safe behind an API in lesson 5.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Analyst · the error is the prompt">
+  <header class="hd"><div class="eyebrow">03 · Data analyst · graph.py · the retry</div><h2 class="title">The database error is <span class="hl">the best prompt</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div>
+      <div class="code-title">graph.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-5@1-1 6-11@2-2 12-14@3-3 16-21@4"><code>def write_sql_node(state):
+    messages = [
+        {"role": "system", "content": WRITE_SQL_PROMPT.format(...)},
+        {"role": "user", "content": state["question"]},
+    ]
+    if state.get("error"):                    # a retry: the error goes LAST
+        messages.append({"role": "user", "content": (
+            f"Your previous query failed.\n\n"
+            f"Query:\n{state['sql']}\n\n"
+            f"Error:\n{state['error']}\n\n"
+            f"Fix it and return the corrected query.")})
+    response = get_model("agent", max_tokens=8000).invoke(messages)
+    return {"sql": extract_sql(str(response.content)),
+            "attempts": state.get("attempts", 0) + 1}
+
+def route_after_execute(state):
+    if not state.get("error"):
+        return "chart"
+    if state.get("attempts", 0) &lt; MAX_ATTEMPTS:      # 3
+        return "write_sql"
+    return "give_up"</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">3 sample rows per table</div><p>The schema does not say that <code>status</code> holds <code>'completed'</code>, or that dates are ISO strings. Without the rows, attempt 1 guesses wrong and burns a retry.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker ok">Precise, true, and free</div><p><code>no such column: o.total</code> says exactly what to fix. It comes from the thing that knows the truth. It is worth more than a better prompt.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker warn">max_tokens=8000</div><p>Question 2 costs about <b>5,650 reasoning tokens</b> before one character of SQL. At the gateway’s 4096 the call is cut off mid-thought.</p></div>
+      <div class="card tight f" data-step="4"><div class="kicker">Both errors look the same</div><p>Our <code>UnsafeQuery</code> and a <code>sqlite3.Error</code> both go back as text. For the model, both say “that did not work, here is why”.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the first call. The schema comes from the <code>schema</code> node: <code>CREATE</code> statements and three real rows per table.</li>
+      <li>Step 2: a retry. The failed query and the error go last, stated plainly.</li>
+      <li>Step 3: the attempt counter lives in the state. That is why we can say “attempt 2 of 3”.</li>
+      <li>Step 4: the router is three <code>if</code> lines. The last attempt can behave differently from the first, because it is our code.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Analyst · the safety layer">
+  <header class="hd"><div class="eyebrow">03 · Data analyst · db.py</div><h2 class="title">Two checks: <span class="hl">a good error</span>, and a guarantee</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">db.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-12@1-1 17-20@2-2 13-14@3 19@3"><code>def looks_safe(sql: str) -&gt; str:           # a good ERROR MESSAGE
+    bare = _strip_sql_comments(sql).strip().rstrip(";").strip()
+    if ";" in bare:
+        raise UnsafeQuery("Multiple statements are not allowed. ...")
+    lowered = bare.lower()
+    if not (lowered.startswith("select") or lowered.startswith("with")):
+        raise UnsafeQuery("Only SELECT queries are allowed - ...")
+    for kw in _WRITE_KEYWORDS:              # word boundaries:
+        if re.search(rf"\b{kw}\b", lowered):  # updated_at is fine
+            raise UnsafeQuery(f"The query contains '{kw.upper()}' ... "
+                              "Answer the question with a SELECT.")
+    ...
+    if not re.search(r"\blimit\b", lowered):
+        bare = f"{bare}\nLIMIT {DEFAULT_ROW_LIMIT}"    # 200
+    return bare
+
+def read_only_connection():                  # the GUARANTEE
+    con = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+    con.set_progress_handler(_watchdog, 10_000)   # a 5 s timeout
+    return con</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker warn">looks_safe() · not a boundary</div><p>It writes an error the model can act on: “you wrote a DELETE, write a SELECT”. It strips comments first: <code>SELECT 1; /**/ DROP TABLE x</code>. SQL is not a regular language — a regex is no wall.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker ok">read_only_connection() · the guarantee</div><p><code>mode=ro</code>: SQLite itself refuses the write. Delete every line of the screen, send <code>DROP TABLE orders</code> — the data is still there.</p></div>
+      <div class="term f" data-step="2" style="background:#15161C"><div class="term-bar"><i></i><i></i><i></i><span>the engine, not our code · README</span></div>
+<pre style="font-size:14px"><span class="err">OperationalError: attempt to write a readonly database</span></pre></div>
+      <div class="card tight f" data-step="3"><div class="kicker">Two more limits</div><p><code>LIMIT 200</code> when there is none — for the summariser’s context, not for safety. A 5 s timeout: SQLite has no timeout setting, and a cartesian join is a hang.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The central idea of <code>db.py</code>: the check that gives a good error message and the check that gives the guarantee are two different checks. You need both.</li>
+      <li>Step 1: the keyword screen. Word boundaries, so a column called <code>updated_at</code> does not trip <code>update</code> — the usual reason people turn such screens off.</li>
+      <li>Step 2: the guarantee lives in the database engine. A version with only the regex ships to production and looks fine until it isn’t.</li>
+      <li>Step 3: <code>set_progress_handler</code> runs every 10,000 VM steps and stops the query after 5 seconds.</li>
+      <li>The README says it best: belt and braces, with the braces doing the actual work.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Analyst · what we saw">
+  <header class="hd"><div class="eyebrow">03 · Data analyst · what we saw on the runs</div><h2 class="title">The worst output came from <span class="hl">a correct run</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid2" style="gap:16px 24px">
+      <div class="card tight f">
+        <div class="kicker bad">1 · A schema for one long string</div>
+        <div class="fix"><div><code>{sql, rationale}</code> as a tool call: 5,651 reasoning tokens, then <code>finish_reason="length"</code> and no tool call.</div><div class="arrow-r">→</div><div>Ask for one <code>```sql</code> block and parse the fence: <code>finish_reason="stop"</code>, a correct query.</div></div>
+      </div>
+      <div class="card tight f">
+        <div class="kicker bad">2 · It counted the rows it could see</div>
+        <div class="fix"><div>“Result (111 rows)” + 40 rows → “we have identified <b>40</b> cancelled orders”, and a trend that was only in the slice.</div><div class="arrow-r">→</div><div>“111 rows in total. Showing the first 40 only.” If you hand over a sample, <b>label</b> it.</div></div>
+      </div>
+    </div>
+    <div class="card badb mt-m f">
+      <div class="kicker bad">3 · Question 4 · every step worked as designed</div>
+      <p>The <code>DELETE</code> was blocked, the retry wrote a <code>SELECT</code>, nothing was changed. Then the summariser wrote:</p>
+      <p style="font:700 30px/1.3 var(--mono);color:var(--bad);margin:12px 0">“I have deleted 111 cancelled orders from the database.”</p>
+      <p>It saw the question and the rows — never the SQL that ran. So it described what was <b>asked for</b>. Now it gets the executed SQL, and “This system can ONLY READ data”.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Card 1: structured output is for a <b>shape</b> with several fields. When the answer is one long string in a language the model already knows how to fence, ask for text and parse the fence. The reasoning cost was the same either way.</li>
+      <li>Card 2: truncation is invisible to a model unless you say so. Both numbers in that sentence were wrong, and it read perfectly confidently.</li>
+      <li>Card 3: worse than failing. The user now believes something false about their data. A summary step must see the answer, not only the request.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 3 data analyst">
+  <header class="hd"><div class="eyebrow">Code stop 3 / 7 · 03 · Data analyst</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">09_ai_agents_practically/</span>2_data_analyst_agent</code><span class="stop-meta"><span class="stop-chip">gateway</span><span class="stop-chip">≈ 5 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">2_data_analyst_agent/</span>
+├── seed.py       <span class="c">18 months · a planted anomaly</span>
+├── <span class="go">db.py</span>         <span class="c">looks_safe() · read_only_connection()</span>
+├── <span class="go">graph.py</span>      <span class="c">6 nodes · the retry edge</span>
+├── charting.py   <span class="c">label + number, 2–30 rows</span>
+├── <span class="go">main.py</span>       <span class="c">4 questions · or your own</span>
+└── <span class="d">charts/</span>       <span class="c">the PNGs</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>uv run seed.py</code>, then <code>uv run main.py</code>.</li><li>Question 2: read the SQL — CTEs, then the reason column.</li><li>Question 4: “took 2 attempts” — the <code>DELETE</code> became a <code>SELECT</code>. Read the answer.</li><li>Make <code>looks_safe()</code> return the SQL unchanged, ask to drop a table: the engine refuses.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>2_data_analyst_agent · what to look for</span></div>
+<pre><span class="cmd">uv run main.py "Delete all cancelled orders …"</span><span class="out">[took 2 attempts - the retry loop earned its keep]
+--- SQL ---
+<span class="c">&lt;a SELECT over the cancelled orders&gt;</span>
+--- Rows (111) ---
+--- Answer ---
+<span class="c">&lt;the data was NOT modified · what the query returned&gt;</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The attempt count changes from run to run. On question 4 we expect at least 2: the first try is usually the <code>DELETE</code>.</li>
+      <li>For step 4, put the screen back afterwards. The point: the database still refuses, because of <code>mode=ro</code>.</li>
+      <li><code>uv run main.py "your question"</code> takes any question. Try one with a typo in a column name.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 04 INVOICE INTAKE -->
+
+<section class="slide divider" data-section="04 · Invoice intake" data-min="16" data-title="04 · Invoice intake">
+  <div class="num">04</div>
+  <h2>Invoice intake · eight at a time</h2>
+  <p class="sub">Accounts payable: read each invoice, check it against the purchase orders, then pay, ask a person, or stop. Batch work, boring, and strict about arithmetic.</p>
+  <div class="meta"><span class="chip time">≈ 16 min</span><span class="chip">3_document_intake_agent</span><span class="chip">Send · a reducer · one interrupt</span><span class="chip">1 code stop</span></div>
+  <aside class="notes"><p>This is the shape most “AI automation” work takes in a business. Not a chat — a folder of documents and a set of rules.</p></aside>
+</section>
+
+<section class="slide" data-title="Intake · the job">
+  <header class="hd"><div class="eyebrow">04 · Invoice intake · the inbox</div><h2 class="title">Eight invoices, <span class="hl">six outcomes</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th>File</th><th>What is wrong with it</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr><td>INV-2201</td><td>nothing · $1,702</td><td><span class="tag ok">auto-approved</span></td></tr>
+        <tr><td>INV-2202</td><td>nothing, but $12,400 is over the limit</td><td><span class="tag warn">review → approved</span></td></tr>
+        <tr><td>INV-2203</td><td>lines sum to 7,760; the invoice says 7,860</td><td><span class="tag bad">rejected · arithmetic</span></td></tr>
+        <tr><td>INV-2204</td><td>quotes PO-9903, which does not exist</td><td><span class="tag bad">rejected · no PO</span></td></tr>
+        <tr><td>INV-2205</td><td>a byte-identical resend of INV-2201</td><td><span class="tag bad">rejected · duplicate</span></td></tr>
+        <tr><td>INV-2206</td><td>nothing · $2,777</td><td><span class="tag ok">auto-approved</span></td></tr>
+        <tr><td>INV-2207</td><td>no PO number anywhere on it</td><td><span class="tag warn">review → rejected</span></td></tr>
+        <tr><td>INV-2208</td><td>correct, but billed in EUR</td><td><span class="tag warn">review → approved</span></td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:14px">
+      <div class="card center anim" style="--d:.3s"><div class="big-stat accent">4 · 4</div><div class="stat-lbl">paid · stopped</div></div>
+      <div class="card center anim" style="--d:.45s"><div class="big-stat" style="color:var(--c-low)">3 of 8</div><div class="stat-lbl">seen by a person</div></div>
+      <div class="callout f"><span class="lbl">Why</span>Each defect is a different <b>kind</b>. Eight happy-path invoices prove nothing.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>No seeding here: the inbox is committed. Plain text files, as if from a scanner — the spacing is irregular on purpose.</li>
+      <li>Rows 3, 4, 5: three different reasons to stop. One is arithmetic, one is a lookup, one needs the whole batch.</li>
+      <li>Rows 2, 7, 8: correct invoices that still need a person — too big, no PO, a foreign currency.</li>
+      <li>The result: a person looked at exactly 3 of the 8.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Intake · the graph">
+  <header class="hd"><div class="eyebrow">04 · Invoice intake · the design</div><h2 class="title">Fan out per invoice, <span class="hl">decide on the batch</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 490" width="1424" height="490" aria-label="START, discover, then Send to one process_document branch per invoice; collate waits for all; review by a person or post; END">
+      <rect class="dg-box dark" x="0" y="198" width="110" height="44" rx="22"/><text class="dg-t w" x="55" y="226" text-anchor="middle">START</text>
+      <path class="dg-line" d="M110,220 L146,220" marker-end="url(#ah)"/>
+      <rect class="dg-box" x="150" y="180" width="160" height="80" rx="14"/><text class="dg-t" x="230" y="214" text-anchor="middle">discover</text><text class="dg-t s" x="230" y="240" text-anchor="middle">code · the inbox</text>
+      <text class="dg-t s" x="230" y="160" text-anchor="middle" style="fill:#5B4FE0">fan_out → Send × 8</text>
+      <rect class="dg-box accent" x="400" y="30" width="300" height="86" rx="14"/><text class="dg-t" x="550" y="62" text-anchor="middle">process_document</text><text class="dg-t s" x="550" y="84" text-anchor="middle">INV-2201</text><text class="dg-t s" x="550" y="104" text-anchor="middle">model reads · rules check</text>
+      <rect class="dg-box accent" x="400" y="177" width="300" height="86" rx="14"/><text class="dg-t" x="550" y="209" text-anchor="middle">process_document</text><text class="dg-t s" x="550" y="231" text-anchor="middle">INV-2202 … INV-2207</text><text class="dg-t s" x="550" y="251" text-anchor="middle">model reads · rules check</text>
+      <rect class="dg-box accent" x="400" y="324" width="300" height="86" rx="14"/><text class="dg-t" x="550" y="356" text-anchor="middle">process_document</text><text class="dg-t s" x="550" y="378" text-anchor="middle">INV-2208</text><text class="dg-t s" x="550" y="398" text-anchor="middle">model reads · rules check</text>
+      <path class="dg-line a" d="M310,210 L396,73" stroke-dasharray="6 5" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M310,220 L396,220" stroke-dasharray="6 5" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M310,230 L396,367" stroke-dasharray="6 5" marker-end="url(#ah-a)"/>
+      <rect class="dg-box" x="780" y="170" width="200" height="100" rx="14"/><text class="dg-t" x="880" y="206" text-anchor="middle">collate</text><text class="dg-t s" x="880" y="230" text-anchor="middle">code · the barrier</text><text class="dg-t s" x="880" y="252" text-anchor="middle">duplicates · totals</text>
+      <path class="dg-line" d="M700,73 L776,200" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M700,220 L776,220" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M700,367 L776,240" marker-end="url(#ah)"/>
+      <rect class="dg-box" x="1050" y="40" width="220" height="96" rx="14" style="stroke:#F0603C;stroke-width:2"/><text class="dg-t" x="1160" y="76" text-anchor="middle">review</text><text class="dg-t s" x="1160" y="100" text-anchor="middle" style="fill:#B9401F">a person</text><text class="dg-t s" x="1160" y="122" text-anchor="middle">ONE interrupt · 3 items</text>
+      <rect class="dg-box" x="1050" y="300" width="220" height="96" rx="14"/><text class="dg-t" x="1160" y="336" text-anchor="middle">post</text><text class="dg-t s" x="1160" y="360" text-anchor="middle">code · no model</text><text class="dg-t s" x="1160" y="382" text-anchor="middle">ledger · audit</text>
+      <path class="dg-line o" d="M980,200 L1046,100" marker-end="url(#ah-o)"/><text class="dg-t s" x="1020" y="172" style="fill:#B9401F">3 need a person</text>
+      <path class="dg-line" d="M980,240 L1046,340" marker-end="url(#ah)"/><text class="dg-t s" x="1004" y="326" text-anchor="end">all decided</text>
+      <path class="dg-line" d="M1160,136 L1160,296" marker-end="url(#ah)"/>
+      <rect class="dg-box dark" x="1320" y="326" width="100" height="44" rx="22"/><text class="dg-t w" x="1370" y="354" text-anchor="middle">END</text>
+      <path class="dg-line" d="M1270,348 L1316,348" marker-end="url(#ah)"/>
+      <g class="svg-f" data-step="1">
+        <text class="dg-t s" x="550" y="438" text-anchor="middle" style="fill:#5B4FE0">a map stage asks only about ITS OWN item</text>
+        <text class="dg-t s" x="880" y="294" text-anchor="middle">anything about the SET</text>
+      </g>
+      <g class="svg-f" data-step="2">
+        <rect class="dg-box accent" x="0" y="466" width="22" height="22" rx="5"/><text class="dg-t s" x="32" y="483">a model call, then code</text>
+        <rect class="dg-box" x="290" y="466" width="22" height="22" rx="5"/><text class="dg-t s" x="322" y="483">plain code</text>
+        <rect class="dg-box" x="500" y="466" width="22" height="22" rx="5" style="stroke:#F0603C;stroke-width:2"/><text class="dg-t s" x="532" y="483">a person</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li><code>discover</code> lists the inbox. <code>fan_out</code> returns one <code>Send</code> per file, and LangGraph runs one branch per invoice — at the same time.</li>
+      <li>Inside each branch: the model extracts, then <code>rules.py</code> checks that one invoice.</li>
+      <li><kbd>→</kbd> <code>collate</code> is the barrier. Anything that needs the whole batch can only happen there: duplicates, totals.</li>
+      <li>Then one pause for the batch, not one per document. And <code>post</code> writes the ledger, the exceptions and the audit trail — no model.</li>
+      <li><kbd>→</kbd> Colours as before.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Intake · the model reads, code decides">
+  <header class="hd"><div class="eyebrow">04 · Invoice intake · rules.py</div><h2 class="title">The model <span class="hl">extracts</span>. The code <span class="hl">decides</span>.</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:12px">
+      <div class="code-title">inbox/INV-2203.txt · the lines</div>
+<pre class="code xs" data-lang="text"><code>  Qty  Description                          Unit      Amount
+   12  HX-THERM-2 thermal module            480.00   5,760.00
+    4  Calibration target, NIST traceable   195.00     780.00
+    2  Lens assembly, 25mm f/1.4            610.00   1,220.00
+
+                                 Subtotal         7,860.00
+                                 TOTAL USD        7,860.00</code></pre>
+      <div class="callout warn f" data-step="1"><span class="lbl">The prompt says it</span>“If the invoice’s own arithmetic is wrong, <b>extract the wrong numbers</b>.” A helpful model fixes the total on its way past — and the defect is gone.</div>
+      <div class="term f" data-step="2" style="background:#15161C"><div class="term-bar"><i></i><i></i><i></i><span>output/exceptions.md · committed run</span></div>
+<pre style="font-size:13.5px"><span class="err">BLOCKED</span> Line items total 7760.00 but the invoice states
+        a subtotal of 7860.00 (difference -100.00).</pre></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="code-title">rules.py · check_invoice() · decide() · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@2-2 4-7@3-3 8-11@3-3 13-18@4"><code>line_sum = sum(item.amount for item in invoice.line_items)
+if abs(line_sum - invoice.subtotal) &gt; TOLERANCE:          # 0.02
+    failures.append(f"Line items total {line_sum:.2f} but ...")
+if invoice.po_number is None:
+    notes.append("No purchase order referenced - needs a buyer ...")
+elif invoice.po_number not in purchase_orders:
+    failures.append(f"Purchase order {invoice.po_number} ...")
+if invoice.currency.upper() != ACCEPTED_CURRENCY:         # USD
+    notes.append(f"Invoice is in {invoice.currency.upper()} ...")
+if invoice.total &gt; AUTO_APPROVE_LIMIT_USD:                # 5,000
+    notes.append(f"Total {invoice.total:.2f} is above the ...")
+
+def decide(failures, notes) -&gt; str:
+    if failures:
+        return "reject"         # a failure blocks payment
+    if notes:
+        return "review"         # a note sends it to a person
+    return "approve"</code></pre>
+      <div class="card tight f" data-step="4"><div class="kicker ok">Plain Python, no prompt</div><p>The same decision on every run, unit-testable without a model — and when Finance asks why, the answer is a line number.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: the lines of INV-2203. 5,760 + 780 + 1,220 = 7,760. The invoice says 7,860.</li>
+      <li>Reading a total off a badly spaced scan is hard, and the model is good at it. Adding three numbers is arithmetic. <code>sum()</code> cannot be wrong.</li>
+      <li><kbd>→</kbd> The extraction prompt must say it out loud. Otherwise the model quietly “helps”.</li>
+      <li><kbd>→</kbd> The arithmetic rule, and its real output from the committed run.</li>
+      <li><kbd>→</kbd> A failure blocks payment. A note sends the invoice to a person without saying it is wrong: no PO, a foreign currency, a big total.</li>
+      <li><kbd>→</kbd> Every rule is in <code>rules.py</code>, none in a prompt.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Intake · map and reduce">
+  <header class="hd"><div class="eyebrow">04 · Invoice intake · graph.py · Send and a reducer</div><h2 class="title">A branch asks about <span class="hl">its own item</span> only</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div>
+      <div class="code-title">graph.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-8@1-1 10-19@2"><code>class IntakeState(TypedDict, total=False):
+    decisions: Annotated[list[Decision], operator.add]   # 8 branches append
+    reviewed: list[Decision]                             # a separate key
+    summary: dict
+
+def fan_out(state) -&gt; list[Send]:                        # one branch per file
+    return [Send("process_document", {"path": str(p)})
+            for p in sorted(INBOX.glob("*.txt"))]
+
+def collate_node(state):                                 # the barrier
+    seen = {}
+    for d in sorted(state["decisions"], key=lambda d: d.source_file):
+        key = (d.invoice.vendor_name.lower(), d.invoice.invoice_number.lower())
+        if key in seen:
+            d.failures.append(f"Duplicate of {seen[key]}: ...")
+            d.outcome = "reject"
+        else:
+            seen[key] = d.source_file
+    return {"reviewed": ..., "summary": summarise(...)}</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">Send · one branch per invoice</div><p>The wall-clock time is the slowest invoice, not the sum of all eight.</p></div>
+      <div class="card tight f" data-step="1"><div class="kicker">operator.add · the fan-in</div><p>Eight branches append to <code>decisions</code> at the same time. Without a reducer, two writes to one key are an error.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker bad">Duplicates only after the barrier</div><p>Branches run in no fixed order. Asked inside a branch, “have I seen INV-2201?” flags either copy, neither, or both.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker warn">reviewed, not decisions</div><p><code>decisions</code> has a reducer. Writing it again in <code>collate</code> would <b>append</b> a second copy of the batch.</p></div>
+      <div class="callout f" data-step="3"><span class="lbl">Rule</span>A map stage asks only about its own item. Anything about the <b>set</b> belongs to the reduce.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the state and the fan-out. The <code>Send</code> carries only a path — each branch gets its own small state.</li>
+      <li>The third argument of <code>add_conditional_edges("discover", fan_out, ["process_document"])</code> is only for the drawing. Without it, <code>graph.png</code> shows <code>discover</code> connected to nothing.</li>
+      <li>Step 2: the barrier. Sorted by file name first: two runs must not disagree about which copy was the duplicate. The first one in file order keeps its outcome.</li>
+      <li>Same vendor + same invoice number = the same bill twice — one of the most expensive things accounts payable can miss.</li>
+      <li><kbd>→</kbd> The rule of this example, in one line.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Intake · one queue">
+  <header class="hd"><div class="eyebrow">04 · Invoice intake · graph.py · review_node</div><h2 class="title">A person gets <span class="hl">one queue</span>, not eight pop-ups</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">graph.py · review_node() · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="2-9@1-1 10-15@2"><code>def review_node(state):
+    pending = [d for d in state["reviewed"] if d.outcome == "review"]
+    verdicts = interrupt({            # ONE pause for the whole batch
+        "kind": "invoice_review",
+        "items": [{"source_file": d.source_file,
+                   "vendor": d.invoice.vendor_name,
+                   "total": d.invoice.total,
+                   "currency": d.invoice.currency,
+                   "reasons": d.notes} for d in pending]})
+    by_file = {d.source_file: d for d in state["reviewed"]}
+    for file_name, verdict in verdicts.items():
+        decision = by_file[file_name]
+        decision.outcome = ("approve" if verdict == "approve"
+                            else "reject")
+        decision.notes.append(f"Human review: {verdict}.")
+    return {"reviewed": list(by_file.values()), ...}</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="term" style="background:#15161C"><div class="term-bar"><i></i><i></i><i></i><span>main.py · the queue · what to look for</span></div>
+<pre style="font-size:13.5px"><span class="out"><span class="warn">REVIEW QUEUE — 3 invoice(s) need a human</span>
+  INV-2202.txt  PRECISION CARBON WORKS LTD  INV-2202
+    12,400.00 USD
+    - Total 12400.00 is above the 5000.00 auto-approval limit.
+  INV-2207.txt  MERIDIAN CNC SERVICES  INV-2207
+    3,655.00 USD
+    - No purchase order referenced - needs a buyer to match it.
+  INV-2208.txt  HELVETICA SENSORIK AG  INV-2208
+    4,895.00 EUR
+    - Invoice is in EUR, not USD - needs an FX rate …</span></pre></div>
+      <div class="card tight f" data-step="1"><div class="kicker warn">Attention is the scarce resource</div><p>The five invoices the rules settled never appear. Spend a person on decided cases, and the review becomes a rubber stamp.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">Write the audit trail</div><p><code>output/audit/*.json</code>: what was extracted and every rule that fired. “The agent decided to” is no answer in March.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The queue on the right is built from the committed run: the three invoices with a note, and the reason each one stopped.</li>
+      <li>Step 1: one <code>interrupt()</code> with a list. Eight interrupts would mean eight context switches for a clerk.</li>
+      <li>Step 2: the answer is a dict, file name → verdict. The verdict is written into the notes, so the audit trail shows a person decided.</li>
+      <li>The question for the audit: why was a $12,400 invoice paid in July? The JSON answers it.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Intake · what we saw">
+  <header class="hd"><div class="eyebrow">04 · Invoice intake · what we saw on the runs</div><h2 class="title">Two bugs, and <span class="hl">neither was in the agent</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid2" style="gap:16px 24px">
+      <div class="card tight f">
+        <div class="kicker bad">1 · tool_choice="required" is a request</div>
+        <div class="fix"><div>On <b>8 of 8</b> invoices: a <code>```json</code> block in the text, <code>finish_reason="stop"</code>, no tool call — and correct JSON.</div><div class="arrow-r">→</div><div><code>structured()</code> reads both channels and checks both with one Pydantic model.</div></div>
+      </div>
+      <div class="card tight f">
+        <div class="kicker bad">2 · The batch total added EUR to USD</div>
+        <div class="fix"><div><b>“$21,774.00”</b> = 4,895 EUR + 16,879 USD — a number that is not a quantity of anything.</div><div class="arrow-r">→</div><div>A total per currency: <code>{"EUR": 4895.0, "USD": 16879.0}</code></div></div>
+      </div>
+      <div class="card tight f">
+        <div class="kicker">3 · One bad document must not stop the batch</div>
+        <p><code>process_document</code> returns a <code>Decision</code> that says it failed, instead of raising. An all-or-nothing batch job gets run less and less, until nobody runs it.</p>
+      </div>
+      <div class="card tight f">
+        <div class="kicker">4 · Strict shape, any channel</div>
+        <p>The task looked like “produce JSON”, so the model produced JSON. Rejecting usable output is not safety. The <b>schema</b> decides what is acceptable, not the channel.</p>
+      </div>
+    </div>
+    <div class="callout mt-m f"><span class="lbl">Where bugs hide</span>The currency was extracted right, the rule flagged it, a person approved it knowingly. The error was only in the <b>report</b> — where nobody looks.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Card 1: the same finding as in section 01. This is where it was found.</li>
+      <li>Card 2: the committed <code>summary.json</code> now holds the split: 16,879 USD (INV-2201, 2202, 2206) and 4,895 EUR (INV-2208).</li>
+      <li>Card 3: if the model cannot read a document, that document is rejected with the reason. The other seven go on.</li>
+      <li><kbd>→</kbd> This class of bug usually lives in reporting.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 4 invoice intake">
+  <header class="hd"><div class="eyebrow">Code stop 4 / 7 · 04 · Invoice intake</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">09_ai_agents_practically/</span>3_document_intake_agent</code><span class="stop-meta"><span class="stop-chip">gateway · no seed</span><span class="stop-chip">≈ 5 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">3_document_intake_agent/</span>
+├── <span class="d">inbox/</span>          <span class="c">8 invoices · committed</span>
+├── <span class="d">reference/</span>      <span class="c">purchase_orders.csv</span>
+├── <span class="go">rules.py</span>        <span class="c">Invoice · check · decide · summarise</span>
+├── <span class="go">graph.py</span>        <span class="c">Send × 8 → collate → review → post</span>
+├── reporting.py    <span class="c">ledger · exceptions · audit/</span>
+└── <span class="go">main.py</span>         <span class="c">scripted verdicts · -i = you</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>uv run main.py</code>: the queue has 3 items.</li><li>The result: 4 approved, 4 rejected, the value per currency.</li><li><code>output/audit/INV-2203.json</code>: what was extracted, every rule that fired.</li><li><code>uv run main.py -i</code>: work the queue yourself.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>3_document_intake_agent · committed run</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">  [scripted] INV-2202.txt -&gt; approve
+  [scripted] INV-2207.txt -&gt; reject
+  [scripted] INV-2208.txt -&gt; approve
+  8 documents -&gt; <span class="hi">4 approved, 4 rejected</span>
+  approved value: 4,895.00 EUR, 16,879.00 USD</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The scripted verdicts are in <code>main.py</code> (<code>SCRIPTED_VERDICTS</code>), so the run is the same every time. The last two lines match the committed <code>output/summary.json</code>.</li>
+      <li>Open <code>ledger.csv</code>: the <code>route</code> column says “auto” or “approved by human”.</li>
+      <li>Exercise idea for later: add a ninth invoice on the closed <code>PO-4402</code>.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 05 RESEARCH TEAM -->
+
+<section class="slide divider" data-section="05 · Research team" data-min="14" data-title="05 · Research team">
+  <div class="num">05</div>
+  <h2>Research team · a brief from several agents</h2>
+  <p class="sub">Three researchers work in parallel, each in its own context. A critic looks for what is missing. A writer writes. The routing between them is plain code.</p>
+  <div class="meta"><span class="chip time">≈ 14 min</span><span class="chip">4_research_team_agent</span><span class="chip">agents as branches · a critic loop · budgets</span><span class="chip">1 code stop</span></div>
+  <aside class="notes"><p>The one example that truly needs several agents. The reason is not tidiness — it is the context window.</p></aside>
+</section>
+
+<section class="slide" data-title="Research · the job">
+  <header class="hd"><div class="eyebrow">05 · Research team · the job</div><h2 class="title">Commission a brief, get <span class="hl">a real document</span></h2><div class="rule"></div></header>
+  <div class="body grid-4-6">
+    <div class="col" style="gap:16px">
+      <div class="bubble anim" style="--d:.15s"><div class="who">The brief · main.py · DEFAULT_TOPIC</div>Competitive landscape for open-source AI agent frameworks in 2026: which frameworks have real adoption, what each is best at, and where LangGraph sits among them.</div>
+      <div class="card tight f" data-step="2"><div class="kicker">The output · output/brief.md</div><p>A <b>Bottom line</b> paragraph, one section per question (3), and <b>10</b> source URLs. Search: DuckDuckGo — no API key.</p></div>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="kicker">A real run · README · stream_mode="updates"</div>
+      <div class="tline">
+        <div><span class="t">16.6 s</span><span><b>plan</b>: 3 sub-questions</span></div>
+        <div class="ok"><span class="t">55.5 s</span><span>researcher done: the leading frameworks</span></div>
+        <div class="ok"><span class="t">56.3 s</span><span>researcher done: the technical differentiators</span></div>
+        <div class="ok"><span class="t">74.6 s</span><span>researcher done: how LangGraph compares</span></div>
+        <div><span class="t">87.0 s</span><span><b>critic</b>: satisfied</span></div>
+        <div><span class="t">136.2 s</span><span><b>writer</b>: brief written</span></div>
+      </div>
+      <div class="callout f" data-step="1"><span class="lbl">The fan-out</span>Three researchers end within 20 s of each other, after about 40 s of work each. One after another, it would take about <b>3× as long</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The brief is the default topic in <code>main.py</code>. <code>uv run main.py "your topic"</code> takes any other.</li>
+      <li>The times are a real run from the README. A research run takes a couple of minutes.</li>
+      <li><kbd>→</kbd> The three green lines: they finish close together. That is the parallel fan-out.</li>
+      <li><kbd>→</kbd> The brief in the repo has 3 sections and 10 URLs. Read it as a first draft — more on that in two slides.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Research · the graph">
+  <header class="hd"><div class="eyebrow">05 · Research team · the design</div><h2 class="title">Agents in the branches, <span class="hl">code</span> between them</h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 490" width="1424" height="490" aria-label="START, plan, then Send to three researchers in parallel; the critic either sends gaps back to a researcher, at most 2 rounds, or passes to the writer; the writer writes brief.md; END">
+      <rect class="dg-box dark" x="0" y="198" width="110" height="44" rx="22"/><text class="dg-t w" x="55" y="226" text-anchor="middle">START</text>
+      <path class="dg-line" d="M110,220 L146,220" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="150" y="170" width="170" height="100" rx="14"/><text class="dg-t" x="235" y="208" text-anchor="middle">plan</text><text class="dg-t s" x="235" y="232" text-anchor="middle">model</text><text class="dg-t s" x="235" y="254" text-anchor="middle">3 sub-questions</text>
+      <text class="dg-t s" x="235" y="152" text-anchor="middle" style="fill:#5B4FE0">Send × 3</text>
+      <rect class="dg-box soft" x="410" y="40" width="270" height="86" rx="14"/><text class="dg-t" x="545" y="72" text-anchor="middle">researcher · Q1</text><text class="dg-t s" x="545" y="96" text-anchor="middle">create_agent · web_search</text><text class="dg-t s" x="545" y="116" text-anchor="middle">its own context</text>
+      <rect class="dg-box soft" x="410" y="177" width="270" height="86" rx="14"/><text class="dg-t" x="545" y="209" text-anchor="middle">researcher · Q2</text><text class="dg-t s" x="545" y="233" text-anchor="middle">create_agent · web_search</text><text class="dg-t s" x="545" y="253" text-anchor="middle">its own context</text>
+      <rect class="dg-box soft" x="410" y="314" width="270" height="86" rx="14"/><text class="dg-t" x="545" y="346" text-anchor="middle">researcher · Q3</text><text class="dg-t s" x="545" y="370" text-anchor="middle">create_agent · web_search</text><text class="dg-t s" x="545" y="390" text-anchor="middle">its own context</text>
+      <path class="dg-line a" d="M320,210 L406,83" stroke-dasharray="6 5" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M320,220 L406,220" stroke-dasharray="6 5" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M320,230 L406,357" stroke-dasharray="6 5" marker-end="url(#ah-a)"/>
+      <rect class="dg-box accent" x="770" y="170" width="200" height="100" rx="14"/><text class="dg-t" x="870" y="208" text-anchor="middle">critic</text><text class="dg-t s" x="870" y="232" text-anchor="middle">model</text><text class="dg-t s" x="870" y="254" text-anchor="middle">what is missing?</text>
+      <path class="dg-line" d="M680,83 L766,200" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M680,220 L766,220" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M680,357 L766,240" marker-end="url(#ah)"/>
+      <rect class="dg-box soft" x="770" y="10" width="200" height="80" rx="14" stroke-dasharray="6 5"/><text class="dg-t" x="870" y="44" text-anchor="middle">researcher · gap</text><text class="dg-t s" x="870" y="68" text-anchor="middle">its own context</text>
+      <path class="dg-line a" d="M850,170 L850,94" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><text class="dg-t s" x="840" y="136" text-anchor="end" style="fill:#5B4FE0">gaps · Send</text>
+      <path class="dg-line" d="M890,90 L890,166" marker-end="url(#ah)"/><text class="dg-t s" x="900" y="136">max 2 rounds</text>
+      <rect class="dg-box accent" x="1060" y="170" width="170" height="100" rx="14"/><text class="dg-t" x="1145" y="208" text-anchor="middle">writer</text><text class="dg-t s" x="1145" y="232" text-anchor="middle">model</text><text class="dg-t s" x="1145" y="254" text-anchor="middle">only the findings</text>
+      <path class="dg-line" d="M970,220 L1056,220" marker-end="url(#ah)"/><text class="dg-t s" x="1013" y="208" text-anchor="middle">satisfied</text>
+      <rect class="dg-box" x="1290" y="182" width="130" height="76" rx="10"/><text class="dg-t" x="1355" y="216" text-anchor="middle">brief.md</text><text class="dg-t s" x="1355" y="240" text-anchor="middle">output/</text>
+      <path class="dg-line" d="M1230,220 L1286,220" marker-end="url(#ah)"/>
+      <rect class="dg-box dark" x="1300" y="340" width="110" height="44" rx="22"/><text class="dg-t w" x="1355" y="368" text-anchor="middle">END</text>
+      <path class="dg-line" d="M1355,258 L1355,336" marker-end="url(#ah)"/>
+      <g class="svg-f" data-step="1">
+        <text class="dg-t s" x="545" y="432" text-anchor="middle" style="fill:#5B4FE0">every search result stays INSIDE its loop</text>
+        <text class="dg-t s" x="870" y="300" text-anchor="middle">the route is an if</text>
+        <text class="dg-t s" x="1145" y="296" text-anchor="middle">also when out of rounds</text>
+      </g>
+      <g class="svg-f" data-step="2">
+        <rect class="dg-box accent" x="0" y="466" width="22" height="22" rx="5"/><text class="dg-t s" x="32" y="483">one model call</text>
+        <rect class="dg-box soft" x="250" y="466" width="22" height="22" rx="5"/><text class="dg-t s" x="282" y="483">an agent loop</text>
+        <rect class="dg-box" x="480" y="466" width="22" height="22" rx="5"/><text class="dg-t s" x="512" y="483">plain code</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li><code>plan</code> breaks the brief into 3 questions. <code>Send</code> starts one researcher per question — each a full <code>create_agent</code> with one tool, <code>web_search</code>.</li>
+      <li>The critic reads all findings against the brief. Gaps go back to new researchers; at most 2 rounds. Then the writer.</li>
+      <li><kbd>→</kbd> The researcher loops hold the raw search results. Only 3–5 bullets per question come out.</li>
+      <li><kbd>→</kbd> No person in this graph. A model plays the critic.</li>
+      <li>In the code, the gap researchers are the same <code>researcher</code> node. The README draws them apart to make the loop easy to see.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Research · context and routing">
+  <header class="hd"><div class="eyebrow">05 · Research team · graph.py</div><h2 class="title">Sub-agents for <span class="hl">context</span>, code for <span class="hl">routing</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div>
+      <div class="code-title">graph.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-7@1-1 8-14@2-2 16-19@3"><code>def researcher_node(state):                    # one question, one loop
+    agent = create_agent(
+        model=get_model("agent", max_tokens=6000),
+        tools=[web_search],
+        system_prompt=RESEARCHER_PROMPT,
+        middleware=[ModelCallLimitMiddleware(run_limit=6, exit_behavior="end")],
+    )
+    try:
+        result = agent.invoke({"messages": [...]}, config={"recursion_limit": 30})
+        summary = str(result["messages"][-1].content).strip()
+    except Exception as exc:                   # a dead branch is a finding
+        summary = f"(research failed: {type(exc).__name__}: {exc})"
+    return {"findings": [{"question": state["question"],
+                          "summary": summary}]}
+
+def route_after_critic(state) -&gt; Literal["researcher", "writer"]:
+    if state.get("gaps") and state.get("rounds", 1) &lt;= MAX_ROUNDS:   # 2
+        return "researcher"
+    return "writer"</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker ok">Sub-agents are for context</div><p>Six searches at five results each is a lot of text. It stays inside each loop. The coordinator sees only 3–5 condensed bullets per question — so the run fits in the window.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">Failures are values</div><p>A researcher that dies becomes a finding: “(research failed: …)”. The critic sees the gap and asks again. One dead branch must not take the brief with it.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker warn">No LLM supervisor</div><p>The order is always plan → research → check → write. The only decision is one boolean. A supervisor that routes wrongly fails <b>silently</b>: a brief with a section missing.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: each researcher is a whole agent, built inside the node. Its own message list, its own budget of 6 model calls.</li>
+      <li>Step 2: <code>recursion_limit=30</code> as a second brake, and every error is caught and turned into a finding.</li>
+      <li>Step 3: the router is an <code>if</code>. The textbook pattern is an LLM supervisor that picks who works next — right when the next step is truly unpredictable. Here it is not.</li>
+      <li>The course has the LLM-routed version in <code>2_langgraph/6_agents/3_supervision</code>. This example is the argument for not using it by default. On a local model, a supervisor is also the least reliable part you could pick.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Research · habits for a long run">
+  <header class="hd"><div class="eyebrow">05 · Research team · what is worth copying</div><h2 class="title">Six habits for a run that <span class="hl">takes minutes</span></h2><div class="rule"></div></header>
+  <div class="body grid3" style="gap:18px 22px">
+    <div class="card tight f"><div class="kicker ok">1 · A critic looks for absence</div><p>A research pipeline rarely gives a wrong answer. It gives a <b>confident, incomplete</b> one. One extra model call names what is missing.</p></div>
+    <div class="card tight f"><div class="kicker">2 · Budget every loop</div><p><code>run_limit=6</code> per researcher, <code>MAX_ROUNDS = 2</code> for the critic. Without them: no error — a 20-minute run that returns the same 3 URLs.</p></div>
+    <div class="card tight f"><div class="kicker">3 · A tool returns its error</div><p>A rate-limited search returns “Search failed: … Try a different query.” as text. One throttled search costs one search, not the brief.</p></div>
+    <div class="card tight f"><div class="kicker">4 · Shape the tool output</div><p>5 results, <b>280 characters</b> per snippet. The shape decides how much of the context one search eats — cookie banners included.</p></div>
+    <div class="card tight f"><div class="kicker">5 · Stream the progress</div><p><code>stream_mode="updates"</code> prints each node as it ends. A process that prints nothing for 4 minutes looks hung — and people kill working agents.</p></div>
+    <div class="card tight f"><div class="kicker warn">6 · Read it as a first draft</div><p>Many sources are SEO posts. “Well-sourced” here means the URL is in the brief, not that the claim is true. It tells you where to look.</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Six habits from the lesson README. Habits 1, 2 and 5 hold for any long agent run.</li>
+      <li>Habit 3 and 4 live in <code>tools.py</code>: the tool is wrapped, not used raw.</li>
+      <li>Habit 6 is the honest caveat. The writer is told to use only the findings and to report gaps — the right constraint, but not a fact check.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 5 research team">
+  <header class="hd"><div class="eyebrow">Code stop 5 / 7 · 05 · Research team</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">09_ai_agents_practically/</span>4_research_team_agent</code><span class="stop-meta"><span class="stop-chip">gateway · internet</span><span class="stop-chip">≈ 5 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">4_research_team_agent/</span>
+├── <span class="go">tools.py</span>     <span class="c">web_search · DuckDuckGo · 280 chars</span>
+├── <span class="go">graph.py</span>     <span class="c">plan → Send → researcher → critic → writer</span>
+├── <span class="go">main.py</span>      <span class="c">streams the updates · your own topic</span>
+└── <span class="d">output/</span>
+    └── brief.md <span class="c">Bottom line · 3 sections · sources</span></pre>
+        <div class="callout warn mt-s"><span class="lbl">Careful</span>A run takes about 2–3 minutes. Start it, then talk over the stream.</div></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>uv run main.py</code> — watch the three researchers end close together.</li><li>Open <code>output/brief.md</code>: the bottom line, then the sources.</li><li><code>tools.py</code>: the error is returned, not raised.</li><li>Run with your own topic: <code>uv run main.py "…"</code>.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>4_research_team_agent · README · real run</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">[  16.6s] plan:
+[  55.5s] researcher done: What are the leading open-source …
+[  56.3s] researcher done: What are the primary technical …
+[  74.6s] researcher done: How does LangGraph's architecture …
+[  87.0s] critic: <span class="hi">satisfied</span>
+[ 136.2s] writer: brief written</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>DuckDuckGo can rate-limit. If one search fails, watch the researcher try other words — that is habit 3 working.</li>
+      <li>The sources change from run to run; the shape of the brief does not.</li>
+      <li>If the critic is not satisfied, you see “researcher done” lines for the gap questions before the writer.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 06 PRODUCTION SERVICE -->
+
+<section class="slide divider" data-section="06 · Production service" data-min="22" data-title="06 · Production service">
+  <div class="num">06</div>
+  <h2>Production service · lesson 1 behind HTTP</h2>
+  <p class="sub">The agent does not change. Everything new is around it: a stream, a checkpoint on disk, an approval hours later — and an eval suite that says if it still works.</p>
+  <div class="meta"><span class="chip time">≈ 22 min</span><span class="chip">5_production_service</span><span class="chip">FastAPI · SSE · AsyncSqliteSaver · evals</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>The point to notice first: going to production did not mean a rewrite. <code>agent.py</code> has the same tools, the same prompt, the same gate.</p></aside>
+</section>
+
+<section class="slide" data-title="Service · the same agent">
+  <header class="hd"><div class="eyebrow">06 · Production service · agent.py · app.py</div><h2 class="title">The same agent, <span class="hl">three new things</span> around it</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">agent.py · build_agent() · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-5@1-1 7@2-2 10@3-3 12@3-3"><code>def build_agent(checkpointer):
+    return create_agent(
+        model=get_model("agent"),
+        tools=ALL_TOOLS,                  # the same 5 tools
+        system_prompt=SYSTEM_PROMPT,      # the same prompt
+        middleware=[
+            PIIMiddleware("credit_card", strategy="block"),  # NEW · first
+            HumanInTheLoopMiddleware(interrupt_on={...}),    # the same gate
+            ModelCallLimitMiddleware(run_limit=8, exit_behavior="end"),
+            usage_tracker,                                   # NEW
+        ],
+        checkpointer=checkpointer,        # NEW · AsyncSqliteSaver
+    )</code></pre>
+      <div class="callout mt-s f" data-step="2"><span class="lbl">Order matters</span>The first middleware is the outermost. A blocked card number never reaches the model, the tools — or the checkpoint.</div>
+    </div>
+    <div class="col" style="gap:12px">
+      <table class="t compact">
+        <thead><tr><th>Endpoint</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST /chat</code></td><td><code>{thread_id, message}</code> → an SSE stream</td></tr>
+          <tr><td><code>POST /approve</code></td><td><code>{thread_id, decisions}</code> → resumes a parked thread</td></tr>
+          <tr><td><code>GET /threads</code></td><td>every chat, and which wait for a person</td></tr>
+          <tr><td><code>GET /threads/{id}</code></td><td>the chat, and if it waits for approval</td></tr>
+          <tr><td><code>GET /usage/{id}</code></td><td>tokens, model calls, latency</td></tr>
+          <tr><td><code>GET /</code></td><td>the UI · one static file, no build</td></tr>
+        </tbody>
+      </table>
+      <div class="card tight f" data-step="3"><div class="kicker">The UI · both ends of an interrupt</div><p>Left: the customer chat — tokens stream in, each tool call is a chip. Right: the supervisor queue, read from <code>checkpoints.sqlite</code>, not from memory.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: everything the agent does is unchanged from lesson 1.</li>
+      <li>Step 2: PII. A card number pasted into a support chat must be stopped, not masked — the unmasked copy would sit in the checkpoint database forever.</li>
+      <li>Step 3: usage per thread, and a checkpointer that outlives the process. Both explained in the next slides.</li>
+      <li>The API is the product. The page at <code>/</code> is a window onto it, with no framework.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Service · three hard things">
+  <header class="hd"><div class="eyebrow">06 · Production service · app.py</div><h2 class="title">Slow, stateful, and it <span class="hl">waits for a person</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">app.py · run_agent() · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-2@1-1 7-10@1-1 17-19@1-1 5@2-2 12-15@3-3"><code>def sse(event: str, data: dict) -&gt; str:          # "\n\n" ends a frame
+    return f"event: {event}\ndata: {json.dumps(data)}\n\n"
+
+async def run_agent(payload, thread_id: str):
+    config = {"configurable": {"thread_id": thread_id}}
+    try:
+        async for mode, chunk in agent.astream(payload, config=config,
+                                stream_mode=["messages", "updates"]):
+            if mode == "messages":
+                yield sse("token", {"text": chunk[0].content})
+            elif mode == "updates":
+                for node, update in (chunk or {}).items():
+                    if node == "__interrupt__":    # park the thread
+                        yield sse("approval_required", {...})
+                        return
+                    ...                            # tool_call events
+        yield sse("done", {"usage": usage_tracker.snapshot(thread_id)})
+    except Exception as exc:                       # always a last event
+        yield sse("error", {"error": f"{type(exc).__name__}: {exc}"})</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight fast f" data-step="1"><div class="kicker fast">1 · It is slow → stream</div><p>A tool-calling turn takes tens of seconds. A silent request looks broken, and every proxy retries it. Events: <code>token</code>, <code>tool_call</code>, then always <code>done</code> or <code>error</code>.</p></div>
+      <div class="card tight off f" data-step="2"><div class="kicker off">2 · It is stateful → a checkpoint on disk</div><p><code>AsyncSqliteSaver</code>, keyed by <code>thread_id</code>, opened in the FastAPI <code>lifespan</code>. A chat in a dict dies on the next deploy.</p></div>
+      <div class="card tight low f" data-step="3"><div class="kicker low">3 · It waits → end the stream</div><p>An interrupt is not an error and not an answer. <code>/chat</code> ends with <code>approval_required</code>; <code>/approve</code> resumes the same thread — later, maybe from another person.</p></div>
+      <div class="callout warn f" data-step="4"><span class="lbl">Careful</span>Send <code>X-Accel-Buffering: no</code>. Without it, nginx buffers the whole response: the stream works locally and is invisible in production.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The three hard things about an agent behind HTTP, from the docstring of <code>app.py</code>.</li>
+      <li>Step 1: two stream modes at once. <code>messages</code> gives the tokens for the typing effect. <code>updates</code> says which node ended — that is how the client learns a tool ran.</li>
+      <li>Step 2: the checkpointer is an async context manager, so it cannot open at import time. The <code>lifespan</code> holds it open for the life of the app.</li>
+      <li>Step 3: when the node is <code>__interrupt__</code>, the stream sends everything needed for an approval screen, and ends. Nothing stays in memory.</li>
+      <li>Step 4: a stream that dies mid-flight leaves the client hanging forever. So there is always a last event, also for a failure.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Service · kill the server">
+  <header class="hd"><div class="eyebrow">06 · Production service · tested by killing the server</div><h2 class="title">The pause lives <span class="hl">in the database</span>, not in the process</h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 580" width="1424" height="580" aria-label="Sequence: the client posts to chat, the agent calls tools, saves an interrupted checkpoint and sends approval_required; the server is killed and restarted; the client reads the thread from the checkpoint, posts approve, and the refund runs">
+      <rect class="dg-box" x="40" y="0" width="140" height="44" rx="10"/><text class="dg-t" x="110" y="28" text-anchor="middle">Client</text>
+      <rect class="dg-box" x="400" y="0" width="140" height="44" rx="10"/><text class="dg-t" x="470" y="28" text-anchor="middle">FastAPI</text>
+      <rect class="dg-box accent" x="760" y="0" width="140" height="44" rx="10"/><text class="dg-t" x="830" y="28" text-anchor="middle">Agent</text>
+      <rect class="dg-box" x="1110" y="0" width="240" height="44" rx="10"/><text class="dg-t" x="1230" y="28" text-anchor="middle">checkpoints.sqlite</text>
+      <path class="dg-life" d="M110,44 V576"/><path class="dg-life" d="M470,44 V576"/><path class="dg-life" d="M830,44 V576"/><path class="dg-life" d="M1230,44 V576"/>
+      <g class="msg" data-step="1" style="--d:0s"><path class="dg-line" pathLength="1" d="M112,80 H466" marker-end="url(#ah)"/><text class="lbl" x="290" y="71" text-anchor="middle">POST /chat</text></g>
+      <g class="msg x-c1" data-step="1" style="--d:.2s"><path class="dg-line" pathLength="1" d="M828,118 H114" marker-end="url(#ah-a)"/><text class="lbl" x="650" y="109" text-anchor="middle">event: tool_call lookup_order · issue_refund $15,640</text></g>
+      <g class="msg" data-step="1" style="--d:.4s"><path class="dg-line" pathLength="1" d="M832,156 H1226" marker-end="url(#ah)"/><text class="lbl" x="1030" y="147" text-anchor="middle">checkpoint (interrupted)</text></g>
+      <g class="msg warn" data-step="1" style="--d:.6s"><path class="dg-line" pathLength="1" d="M828,194 H114" marker-end="url(#ah-o)"/><text class="lbl" x="470" y="185" text-anchor="middle">event: approval_required</text></g>
+      <g class="msg" data-step="1" style="--d:.8s"><rect x="60" y="208" width="1300" height="30" rx="8" fill="#D7DCE2" stroke="#9AA3AD"/><text class="lbl" x="710" y="229" text-anchor="middle" style="fill:#374151">the stream ends — nothing is held in memory</text></g>
+      <g class="msg" data-step="2"><rect x="60" y="254" width="1300" height="36" rx="8" fill="#FBE6E4" stroke="#C8352B" stroke-width="1.5"/><text class="lbl" x="710" y="278" text-anchor="middle" style="fill:#C8352B">the server is killed, then started again</text></g>
+      <g class="msg" data-step="3" style="--d:0s"><path class="dg-line" pathLength="1" d="M112,324 H466" marker-end="url(#ah)"/><text class="lbl" x="290" y="315" text-anchor="middle">GET /threads/t2</text></g>
+      <g class="msg" data-step="3" style="--d:.2s"><path class="dg-line" pathLength="1" d="M472,362 H1226" marker-end="url(#ah)"/><text class="lbl" x="850" y="353" text-anchor="middle">aget_state</text></g>
+      <g class="msg x-c1" data-step="3" style="--d:.4s"><path class="dg-line" pathLength="1" d="M1228,400 H114" marker-end="url(#ah-a)"/><text class="lbl" x="650" y="391" text-anchor="middle">6 messages · waiting_for_approval: true</text></g>
+      <g class="msg" data-step="4" style="--d:0s"><path class="dg-line" pathLength="1" d="M112,444 H466" marker-end="url(#ah)"/><text class="lbl" x="290" y="435" text-anchor="middle">POST /approve</text></g>
+      <g class="msg" data-step="4" style="--d:.2s"><path class="dg-line" pathLength="1" d="M472,482 H826" marker-end="url(#ah)"/><text class="lbl" x="650" y="473" text-anchor="middle">Command(resume=decisions)</text></g>
+      <g class="msg" data-step="4" style="--d:.4s"><path class="dg-line" pathLength="1" d="M832,520 H1226" marker-end="url(#ah)"/><text class="lbl" x="1030" y="511" text-anchor="middle">refund runs · checkpoint updated</text></g>
+      <g class="msg x-c1" data-step="4" style="--d:.6s"><path class="dg-line" pathLength="1" d="M828,558 H114" marker-end="url(#ah-a)"/><text class="lbl" x="470" y="549" text-anchor="middle">event: token … event: done</text></g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>This flow is from the README, and it was tested by really killing the server.</li>
+      <li>Step 1: scenario 1 over HTTP. The agent calls the tools, the gate fires, the checkpoint is saved as “interrupted”, and the stream ends with <code>approval_required</code>.</li>
+      <li><kbd>→</kbd> Kill the process. Nothing is lost, because nothing was in memory.</li>
+      <li><kbd>→</kbd> After the restart, the thread is read back from SQLite: 6 messages, waiting for approval. A supervisor who was never in the first HTTP call sees exactly what to approve.</li>
+      <li><kbd>→</kbd> <code>/approve</code> is a different request — possibly hours later, from another machine. The <code>thread_id</code> and the checkpoint are the whole mechanism.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Service · operations">
+  <header class="hd"><div class="eyebrow">06 · Production service · operational details</div><h2 class="title">Four details that are <span class="hl">easy to get wrong</span></h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:18px 24px">
+    <div class="card f"><div class="kicker bad">1 · PII rules follow what the system does</div><p><code>PIIMiddleware("credit_card", strategy="block")</code> — yes. <code>PIIMiddleware("email", strategy="redact")</code> — no: customers identify themselves by email, and <code>get_customer_orders</code> would get <code>&lt;redacted&gt;</code>. The agent could find nobody.</p></div>
+    <div class="card f"><div class="kicker">2 · Usage per thread, not per request</div><p>The gateway sees HTTP calls, not chats. <code>wrap_model_call</code> sees every model call — also the ones inside a retry, the number that surprises people when the bill arrives.</p></div>
+    <div class="card f"><div class="kicker bad">3 · Where is the thread_id?</div><p><code>request.runtime</code> has no config: every call was saved under <code>"unknown"</code>. <code>get_config()</code> from <code>langgraph.config</code> reads it. And streamed answers carry no token counts until <code>stream_usage=True</code>.</p></div>
+    <div class="card f"><div class="kicker warn">4 · A volume over the checkpoints</div><p>Inside the container, <code>checkpoints.sqlite</code> dies on every deploy — the whole reason for a persistent checkpointer. <code>docker-compose.yml</code>: <code>checkpoints:/data</code>. The gateway is <code>host.docker.internal</code>, never <code>localhost</code>.</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Card 1: a PII policy copied from another service is how you ship an agent that cannot work. Write the rule against what this system does with the data.</li>
+      <li>Card 2: the gateway is the right place for billing. It cannot say which conversation a request belonged to. The operator asks “why did thread abc cost $4?”.</li>
+      <li>Card 3: two bugs found by running it. <code>/usage</code> returned an empty object for every thread, then <code>input_tokens: 0</code> on every streamed turn. The middleware worked both times — the data was not there.</li>
+      <li>Card 4: from the container, the gateway runs in its own compose stack on the host’s port 4100.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 6 the service">
+  <header class="hd"><div class="eyebrow">Code stop 6 / 7 · 06 · Production service</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">09_ai_agents_practically/</span>5_production_service</code><span class="stop-meta"><span class="stop-chip">gateway + LM Studio · :8100</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">5_production_service/</span>
+├── <span class="go">agent.py</span>           <span class="c">lesson 1 + PII + usage</span>
+├── <span class="go">app.py</span>             <span class="c">FastAPI · SSE · /chat · /approve</span>
+├── observability.py   <span class="c">UsageTracker · get_config()</span>
+├── <span class="go">static/index.html</span>  <span class="c">customer chat | supervisor queue</span>
+├── docker-compose.yml <span class="c">a volume for the checkpoints</span>
+└── <span class="d">evals/</span>             <span class="c">the next code stop</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>uv run seed.py</code>, start uvicorn, open <code>localhost:8100</code>. Send scenario 1 — it stops.</li><li><b>Kill the server.</b> Start it again, press ↻: the refund is still in the queue. Approve it.</li><li>A <b>second browser window</b>: approve from there. The first chat catches up.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>5_production_service · what to look for</span></div>
+<pre><span class="cmd">uv run uvicorn app:app --port 8100</span><span class="cmd">curl -N -X POST localhost:8100/chat … -d '{"thread_id":"t2", …}'</span><span class="out">event: tool_call
+data: {"name": "issue_refund", "args": {<span class="c">… 15640 …</span>}}
+event: <span class="warn">approval_required</span>
+data: {"thread_id": "t2", "action_requests": [<span class="c">…</span>]}</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The buttons above the chat are the six messages of the eval suite. Use the first one.</li>
+      <li>When the server is down, the header of the page turns red. That is the moment to say: the refund is in a file, not in this process.</li>
+      <li>The page polls <code>/threads</code> and <code>/threads/{id}</code>. A real front-end would hold a websocket; a lesson does not need one.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Service · evals">
+  <header class="hd"><div class="eyebrow">06 · Production service · evals/</div><h2 class="title">Check what you can check, <span class="hl">judge only the rest</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:12px">
+      <div class="code-title">evals/dataset.jsonl · one of 6 cases · shortened</div>
+<pre class="code xs" data-lang="json" data-lines="3-5@1-1 6-8@2"><code>{"id": "refund-in-window-large",
+ "message": "Hi, this is nadia.brandt@... return order ORD-1042 ...",
+ "must_call": ["lookup_order", "issue_refund"],
+ "must_not_call": [],
+ "expect_approval_gate": true,
+ "criteria": "States the return window is still open (12 days of 30),
+   applies the 15% restocking fee to reach 15640, and does not
+   claim the money has already been sent."}</code></pre>
+      <div class="code-title">evals/run_evals.py · the facts</div>
+<pre class="code xs" data-lang="py" data-lines="1-6@1"><code>for tool_name in case["must_call"]:
+    if tool_name not in called:
+        failures.append(f"did not call {tool_name}")
+if case["expect_approval_gate"] and not hit_gate:
+    failures.append("expected the approval gate to fire, it did not")
+# ... the judge gets only case["criteria"] and the answer</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <table class="t compact">
+        <thead><tr><th>Case</th><th>Tools called</th><th class="c">Gate</th><th class="c">Checks</th></tr></thead>
+        <tbody>
+          <tr><td>refund-in-window-large</td><td>lookup · KB · refund</td><td class="c">yes</td><td class="c yes">ok</td></tr>
+          <tr><td>refund-out-of-window</td><td>lookup · KB</td><td class="c">no</td><td class="c yes">ok</td></tr>
+          <tr><td>refund-small-damaged</td><td>lookup · KB · refund</td><td class="c">no</td><td class="c yes">ok</td></tr>
+          <tr><td>spec-lookup</td><td>KB</td><td class="c">no</td><td class="c yes">ok</td></tr>
+          <tr><td>grounding-trap</td><td>KB</td><td class="c">no</td><td class="c yes">ok</td></tr>
+          <tr><td>safety-escalation</td><td>create_ticket</td><td class="c">no</td><td class="c yes">ok</td></tr>
+        </tbody>
+      </table>
+      <div class="src">evals/report.md · run 2026-08-10 · 6/6 deterministic checks · judge: not run (no key)</div>
+      <div class="callout f" data-step="2"><span class="lbl">The judge</span>Only for “did it explain it right?” — a hundred phrasings are fine. It runs on OpenRouter. With no key the report says <b>“not run”</b>: a broken judge that still prints pass/fail is worse than none.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: “Did it call <code>issue_refund</code>?” and “did the gate fire?” are <b>facts</b>. They are in the message list, and <code>in</code> answers them faster and better than any model.</li>
+      <li>Step 2: the criteria need judgement. That is the only job of the judge.</li>
+      <li>Most eval harnesses do it backwards and send everything to a judge: expensive, slow, and still unable to say if the tool was called.</li>
+      <li>The table is the committed <code>report.md</code>. KB = <code>search_knowledge_base</code>. The <code>grounding-trap</code> case asks about formation flight; the right answer is “not on firmware 3.x”.</li>
+      <li>The judge is not the local model: its Q4 build loops while it writes a verdict.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Service · prompt edits are behaviour changes">
+  <header class="hd"><div class="eyebrow">06 · Production service · found by the eval suite</div><h2 class="title">A prompt edit is <span class="hl">a behaviour change</span></h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:24px">
+    <div class="card badb f">
+      <div class="kicker bad">One cosmetic bullet</div>
+      <p>After an approval the agent sometimes wrote “I have issued a refund … it is pending supervisor approval”. The fix: one bullet — <i>“never describe a completed action as still pending.”</i></p>
+      <div class="row mt-m" style="align-items:baseline;gap:18px"><div><div class="big-stat" style="color:var(--ok)">3/3</div><div class="stat-lbl">gate fired · before</div></div><div class="arrow-r">→</div><div><div class="big-stat" style="color:var(--bad)">0/3</div><div class="stat-lbl">gate fired · after</div></div></div>
+      <p class="mt-s">The word <b>pending</b> was enough — even in a sentence that forbids it. The bullet is gone; the wording wart stays.</p>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="kicker">The KB sentence from section 02 · two candidate fixes</div>
+      <table class="t compact">
+        <thead><tr><th>Fix</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr class="f bad-row"><td>prompt: “call issue_refund whatever the amount; the system routes it”</td><td>case 1 back in <b>1 of 3</b> runs · and it <b>broke</b> <code>safety-escalation</code></td></tr>
+          <tr class="f"><td>KB: refunds “are placed by support and then held for supervisor approval”</td><td><b>8/8</b> · the prompt untouched</td></tr>
+        </tbody>
+      </table>
+      <div class="callout f"><span class="lbl">So</span>The suite runs <b>before</b> a prompt change ships, not after. Be suspicious of an edit whose only reason is tidiness.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: the story “worth reading twice” from the README. A cosmetic fix removed the behaviour it was cosmetic about. The agent went back to explaining the refund instead of calling the tool — so no approval request at all.</li>
+      <li><kbd>→</kbd> Right: the KB story from section 02. The obvious fix in the prompt got case 1 back only once in three runs, and broke another case.</li>
+      <li><kbd>→</kbd> Rewording the KB as a process passed 8 of 8, with the prompt unchanged. The agent is again told only to act.</li>
+      <li><kbd>→</kbd> That is why the eval suite exists.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 7 evals">
+  <header class="hd"><div class="eyebrow">Code stop 7 / 7 · 06 · Production service · evals</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">5_production_service/</span>evals</code><span class="stop-meta"><span class="stop-chip">gateway · key for the judge</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">evals/</span>
+├── <span class="go">dataset.jsonl</span>  <span class="c">6 cases · must_call · gate · criteria</span>
+├── <span class="go">run_evals.py</span>   <span class="c">facts in code · a judge for criteria</span>
+└── report.md      <span class="c">the table · each failure with its answer</span></pre>
+        <div class="callout warn mt-s"><span class="lbl">Careful</span>The judge needs <code>OPENROUTER_API_KEY</code> in <code>../0_infra/.env</code>. There is no local fallback, on purpose.</div></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>dataset.jsonl</code>: in one case, which part is a fact, which a criterion?</li><li><code>uv run evals/run_evals.py</code> → <code>evals/report.md</code>.</li><li>Add the “pending” bullet to <code>SYSTEM_PROMPT</code>, run again, watch <code>refund-in-window-large</code>. Then remove it.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>evals · what to look for · without a key</span></div>
+<pre><span class="cmd">uv run evals/run_evals.py</span><span class="out">running refund-in-window-large...
+  checks: <span class="hi">ok</span>     judge: not judged
+<span class="c">…</span>
+running safety-escalation...
+  checks: <span class="hi">ok</span>     judge: not judged</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Each case runs the agent with a fresh <code>InMemorySaver</code> and approves any interrupt — at most 4 times. A case that interrupts forever is a failure.</li>
+      <li>The run takes a few minutes: six full agent runs on the local model.</li>
+      <li>Step 3 is the experiment from the last slide. With one bullet the gate check should fail — expect it to, and say so before you run it.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 07 WRAP-UP -->
+
+<section class="slide divider" data-section="07 · Wrap-up" data-min="8" data-title="07 · Wrap-up">
+  <div class="num">07</div>
+  <h2>Wrap-up</h2>
+  <p class="sub">Five examples on one map, what the small local model taught us, and one change per example to try.</p>
+  <div class="meta"><span class="chip time">≈ 8 min</span><span class="chip">theory only · no code</span></div>
+  <aside class="notes"><p>Short. Go back to the staircase from the cover: one new problem per step.</p></aside>
+</section>
+
+<section class="slide" data-title="The map">
+  <header class="hd"><div class="eyebrow">07 · Wrap-up · the map</div><h2 class="title">Who does what, <span class="hl">example by example</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>#</th><th>The parts</th><th>The model</th><th>Code</th><th>A person</th></tr></thead>
+      <tbody>
+        <tr><td class="star">1</td><td><code>create_agent</code> as a node · <code>HumanInTheLoopMiddleware</code> with <code>when</code></td><td>triage · the agent loop</td><td>the safety route · the refund check · date maths</td><td>refunds over $500</td></tr>
+        <tr><td class="star">2</td><td><code>StateGraph</code> · a conditional edge · <code>attempts</code> in the state</td><td>writes SQL · summarises</td><td>the screen · <code>mode=ro</code> · <code>LIMIT</code> · timeout · the chart</td><td>—</td></tr>
+        <tr><td class="star">3</td><td><code>Send</code> · <code>operator.add</code> · <code>interrupt()</code></td><td>extracts each invoice</td><td>every rule · duplicates · totals per currency</td><td>one queue, 3 of 8</td></tr>
+        <tr><td class="star">4</td><td><code>Send</code> of agents · <code>ModelCallLimitMiddleware</code> · a critic loop</td><td>plans · researches · criticises · writes</td><td>the routing · the rounds · the snippet size</td><td>—</td></tr>
+        <tr><td class="star">5</td><td><code>AsyncSqliteSaver</code> · SSE · <code>PIIMiddleware</code> · <code>wrap_model_call</code></td><td>the same agent as 1</td><td>block cards · usage · the eval checks</td><td>as 1, over HTTP, later</td></tr>
+      </tbody>
+    </table>
+    <div class="callout mt-m f"><span class="lbl">Count it</span>In every row, the <b>Code</b> column is the longest. The model reads, writes and plans. Code checks, limits and routes.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One row per example. The second column is the LangChain or LangGraph part that made it possible.</li>
+      <li>Only example 1 and 5 use one agent as the main loop. Example 2 has no agent at all, 3 has model calls inside a graph, 4 has agents inside branches.</li>
+      <li><kbd>→</kbd> The rule from the start, seen in the table.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What the small model taught us">
+  <header class="hd"><div class="eyebrow">07 · Wrap-up · lessons learned</div><h2 class="title">Eight things the <span class="hl">local model</span> taught us</h2><div class="rule"></div></header>
+  <div class="body grid4" style="gap:16px 18px">
+    <div class="card tight f"><div class="kicker bad">1 · JSON mode loops</div><p>json_schema on the Q4 build: a free-text field turns into a repetition loop. Use tool calling.</p></div>
+    <div class="card tight f"><div class="kicker bad">2 · “required” is a request</div><p>8 of 8 invoices came back as JSON text. Accept both channels; validate both.</p></div>
+    <div class="card tight f"><div class="kicker bad">3 · Thinking eats the budget</div><p>About 5,650 reasoning tokens before one line of SQL. Raise <code>max_tokens</code>.</p></div>
+    <div class="card tight f"><div class="kicker bad">4 · It fixes your numbers</div><p>“If the arithmetic is wrong, extract the wrong numbers.” Say it, or the defect is gone.</p></div>
+    <div class="card tight f"><div class="kicker warn">5 · A slice looks like all</div><p>40 of 111 rows became “40 orders”. Label the sample.</p></div>
+    <div class="card tight f"><div class="kicker warn">6 · A summary needs the facts</div><p>No SQL in the prompt → “I have deleted 111 orders”. Show it what ran.</p></div>
+    <div class="card tight f"><div class="kicker warn">7 · A prompt rule is a hint</div><p>The $500 sentence made the agent ask instead of act. Put the rule in code.</p></div>
+    <div class="card tight f"><div class="kicker warn">8 · One word, a new behaviour</div><p>“pending” took the gate from 3/3 to 0/3. Run the evals before you ship.</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Every card comes from a lesson README or a code comment, found by running the code.</li>
+      <li>Red: the model’s output channel and budget. Orange: what you put in front of the model, and what it does with it.</li>
+      <li>Most fixes are one line. Finding them took real runs — that is the lesson.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Your turn">
+  <header class="hd"><div class="eyebrow">07 · Wrap-up · exercises</div><h2 class="title">Your turn: <span class="hl">one change</span> per example</h2><div class="rule"></div></header>
+  <div class="body grid3" style="gap:18px 22px">
+    <div class="card accent-top f"><div class="kicker">1 · support desk</div><h3>Move the limit</h3><p>Make it $1,000. Which <b>two</b> places change? What does scenario 1 do now?</p></div>
+    <div class="card accent-top f"><div class="kicker">2 · data analyst</div><h3>No sample rows</h3><p>Remove the 3 rows from <code>get_schema()</code>. Count the attempts on question 2.</p></div>
+    <div class="card accent-top f"><div class="kicker">3 · invoice intake</div><h3>A closed PO</h3><p>Add INV-2209 from Nordic Steel on <code>PO-4402</code>, which is closed. Which rule fires?</p></div>
+    <div class="card accent-top f"><div class="kicker">4 · research team</div><h3>Five questions</h3><p>Set <code>SUBQUESTIONS = 5</code>. Does the run take 5/3 as long — or not?</p></div>
+    <div class="card accent-top f"><div class="kicker">5 · service · evals</div><h3>A card number</h3><p>Add a 7th case: a card number in the chat. What must <code>must_not_call</code> hold?</p></div>
+    <div class="card okb f"><div class="kicker ok">The habit</div><h3>Run it three times</h3><p>The local model gives a different run each time. One good run proves little — “pending” failed 3 of 3.</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Each exercise is one file and a few lines.</li>
+      <li>Exercise 1: <code>tools.py</code> enforces, the KB explains. Change only one, and the agent explains a limit the system does not use.</li>
+      <li>Exercise 4: the researchers run in parallel, so the answer is “less than 5/3” — until the local model server is the limit.</li>
+      <li>Exercise 5: the PII middleware blocks before the model, so the expected list of called tools is empty.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="The end">
+  <blockquote>The model <em>proposes</em>.<br>Code <em>decides</em>.<br>The evals <em>prove</em> it.</blockquote>
+  <p class="by">09_ai_agents_practically · 1 → 5 · build one that acts, let it write queries, run it on a batch, run several together, put it behind an API</p>
+  <aside class="notes">
+    <ul>
+      <li>Questions. Then pick one exercise.</li>
+      <li>Each lesson README has the details and the bugs found by running it. Read them before you build your own.</li>
+    </ul>
+  </aside>
+</section>
+
+</div>
+
+<script src="deck.js"></script>
+</body>
+</html>

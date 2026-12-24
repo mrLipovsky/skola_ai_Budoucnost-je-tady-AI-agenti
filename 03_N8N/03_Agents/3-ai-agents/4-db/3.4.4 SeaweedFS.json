@@ -1,0 +1,177 @@
+{
+  "name": "3.4.4 SeaweedFS",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e6375045-ce74-428c-9412-1b17af887608",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "9d568d3e-f65c-4492-9d39-5c9572a28f65"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You help with product images. The images are files in the S3 bucket product-images (SeaweedFS), in the folder images/products/<product id>/.\n\nRules:\n- First call \"Find product\" to get the product id.\n- Then call \"List product images\" with that id.\n- Answer with the file names (Key) and sizes. If a product has no images, say so."
+        }
+      },
+      "id": "0b64e912-2909-4e6a-b722-52c5e04ce220",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {}
+      },
+      "id": "eb052b47-35c4-4915-a716-a30745b9beb4",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        120,
+        240
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "hEpuRg0PpPg5e5lU",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Find products by part of their name. Returns id, name, brand and price.",
+        "operation": "executeQuery",
+        "query": "SELECT id, name, brand, price FROM products WHERE name ILIKE '%' || $1 || '%' ORDER BY id LIMIT 5",
+        "options": {
+          "queryReplacement": "={{ $fromAI('product_name', 'Part of the product name, for example Tablet', 'string') }}"
+        }
+      },
+      "id": "180f3950-2826-483b-9bb1-6643e7e5581d",
+      "name": "Find product",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.8,
+      "position": [
+        300,
+        240
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "5twCMZ7n6HKzKHgv",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "List the image files of one product in the product-images bucket.",
+        "operation": "getAll",
+        "bucketName": "product-images",
+        "returnAll": true,
+        "options": {
+          "folderKey": "=images/products/{{ $fromAI('product_id', 'The numeric product id from Find product', 'number') }}/"
+        }
+      },
+      "id": "ce4b26d1-9253-44a9-a44b-e558fc5c7cef",
+      "name": "List product images",
+      "type": "n8n-nodes-base.s3Tool",
+      "typeVersion": 1,
+      "position": [
+        480,
+        240
+      ],
+      "credentials": {
+        "s3": {
+          "id": "hSmXVIvOMFTXScfz",
+          "name": "S3 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Prompts\n\nShow me the images of the SmartLine Tablet.\n\nHow many images does the NextGen Headphones product have?\n\n## How it works\n\nTwo databases in one agent:\n\n- **Find product** (PostgreSQL): name -> product id.\n- **List product images** (SeaweedFS, S3 API): lists `images/products/<id>/` in the `product-images` bucket.",
+        "height": 360,
+        "width": 440
+      },
+      "id": "97c010c5-8a4a-4242-8c42-a54c6be8d1a1",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -60
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find product": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List product images": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

@@ -1,0 +1,71 @@
+SOFTWARE SERVICES AGREEMENT
+Contract no. CUS-02
+
+Between:
+Pragosoft a.s., Na Florenci 15, Prague, Czech Republic ("Supplier")
+and
+Danube Bank AG, Donaustrasse 4, Vienna, Austria ("Bank")
+
+Date: 2 September 2024
+
+1. Scope
+1.1 The Supplier provides the Bank with its retail analytics platform for the Bank's card payment data, as described in Annex A.
+1.2 The Supplier hosts the platform in data centres within the European Union only.
+
+2. Term
+2.1 This Agreement runs from 1 October 2024 until 30 September 2027.
+2.2 The Bank may extend the term twice, each time by 1 year, by notice at least 3 months before the end of the term.
+
+3. Fees
+3.1 The Bank pays EUR 800,000 per year, invoiced annually in advance.
+3.2 Fees are fixed for the initial term.
+
+4. Service Levels
+4.1 The Supplier shall meet the service levels in Annex B.
+4.2 If the Supplier misses a service level in 3 consecutive months, the Bank may terminate this Agreement under clause 13.2.
+
+5. Regulatory Requirements
+5.1 The Supplier acknowledges that the Bank is subject to the Digital Operational Resilience Act (Regulation (EU) 2022/2554) and shall support the Bank in meeting its obligations under it.
+5.2 The Supplier shall give the Bank, its auditors and its supervisory authority full access to premises, systems and records related to the services.
+5.3 The Supplier shall report any major ICT incident affecting the services to the Bank within 4 hours of detection.
+
+6. Security
+6.1 The Supplier shall maintain an information security management system certified to ISO/IEC 27001.
+6.2 The Supplier shall run a penetration test of the platform at least once per year and share a summary of the results with the Bank.
+
+7. Data Protection
+7.1 The Supplier processes personal data only as the Bank's processor under the data processing agreement in Annex C.
+7.2 The Supplier shall not transfer personal data outside the European Economic Area.
+
+8. Subcontracting
+8.1 The Supplier shall not subcontract any part of the services without the Bank's prior written consent.
+
+9. Confidentiality
+9.1 The Supplier shall treat all Bank data as strictly confidential, also after the end of this Agreement.
+
+10. Intellectual Property
+10.1 The Supplier keeps all rights in the platform. The Bank owns all reports produced for it.
+
+11. Liability
+11.1 Subject to clause 11.4, the Supplier's total liability under this Agreement is limited to 150% of the annual Fees.
+11.2 The Bank's total liability is limited to the annual Fees.
+11.3 Neither party is liable for indirect or consequential loss.
+11.4 The Supplier's liability for breach of clause 7 (Data Protection) or clause 9 (Confidentiality) shall not be limited.
+
+12. Exit
+12.1 At the end of this Agreement, the Supplier shall support the transfer of the services to the Bank or a new supplier for up to 12 months, at the rates in Annex D.
+
+13. Termination
+13.1 The Bank may terminate this Agreement for convenience at any time by giving 6 months' written notice.
+13.2 The Bank may terminate this Agreement with immediate effect in the cases described in clause 4.2 or if a supervisory authority instructs it to do so.
+13.3 The Supplier may terminate this Agreement only if the Bank fails to pay undisputed Fees within 60 days of a reminder.
+
+14. Assignment
+14.1 Neither party may assign or transfer this Agreement or any rights under it without the prior written consent of the other party.
+14.2 A change of control of the Supplier is deemed an assignment for the purposes of clause 14.1. "Change of control" has the meaning given in Annex E.
+
+15. Governing Law
+15.1 This Agreement is governed by Austrian law. The courts of Vienna have exclusive jurisdiction.
+
+Signed for the Supplier: Jan Novak, CEO
+Signed for the Bank: Dr. Markus Huber, Chief Operating Officer

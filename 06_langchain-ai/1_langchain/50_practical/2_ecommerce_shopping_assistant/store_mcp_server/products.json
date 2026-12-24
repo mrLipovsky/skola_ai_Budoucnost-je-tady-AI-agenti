@@ -1,0 +1,109 @@
+[
+  {
+    "id": "TR-100",
+    "name": "Kestrel MudClaw 3",
+    "category": "trail-running-shoes",
+    "price_eur": 139,
+    "rating": 4.7,
+    "description": "Aggressive 6 mm lugs for mud and soft ground. 6 mm drop, 290 g. Good for autumn races.",
+    "tags": ["mud", "muddy", "soft ground", "race", "grip"],
+    "variants": [
+      {"sku": "TR-100-BLK-42", "color": "black", "size_eu": 42, "stock": 4},
+      {"sku": "TR-100-BLK-43", "color": "black", "size_eu": 43, "stock": 2},
+      {"sku": "TR-100-RED-43", "color": "red", "size_eu": 43, "stock": 5},
+      {"sku": "TR-100-RED-44", "color": "red", "size_eu": 44, "stock": 1}
+    ]
+  },
+  {
+    "id": "TR-130",
+    "name": "Alpenglow Bog Runner",
+    "category": "trail-running-shoes",
+    "price_eur": 129,
+    "rating": 4.5,
+    "description": "8 mm lugs that shed mud fast. Soft, wet and muddy trails. 4 mm drop, 310 g.",
+    "tags": ["mud", "muddy", "wet", "soft ground", "grip"],
+    "variants": [
+      {"sku": "TR-130-BLU-42", "color": "blue", "size_eu": 42, "stock": 3},
+      {"sku": "TR-130-BLU-43", "color": "blue", "size_eu": 43, "stock": 3},
+      {"sku": "TR-130-GRN-43", "color": "green", "size_eu": 43, "stock": 6},
+      {"sku": "TR-130-GRN-45", "color": "green", "size_eu": 45, "stock": 2}
+    ]
+  },
+  {
+    "id": "TR-110",
+    "name": "Ridgeline Sky Trail",
+    "category": "trail-running-shoes",
+    "price_eur": 119,
+    "rating": 4.3,
+    "description": "Light shoe for dry, hard-packed trails. 4 mm lugs, not made for deep mud. 8 mm drop, 250 g.",
+    "tags": ["dry", "hard-pack", "light", "fast"],
+    "variants": [
+      {"sku": "TR-110-BLU-43", "color": "blue", "size_eu": 43, "stock": 7},
+      {"sku": "TR-110-GRY-44", "color": "grey", "size_eu": 44, "stock": 3}
+    ]
+  },
+  {
+    "id": "TR-120",
+    "name": "Nordvik Fjell GTX",
+    "category": "trail-running-shoes",
+    "price_eur": 169,
+    "rating": 4.6,
+    "description": "Waterproof membrane and 5 mm lugs for cold, wet and muddy days. 6 mm drop, 330 g.",
+    "tags": ["waterproof", "mud", "muddy", "winter", "wet"],
+    "variants": [
+      {"sku": "TR-120-BLK-43", "color": "black", "size_eu": 43, "stock": 2},
+      {"sku": "TR-120-BLU-44", "color": "blue", "size_eu": 44, "stock": 1}
+    ]
+  },
+  {
+    "id": "HB-400",
+    "name": "Nordvik Tor Mid GTX",
+    "category": "hiking-boots",
+    "price_eur": 179,
+    "rating": 4.8,
+    "description": "Waterproof mid-cut hiking boot with ankle support. Vibram-style outsole.",
+    "tags": ["hiking", "waterproof", "ankle support", "mountains"],
+    "variants": [
+      {"sku": "HB-400-BRN-43", "color": "brown", "size_eu": 43, "stock": 4},
+      {"sku": "HB-400-BRN-44", "color": "brown", "size_eu": 44, "stock": 2}
+    ]
+  },
+  {
+    "id": "JK-200",
+    "name": "Nordvik Storm Shell",
+    "category": "rain-jackets",
+    "price_eur": 189,
+    "rating": 4.6,
+    "description": "3-layer rain jacket, 20,000 mm waterproof, taped seams, packs into its pocket.",
+    "tags": ["rain", "waterproof", "wind", "autumn"],
+    "variants": [
+      {"sku": "JK-200-BLU-M", "color": "blue", "size_eu": null, "stock": 3},
+      {"sku": "JK-200-BLK-L", "color": "black", "size_eu": null, "stock": 5}
+    ]
+  },
+  {
+    "id": "BP-300",
+    "name": "Kestrel Race Vest 12L",
+    "category": "packs",
+    "price_eur": 99,
+    "rating": 4.4,
+    "description": "Running vest with two 500 ml soft flasks and room for a rain jacket. Fits most race kit lists.",
+    "tags": ["race", "vest", "hydration", "running"],
+    "variants": [
+      {"sku": "BP-300-BLK-S", "color": "black", "size_eu": null, "stock": 4},
+      {"sku": "BP-300-BLK-M", "color": "black", "size_eu": null, "stock": 6}
+    ]
+  },
+  {
+    "id": "SK-500",
+    "name": "Merino Trail Socks",
+    "category": "socks",
+    "price_eur": 19,
+    "rating": 4.9,
+    "description": "Merino wool running socks. Stay warm when wet, no blisters.",
+    "tags": ["socks", "merino", "wet", "blisters"],
+    "variants": [
+      {"sku": "SK-500-GRY-43", "color": "grey", "size_eu": 43, "stock": 20}
+    ]
+  }
+]

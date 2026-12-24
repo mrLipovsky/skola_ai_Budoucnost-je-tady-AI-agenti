@@ -1,0 +1,13 @@
+# Everything of the banking example, in its own namespace:
+#   kubectl apply -k k8s/        (kustomize is built into kubectl)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fraud
+resources:
+  - namespace.yaml
+  - secrets.yaml
+  - postgres.yaml
+  - settings.yaml
+  - cronjob.yaml
+  - backend.yaml
+  - frontend.yaml

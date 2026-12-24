@@ -1,0 +1,38 @@
+# One customer request = one Job. The pod runs the agent once and exits.
+# Exit code 0 = the Job is Complete. Any other exit code = a failure, and the Job tries again.
+#
+# The backend (jobs.py) reads this file and adds CUSTOMER_REQUEST, RESULT_URL
+# and RESULT_TOKEN to the env. You can also start one by hand - then the agent
+# answers its default request and prints the RepairOrder to its log:
+#   kubectl -n auto create -f k8s/agent-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: service-advisor-  # Kubernetes adds a random suffix: one name per request
+  labels:
+    app: service-advisor
+spec:
+  backoffLimit: 2                # after a failure, try 2 more times, then the Job is Failed
+  activeDeadlineSeconds: 300     # stop the whole Job after 5 minutes, also when the agent hangs
+  ttlSecondsAfterFinished: 3600  # delete the Job and its pod 1 hour after the end
+  template:
+    metadata:
+      labels:
+        app: service-advisor
+    spec:
+      restartPolicy: Never       # a failed pod stays for its logs; the Job starts a new pod
+      containers:
+        - name: agent
+          image: localhost/service-advisor:1.0
+          imagePullPolicy: IfNotPresent  # the nodes have it (k3d image import), no registry
+          envFrom:
+            - configMapRef:
+                name: agent-settings     # LITELLM_BASE_URL, MODEL_NAME
+            - secretRef:
+                name: model-api-key      # LITELLM_API_KEY
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}      # the model runs elsewhere - the agent itself is small
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false

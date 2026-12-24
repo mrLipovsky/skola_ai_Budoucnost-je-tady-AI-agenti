@@ -1,0 +1,22 @@
+HELVETICA SENSORIK AG
+Bahnhofstrasse 27, 8001 Zurich, Switzerland
+
+RECHNUNG / INVOICE
+
+Rechnungsnummer:  INV-2208
+Datum:            2026-07-30
+Bestellnummer:    PO-4428
+Zahlungsziel:     30 Tage netto
+
+Helix Robotics s.r.o., Purkynova 649/127, 612 00 Brno, Tschechien
+
+  Menge  Bezeichnung                          Preis       Betrag
+     30  IMU-Modul HS-9200                    142.00     4,260.00
+     30  Kalibrierprotokoll                    18.00       540.00
+      1  Versand                               95.00        95.00
+
+                                   Zwischensumme        4,895.00
+                                   MwSt 0%                  0.00
+                                   GESAMTBETRAG EUR     4,895.00
+
+Zahlbar auf: UBS, IBAN CH93 0076 2011 6238 5295 7

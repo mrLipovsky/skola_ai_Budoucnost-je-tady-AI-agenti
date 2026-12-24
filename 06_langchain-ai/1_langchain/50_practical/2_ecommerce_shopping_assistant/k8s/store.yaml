@@ -1,0 +1,44 @@
+# The shop's MCP server: catalog, policies and carts. The SHOP owns and runs it;
+# our agent only connects to http://store:8020/mcp. One replica, because the
+# carts live in its memory (a real shop keeps them in its own database).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: store
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: store
+  template:
+    metadata:
+      labels:
+        app: store
+    spec:
+      containers:
+        - name: store
+          image: localhost/shop-store-mcp:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8020
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8020
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: store
+spec:
+  selector:
+    app: store
+  ports:
+    - port: 8020

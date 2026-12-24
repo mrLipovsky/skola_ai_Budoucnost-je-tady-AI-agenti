@@ -1,0 +1,11 @@
+# Two namespaces: the agent and its web app in sre, the app it looks after in sre-demo.
+# The agent gets rights in sre-demo only (rbac.yaml) - not in sre, not anywhere else.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sre
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sre-demo

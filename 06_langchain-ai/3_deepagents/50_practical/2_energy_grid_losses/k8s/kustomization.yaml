@@ -1,0 +1,28 @@
+# Everything of the grid analyst example, in its own namespace:
+#   kubectl apply -k k8s/        (kustomize is built into kubectl)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: energy
+resources:
+  - namespace.yaml
+  - secrets.yaml
+  - postgres.yaml
+  - agent-settings.yaml
+  - rbac.yaml
+  - sandbox-policy.yaml
+  - backend.yaml
+  - frontend.yaml
+# The Job and the sandbox Pod are NOT applied here. Their YAML goes into
+# ConfigMaps: the backend creates a Job from agent-job.yaml, and each Job's
+# pod creates a sandbox from sandbox-pod.yaml.
+configMapGenerator:
+  - name: agent-job
+    files:
+      - agent-job.yaml
+  - name: sandbox-pod
+    files:
+      - sandbox-pod.yaml
+    options:
+      # agent-job.yaml names this ConfigMap, and kustomize cannot fix a name
+      # inside another ConfigMap's file - so this one keeps its plain name
+      disableNameSuffixHash: true

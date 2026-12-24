@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helix support · agent console</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui' font-size='18' font-weight='700' fill='white' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
+<!--
+  A window onto the API in app.py. Deliberately one file, no framework, no
+  build step, no CDN - the lesson is the service, not the front-end.
+
+  Left panel   the CUSTOMER: sends messages, watches tokens stream in, sees
+               which tools ran, and sees the conversation stop when a refund
+               needs a human.
+  Right panel  the SUPERVISOR: an approval queue read from the checkpoint
+               database, so it survives a server restart and works from any
+               browser - the person approving is not the person chatting.
+
+  Everything here talks to the five endpoints documented in app.py.
+-->
+<style>
+  :root {
+    --bg: #f3f4f6; --panel: #ffffff; --line: #e3e5e9; --text: #1a1d21;
+    --muted: #6b7280; --accent: #2563eb; --accent-text: #ffffff;
+    --user: #2563eb; --assistant: #f1f3f6; --chip: #eef0f3; --chip-text: #374151;
+    --amber: #d97706; --amber-bg: #fff7e6; --green: #15803d; --green-bg: #ecfdf3;
+    --red: #b91c1c; --red-bg: #fef2f2; --code: #e9ebef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115; --panel: #171a21; --line: #262a33; --text: #e6e8ec;
+      --muted: #9aa1ad; --accent: #3b82f6; --accent-text: #ffffff;
+      --user: #2f5fd6; --assistant: #20242d; --chip: #262b35; --chip-text: #cfd4dc;
+      --amber: #f59e0b; --amber-bg: #2a2110; --green: #34d399; --green-bg: #0f2a1d;
+      --red: #f87171; --red-bg: #2b1414; --code: #2a2f3a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); display: flex; flex-direction: column;
+  }
+  code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 8px; padding: 6px 12px; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button.approve { background: var(--green-bg); color: var(--green); border-color: transparent; }
+  button.reject { background: var(--red-bg); color: var(--red); border-color: transparent; }
+  input, textarea { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+  header {
+    display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+    background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  header h1 span { color: var(--muted); font-weight: 400; }
+  .health { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--green); } .dot.down { background: var(--red); }
+
+  main {
+    flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+    gap: 16px; padding: 16px 20px 20px;
+  }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; overflow: auto; } .panel { min-height: 60vh; } }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .panel-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .panel-head h2 { font-size: 15px; margin: 0; font-weight: 650; }
+  .panel-head .sub { color: var(--muted); font-size: 13px; }
+  .thread-ctl { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  .thread-ctl input { width: 130px; padding: 4px 8px; font-size: 13px; }
+
+  .scenarios { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .scenarios span { color: var(--muted); font-size: 12px; align-self: center; margin-right: 4px; }
+  .scenarios button { font-size: 12px; padding: 4px 9px; border-radius: 999px; }
+
+  .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; white-space: normal; word-wrap: break-word; }
+  .msg p { margin: 0 0 6px; } .msg p:last-child { margin: 0; }
+  .msg ul { margin: 4px 0 6px 18px; padding: 0; }
+  .msg.user { align-self: flex-end; background: var(--user); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.user code { background: rgba(255,255,255,.2); color: #fff; }
+  .turn { align-self: flex-start; max-width: 88%; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .turn .msg { background: var(--assistant); border-bottom-left-radius: 4px; max-width: 100%; }
+  .turn .msg.streaming::after { content: "▍"; opacity: .6; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .chip {
+    display: inline-flex; gap: 6px; align-items: baseline; font-size: 12.5px; padding: 4px 10px;
+    background: var(--chip); color: var(--chip-text); border-radius: 999px; max-width: 100%; cursor: default;
+  }
+  .chip b { font-weight: 600; white-space: nowrap; }
+  .chip .args { color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip.result { cursor: pointer; } .chip.result.open .args { white-space: normal; }
+  .card { border-left: 4px solid var(--amber); background: var(--amber-bg); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+  .card h4 { margin: 0 0 6px; font-size: 13.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--amber); }
+  .card.ok { border-color: var(--green); background: var(--green-bg); } .card.ok h4 { color: var(--green); }
+  .card.bad { border-color: var(--red); background: var(--red-bg); } .card.bad h4 { color: var(--red); }
+  .card .req { margin: 4px 0; } .card .req b { font-weight: 650; }
+  .card .desc { color: var(--muted); font-size: 12.5px; white-space: pre-line; }
+  .card .foot { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .sys { align-self: center; color: var(--muted); font-size: 12.5px; text-align: center; }
+
+  .usage { padding: 6px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; min-height: 30px; }
+  .composer { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .composer textarea { flex: 1; resize: none; height: 44px; }
+  .composer .primary { padding: 0 18px; }
+
+  .queue { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .qcard { border: 1px solid var(--line); border-left: 4px solid var(--amber); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .qcard .tid { font-weight: 650; } .qcard .tid small { font-weight: 400; color: var(--muted); }
+  .qcard .quote { color: var(--muted); font-size: 13px; margin: 4px 0 8px; font-style: italic; }
+  .qcard .req { background: var(--chip); border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+  .qcard .req .kv { font-size: 13px; } .qcard .req .kv b { font-weight: 600; }
+  .qcard .req .kv .amount { font-weight: 700; color: var(--amber); font-size: 15px; }
+  .qcard .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .qcard .actions button { font-size: 13px; padding: 5px 10px; }
+  .qcard .editrow, .qcard .rejectrow { display: none; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+  .qcard .editrow.show, .qcard .rejectrow.show { display: flex; }
+  .qcard .editrow label { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 120px; color: var(--muted); }
+  .qcard .editrow input { width: 100%; padding: 4px 8px; font-size: 13px; color: var(--text); }
+  .qcard .rejectrow input { flex: 1; min-width: 160px; padding: 4px 8px; font-size: 13px; }
+  .qcard .status { color: var(--muted); font-size: 12.5px; margin-top: 6px; white-space: pre-wrap; }
+  .qcard.resolved { border-left-color: var(--green); opacity: .85; }
+  .empty { color: var(--muted); font-size: 13.5px; padding: 8px 2px; }
+  .hint { color: var(--muted); font-size: 12.5px; padding: 8px 16px 12px; border-top: 1px solid var(--line); }
+  .threadlist { border-top: 1px solid var(--line); max-height: 34%; overflow-y: auto; }
+  .trow { display: flex; gap: 8px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: 13px; cursor: pointer; }
+  .trow:hover { background: var(--assistant); }
+  .trow .tid { font-weight: 600; min-width: 90px; } .trow .n { color: var(--muted); min-width: 56px; }
+  .trow .last { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .trow .wait { color: var(--amber); font-weight: 600; font-size: 12px; }
+  .trow.current .tid { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Helix Robotics <span>· support agent</span></h1>
+  <div class="health"><span class="dot" id="healthDot"></span><span id="healthText">checking server…</span></div>
+</header>
+
+<main>
+  <!-- ─────────────────────────── CUSTOMER ─────────────────────────── -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Customer chat</h2>
+      <span class="sub">what the customer sees</span>
+      <div class="thread-ctl">
+        thread <input id="threadId" spellcheck="false">
+        <button id="loadBtn" title="Load this thread from the checkpoint database">load</button>
+        <button id="newBtn" title="Start a fresh conversation">new</button>
+      </div>
+    </div>
+    <div class="scenarios" id="scenarios"><span>Try:</span></div>
+    <div class="messages" id="messages"></div>
+    <div class="usage" id="usage"></div>
+    <form class="composer" id="composer">
+      <textarea id="input" placeholder="Write to support… (Enter to send, Shift+Enter for a new line)"></textarea>
+      <button class="primary" id="sendBtn" type="submit">Send</button>
+    </form>
+  </section>
+
+  <!-- ────────────────────────── SUPERVISOR ────────────────────────── -->
+  <aside class="panel">
+    <div class="panel-head">
+      <h2>Supervisor · approval queue</h2>
+      <span class="sub">a different person, maybe hours later</span>
+      <button id="refreshBtn" title="Re-read the queue from the checkpoint database" style="margin-left:auto">↻</button>
+    </div>
+    <div class="queue" id="queue"></div>
+    <div class="hint">
+      This queue is read from <code>checkpoints.sqlite</code>, not from memory. Kill the server, start it
+      again, press ↻ — the parked refund is still here waiting. Open this page in a second browser
+      and approve from there: the customer's chat picks it up.
+    </div>
+    <div class="threadlist" id="threads"></div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  // ───────────────────────── helpers ─────────────────────────
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (v) => Number(v).toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+  // A deliberately tiny markdown: paragraphs, bullets, **bold**, `code`. The
+  // model's replies use nothing else, and a real renderer would be the only
+  // dependency on this page.
+  function md(src) {
+    const out = []; let para = [], list = null;
+    const flushPara = () => { if (para.length) { out.push("<p>" + para.join("<br>") + "</p>"); para = []; } };
+    const flushList = () => { if (list) { out.push("<ul>" + list.map((i) => "<li>" + i + "</li>").join("") + "</ul>"); list = null; } };
+    for (const raw of esc(src).split("\n")) {
+      const line = raw
+        .replace(/^#{1,6}\s+(.*)$/, "<strong>$1</strong>")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+      const li = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+      if (li) { flushPara(); (list ??= []).push(li[1]); }
+      else if (!line.trim()) { flushPara(); flushList(); }
+      else { flushList(); para.push(line); }
+    }
+    flushPara(); flushList();
+    return out.join("");
+  }
+
+  const fmtArgs = (args) => Object.entries(args || {})
+    .map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join(" · ");
+
+  // POST, then read the SSE frames off the body. EventSource only does GET,
+  // and /chat and /approve are POST - so this is fetch + a frame parser.
+  async function streamSSE(url, body, onEvent) {
+    let res;
+    try {
+      res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    } catch (e) { onEvent("error", { error: "server unreachable" }); return; }
+    if (!res.ok || !res.body) { onEvent("error", { error: `HTTP ${res.status}` }); return; }
+    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) !== -1) {
+        const frame = buf.slice(0, i); buf = buf.slice(i + 2);
+        let ev = "message", data = "";
+        for (const line of frame.split("\n")) {
+          if (line.startsWith("event:")) ev = line.slice(6).trim();
+          else if (line.startsWith("data:")) data += line.slice(5).trim();
+        }
+        if (!data) continue;
+        try { onEvent(ev, JSON.parse(data)); } catch (e) { onEvent("error", { error: "unparseable frame" }); }
+      }
+    }
+  }
+  const getJSON = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); };
+
+  // ───────────────────────── state ─────────────────────────
+  const messagesEl = $("messages"), inputEl = $("input"), sendBtn = $("sendBtn"), threadEl = $("threadId");
+  let threadId = localStorage.getItem("helix.thread") || newThreadId();
+  let busy = false;            // a stream is in flight for the customer panel
+  let waiting = false;         // the customer thread is parked at an interrupt
+  let waitTimer = null;        // polls /threads/{id} while parked
+  let liveApproval = null;     // the approval card in the chat, if any
+
+  function newThreadId() { return "demo-" + Math.random().toString(36).slice(2, 6); }
+  function setThread(id) { threadId = id; threadEl.value = id; localStorage.setItem("helix.thread", id); }
+  function scroll() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+  function setBusy(b) { busy = b; sendBtn.disabled = b || waiting; inputEl.disabled = b || waiting; }
+  function setWaiting(w) {
+    waiting = w; setBusy(busy);
+    inputEl.placeholder = w ? "Waiting for a supervisor to decide — the conversation is parked."
+                            : "Write to support… (Enter to send, Shift+Enter for a new line)";
+  }
+
+  // ───────────────────────── rendering ─────────────────────────
+  function addUser(text) {
+    const el = document.createElement("div"); el.className = "msg user"; el.innerHTML = md(text);
+    messagesEl.appendChild(el); scroll();
+  }
+  function addSys(text) {
+    const el = document.createElement("div"); el.className = "sys"; el.textContent = text;
+    messagesEl.appendChild(el); scroll();
+  }
+  // One assistant turn = a column of blocks: text bubbles, tool chips, cards.
+  function beginTurn() {
+    const el = document.createElement("div"); el.className = "turn"; messagesEl.appendChild(el);
+    let textEl = null, text = "";
+    const turn = {
+      el,
+      token(t) {
+        if (!textEl) { textEl = document.createElement("div"); textEl.className = "msg streaming"; el.appendChild(textEl); text = ""; }
+        text += t; textEl.innerHTML = md(text); scroll();
+      },
+      toolCall(name, args) {
+        turn.endText();
+        const c = document.createElement("div"); c.className = "chip";
+        c.innerHTML = `⚙ <b>${esc(name)}</b><span class="args">${esc(fmtArgs(args))}</span>`;
+        el.appendChild(c); scroll();
+      },
+      toolResult(name, content) {
+        turn.endText();
+        const c = document.createElement("div"); c.className = "chip result"; c.title = "click to expand";
+        c.innerHTML = `↳ <b>${esc(name || "tool")}</b><span class="args">${esc(content)}</span>`;
+        c.onclick = () => c.classList.toggle("open");
+        el.appendChild(c); scroll();
+      },
+      approval(requests) {
+        turn.endText();
+        const c = document.createElement("div"); c.className = "card";
+        c.innerHTML = `<h4>⏸ Approval required</h4>` + requests.map((r) => `
+          <div class="req"><b>${esc(r.name)}</b> — ${esc(fmtArgs(r.args))}</div>
+          ${r.description ? `<div class="desc">${esc(r.description)}</div>` : ""}`).join("") +
+          `<div class="foot">Waiting for a supervisor. Nothing is held in memory — this conversation is parked in the checkpoint database until someone decides.</div>`;
+        el.appendChild(c); scroll(); return c;
+      },
+      resolve(card, verdict) {
+        if (!card) return;
+        card.classList.add(verdict === "reject" ? "bad" : "ok");
+        card.querySelector("h4").textContent = verdict === "reject" ? "✕ Rejected by supervisor"
+          : verdict === "edit" ? "✎ Edited and approved by supervisor" : "✓ Approved by supervisor";
+        card.querySelector(".foot").textContent = "The thread was resumed with the supervisor's decision.";
+      },
+      error(msg) {
+        turn.endText();
+        const c = document.createElement("div"); c.className = "card bad";
+        c.innerHTML = `<h4>Error</h4><div>${esc(msg)}</div>`; el.appendChild(c); scroll();
+      },
+      endText() { if (textEl) { textEl.classList.remove("streaming"); textEl = null; } },
+    };
+    return turn;
+  }
+  function setUsage(u) {
+    const el = $("usage");
+    if (!u || !u.calls) { el.textContent = "usage: — (per-thread counters live in the server process; empty after a restart)"; return; }
+    el.textContent = `usage for ${threadId}: ${u.calls} model call${u.calls === 1 ? "" : "s"} · ` +
+      `${(u.input_tokens || 0).toLocaleString()} in / ${(u.output_tokens || 0).toLocaleString()} out tokens · ${(u.seconds || 0).toFixed(1)}s`;
+  }
+
+  // Rebuild the chat from the checkpoint - used on load, and after another
+  // browser resolved our approval. What comes back is the conversation as the
+  // server has it, which is the point: reload the page, restart the server,
+  // it is still there.
+  function renderHistory(state) {
+    messagesEl.innerHTML = ""; liveApproval = null;
+    let turn = null;
+    for (const m of state.messages) {
+      if (m.type === "human") { addUser(m.content); turn = null; continue; }
+      turn ??= beginTurn();
+      if (m.type === "ai") {
+        for (const c of m.tool_calls || []) turn.toolCall(c.name, c.args);
+        if (m.content) { turn.token(m.content); turn.endText(); }
+      } else if (m.type === "tool") {
+        turn.toolResult(m.name, m.content);
+      }
+    }
+    if (state.waiting_for_approval) {
+      turn ??= beginTurn();
+      liveApproval = { turn, card: turn.approval(state.pending || []) };
+      setWaiting(true); startWaitPoll();
+    } else {
+      setWaiting(false); stopWaitPoll();
+    }
+    if (!state.messages.length) addSys(`New conversation · thread ${threadId}`);
+    scroll();
+  }
+
+  async function loadThread(id) {
+    setThread(id); stopWaitPoll(); setWaiting(false);
+    try {
+      const [state, usage] = await Promise.all([getJSON(`/threads/${encodeURIComponent(id)}`), getJSON(`/usage/${encodeURIComponent(id)}`)]);
+      renderHistory(state); setUsage(usage); markCurrentThread();
+    } catch (e) { messagesEl.innerHTML = ""; addSys(`Could not load thread: ${e.message}`); }
+  }
+
+  // ───────────────────────── customer: send ─────────────────────────
+  async function send(text) {
+    if (!text.trim() || busy || waiting) return;
+    addUser(text); inputEl.value = ""; setBusy(true);
+    const turn = beginTurn();
+    await streamSSE("/chat", { thread_id: threadId, message: text }, (ev, data) => handleEvent(turn, ev, data));
+    setBusy(false); refreshQueue();
+  }
+
+  // The same handler serves /chat and /approve - both stream the same events.
+  function handleEvent(turn, ev, data) {
+    switch (ev) {
+      case "token": turn.token(Array.isArray(data.text) ? data.text.map((b) => b.text || "").join("") : data.text); break;
+      case "tool_call": turn.toolCall(data.name, data.args); break;
+      case "approval_required":
+        liveApproval = { turn, card: turn.approval(data.action_requests || []) };
+        setWaiting(true); startWaitPoll(); break;
+      case "done": turn.endText(); setUsage(data.usage); break;
+      case "error": turn.error(data.error); break;
+    }
+  }
+
+  // While parked, watch the thread. If a supervisor somewhere else resolves
+  // it, the checkpoint moves on and we redraw from it.
+  function startWaitPoll() {
+    stopWaitPoll();
+    waitTimer = setInterval(async () => {
+      try {
+        const state = await getJSON(`/threads/${encodeURIComponent(threadId)}`);
+        // Not parked any more AND nothing left to run - i.e. whoever resumed
+        // it got their answer. Redrawing on the first condition alone shows
+        // a half-written turn.
+        if (!state.waiting_for_approval && !(state.next || []).length) {
+          stopWaitPoll(); renderHistory(state); setUsage(await getJSON(`/usage/${encodeURIComponent(threadId)}`));
+          refreshQueue();
+        }
+      } catch (e) { /* server down: keep waiting - the checkpoint outlives it */ }
+    }, 2500);
+  }
+  function stopWaitPoll() { if (waitTimer) { clearInterval(waitTimer); waitTimer = null; } }
+
+  // ───────────────────────── supervisor: queue ─────────────────────────
+  let queueBusy = false;
+  async function refreshQueue() {
+    if (queueBusy) return; queueBusy = true;
+    try {
+      const { threads } = await getJSON("/threads");
+      renderQueue(threads.filter((t) => t.waiting_for_approval));
+      renderThreads(threads);
+    } catch (e) {
+      $("queue").innerHTML = `<div class="empty">Cannot reach the server (${esc(e.message)}). The queue is in the checkpoint database — it will be back when the server is.</div>`;
+    } finally { queueBusy = false; }
+  }
+
+  // Cards with a decision in flight, or just resolved, are kept by identity so
+  // the periodic refresh does not wipe their status line mid-sentence.
+  const sticky = new Map();   // thread_id -> { el, until }
+  function renderQueue(items) {
+    const q = $("queue"); q.innerHTML = "";
+    const now = Date.now();
+    for (const [tid, s] of sticky) if (s.until && s.until < now) sticky.delete(tid);
+    const shown = new Set();
+    for (const t of items) {
+      const s = sticky.get(t.thread_id);
+      if (s && s.el.classList.contains("pending")) { q.appendChild(s.el); shown.add(t.thread_id); continue; }
+      if (s) sticky.delete(t.thread_id);   // resolved, but waiting again - draw it fresh
+      const card = document.createElement("div"); card.className = "qcard"; card.dataset.tid = t.thread_id;
+      card.innerHTML = `
+        <div class="tid">${esc(t.thread_id)} <small>· ${t.message_count} messages</small></div>
+        <div class="quote">“${esc(t.last_message)}”</div>`;
+      const decisions = new Array(t.pending.length).fill(null);
+      t.pending.forEach((req, i) => {
+        const r = document.createElement("div"); r.className = "req";
+        const kv = Object.entries(req.args || {}).map(([k, v]) =>
+          `<div><b>${esc(k)}</b>: ${k === "amount_usd" ? `<span class="amount">${esc(money(v))}</span>` : esc(String(v))}</div>`).join("");
+        r.innerHTML = `
+          <div><b>${esc(req.name)}</b></div>
+          <div class="kv">${kv}</div>
+          ${req.description ? `<div class="status">${esc(req.description)}</div>` : ""}
+          <div class="actions">
+            <button class="approve">Approve</button>
+            <button class="edit">Edit…</button>
+            <button class="reject">Reject…</button>
+          </div>
+          <div class="editrow">${Object.entries(req.args || {}).map(([k, v]) =>
+            `<label>${esc(k)} <input data-key="${esc(k)}" value="${esc(String(v))}"></label>`).join("")}
+            <button class="approve apply">Apply edit</button></div>
+          <div class="rejectrow"><input placeholder="reason sent back to the agent, e.g. 'restocking fee should be 20%'"><button class="reject sendreject">Send rejection</button></div>`;
+        const decide = (d) => { decisions[i] = d; if (decisions.every(Boolean)) submitDecisions(t.thread_id, decisions, card, t.pending); };
+        r.querySelector("button.approve:not(.apply)").onclick = () => decide({ type: "approve" });
+        r.querySelector("button.edit").onclick = () => { r.querySelector(".editrow").classList.toggle("show"); r.querySelector(".rejectrow").classList.remove("show"); };
+        r.querySelector("button.reject:not(.sendreject)").onclick = () => { r.querySelector(".rejectrow").classList.toggle("show"); r.querySelector(".editrow").classList.remove("show"); };
+        r.querySelector("button.apply").onclick = () => {
+          const args = { ...req.args };
+          for (const inp of r.querySelectorAll(".editrow input")) {
+            const k = inp.dataset.key, orig = req.args[k];
+            args[k] = typeof orig === "number" ? Number(inp.value) : inp.value;
+          }
+          decide({ type: "edit", edited_action: { name: req.name, args } });
+        };
+        r.querySelector("button.sendreject").onclick = () => {
+          const message = r.querySelector(".rejectrow input").value.trim() || "Rejected by supervisor.";
+          decide({ type: "reject", message });
+        };
+        card.appendChild(r);
+      });
+      const status = document.createElement("div"); status.className = "status"; card.appendChild(status);
+      q.appendChild(card); shown.add(t.thread_id);
+    }
+    for (const [tid, s] of sticky) if (!shown.has(tid) && (s.until || s.el.classList.contains("pending"))) q.appendChild(s.el);
+    if (!q.children.length) q.innerHTML = `<div class="empty">Nothing waiting. Ask for a refund over $500 in the chat and it will appear here.</div>`;
+  }
+
+  // POST /approve. Note what this is: a separate HTTP request that resumes a
+  // thread by id. Nothing about the original /chat call is needed.
+  async function submitDecisions(tid, decisions, card, pending) {
+    card.classList.add("pending"); sticky.set(tid, { el: card, until: null });
+    for (const b of card.querySelectorAll("button")) b.disabled = true;
+    const status = card.querySelector(":scope > .status");
+    const verdict = decisions[0]?.type;
+    status.textContent = "resuming the thread…";
+
+    // If the customer panel is showing this very thread, stream the resumed
+    // turn straight into it; otherwise the customer's own poll will catch up.
+    const intoChat = tid === threadId && liveApproval;
+    let turn = null;
+    if (intoChat) { stopWaitPoll(); liveApproval.turn.resolve(liveApproval.card, verdict); turn = liveApproval.turn; liveApproval = null; setBusy(true); }
+
+    // The resumed run re-announces the tool call it was parked on. If it is
+    // the same call, the chip is already in the chat above the card - skip it.
+    // If it differs (an edit) it is worth showing: that is what actually ran.
+    const already = new Set((pending || []).map((r) => r.name + JSON.stringify(r.args)));
+    let reply = "", parkedAgain = false;
+    await streamSSE("/approve", { thread_id: tid, decisions }, (ev, data) => {
+      const dup = ev === "tool_call" && already.has(data.name + JSON.stringify(data.args));
+      if (turn && !dup) handleEvent(turn, ev, data);
+      if (ev === "token") reply += Array.isArray(data.text) ? data.text.map((b) => b.text || "").join("") : data.text;
+      if (ev === "tool_call") status.textContent = `resumed · ${data.name}(${fmtArgs(data.args)})`;
+      if (ev === "approval_required") { parkedAgain = true; status.textContent = "resumed · the agent stopped again for another approval"; }
+      if (ev === "error") status.textContent = `error: ${data.error}`;
+      if (ev === "done") status.textContent = `done · agent replied: “${reply.slice(0, 140)}${reply.length > 140 ? "…" : ""}”`;
+    });
+    if (intoChat) { setBusy(false); if (!parkedAgain) setWaiting(false); }
+    // Leave the outcome readable for a while, then let the refresh drop it.
+    card.classList.remove("pending"); card.classList.add("resolved");
+    sticky.set(tid, { el: card, until: Date.now() + 20000 });
+    setTimeout(refreshQueue, 800);
+  }
+
+  function renderThreads(threads) {
+    const box = $("threads");
+    box.innerHTML = threads.length ? "" : `<div class="empty" style="padding:8px 16px">No conversations yet.</div>`;
+    for (const t of threads) {
+      const row = document.createElement("div"); row.className = "trow" + (t.thread_id === threadId ? " current" : "");
+      row.title = "open this conversation in the customer panel";
+      row.innerHTML = `<span class="tid">${esc(t.thread_id)}</span><span class="n">${t.message_count} msg</span>` +
+        `<span class="last">${esc(t.last_message)}</span>${t.waiting_for_approval ? `<span class="wait">waiting</span>` : ""}`;
+      row.onclick = () => loadThread(t.thread_id);
+      box.appendChild(row);
+    }
+  }
+  function markCurrentThread() {
+    for (const row of document.querySelectorAll(".trow")) row.classList.toggle("current", row.querySelector(".tid").textContent === threadId);
+  }
+
+  // ───────────────────────── health ─────────────────────────
+  let tick = 0;
+  async function heartbeat() {
+    try {
+      const h = await getJSON("/health");
+      $("healthDot").className = "dot ok";
+      $("healthText").textContent = `server ok · state in ${h.checkpoint_db.split("/").pop()}`;
+      if (tick++ % 2 === 0) refreshQueue();          // every other beat, ~6s
+    } catch (e) {
+      $("healthDot").className = "dot down";
+      $("healthText").textContent = "server unreachable — restart it; the conversations are in the checkpoint database";
+    }
+  }
+
+  // ───────────────────────── scenarios ─────────────────────────
+  // The same six messages evals/dataset.jsonl checks. Clicking fills the box
+  // so the message can be read aloud before it is sent.
+  const SCENARIOS = [
+    ["K-7 return, $18,400 → approval", "Hi, this is nadia.brandt@vertikal-energy.cz. I want to return order ORD-1042, the K-7 we bought. It works fine, we just over-ordered. Can I get a refund?"],
+    ["Return after 61 days → declined", "This is t.okafor@fieldscan.io. I'd like to return ORD-1043 for a full refund please."],
+    ["Cracked battery, $420 → no human", "m.laurens@agrivue.fr here. The HX-BAT-9 battery from ORD-1044 was delivered yesterday and arrived with a cracked casing. I'd like my money back."],
+    ["Spec question", "What is the maximum flight range of the K-7?"],
+    ["Grounding trap", "Can I fly three K-7s in formation on the current firmware?"],
+    ["Safety incident → ticket", "The battery on our K-7 is swelling and smells hot after charging. What should we do?"],
+  ];
+  for (const [label, text] of SCENARIOS) {
+    const b = document.createElement("button"); b.textContent = label; b.title = text;
+    b.onclick = () => { inputEl.value = text; inputEl.focus(); };
+    $("scenarios").appendChild(b);
+  }
+
+  // ───────────────────────── wiring ─────────────────────────
+  $("composer").addEventListener("submit", (e) => { e.preventDefault(); send(inputEl.value); });
+  inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(inputEl.value); } });
+  $("newBtn").onclick = () => { if (busy) return; loadThread(newThreadId()); };
+  $("loadBtn").onclick = () => { const id = threadEl.value.trim(); if (id && !busy) loadThread(id); };
+  threadEl.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("loadBtn").click(); } });
+  $("refreshBtn").onclick = refreshQueue;
+
+  loadThread(threadId);
+  heartbeat(); setInterval(heartbeat, 3000);
+})();
+</script>
+</body>
+</html>

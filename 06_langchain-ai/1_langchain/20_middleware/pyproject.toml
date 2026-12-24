@@ -1,0 +1,11 @@
+[project]
+name = "20-middleware"
+version = "0.1.0"
+description = "LangChain agent middleware: the 6 hooks, and the built-in middlewares for limits, reliability, context, guardrails, tool selection and agent tools"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain[openai]>=1.4.7",
+    "langgraph>=1.2.16",
+    "python-dotenv>=1.1.0",
+]

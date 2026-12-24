@@ -1,0 +1,52 @@
+# One week of literature = one Job. The pod fetches the week's papers from PubMed,
+# runs the lead agent, a case assessor per candidate paper and the grader, posts
+# its progress and the report back and exits.
+# Exit code 0 = the Job is Complete. Any other exit code = a failure, and the Job tries again.
+#
+# The backend (jobs.py) reads this file and adds WEEK, PROGRESS_URL, RESULT_URL
+# and RESULT_TOKEN to the env - for the weekly CronJob and for the button alike.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: pv-check-         # Kubernetes adds a random suffix: one name per run
+  labels:
+    app: pv-check
+spec:
+  backoffLimit: 1                # a second try, then the Job is Failed. A try costs minutes of GPU.
+  activeDeadlineSeconds: 3600    # 60 papers take 5 to 15 minutes on the 26B - stop a lost run after 60
+  ttlSecondsAfterFinished: 86400 # keep the Job and its logs for a day: an audit asks "what ran on Monday?"
+  template:
+    metadata:
+      labels:
+        app: pv-check
+    spec:
+      restartPolicy: Never       # a failed pod stays for its logs; the Job starts a new pod
+      automountServiceAccountToken: false  # the agent needs PubMed and the gateway, not Kubernetes
+      containers:
+        - name: check
+          image: localhost/pv-check:1.0
+          imagePullPolicy: IfNotPresent  # the nodes have it (k3d image import), no registry
+          envFrom:
+            - configMapRef:
+                name: agent-settings     # LITELLM_BASE_URL, DEEPAGENTS_MODEL
+            - secretRef:
+                name: model-api-key      # LITELLM_API_KEY
+          env:
+            - name: TMPDIR               # the papers are written here: /papers/ for the agents
+              value: /work
+            - name: CACHE_DIR            # the PubMed answers of this run
+              value: /work/cache
+          volumeMounts:
+            - name: work
+              mountPath: /work
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {memory: 768Mi}      # the model runs elsewhere - the agent itself is small
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true # the agent writes only into /work
+      volumes:
+        - name: work
+          emptyDir:
+            sizeLimit: 100Mi             # gone with the pod: no abstract stays on the node

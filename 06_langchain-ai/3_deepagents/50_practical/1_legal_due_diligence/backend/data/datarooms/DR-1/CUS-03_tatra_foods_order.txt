@@ -1,0 +1,43 @@
+ORDER FORM AND TERMS OF SERVICE
+Contract no. CUS-03
+
+Between:
+Pragosoft a.s., Na Florenci 15, Prague, Czech Republic ("Pragosoft")
+and
+Tatra Foods s.r.o., Hlavna 12, Poprad, Slovakia ("Client")
+
+Date: 20 January 2025
+
+1. Order
+1.1 Product: Pragosoft Retail Analytics, Standard edition, 40 stores.
+1.2 Fees: EUR 96,000 per year, invoiced monthly.
+
+2. Use of the Service
+2.1 The Client may use the service for its own internal business purposes only.
+2.2 The Client shall not resell the service or let third parties use it.
+
+3. Term
+3.1 The subscription starts on 1 February 2025 and runs for 12 months.
+3.2 The subscription renews automatically for successive periods of 12 months unless either party cancels it by written notice at least 90 days before the renewal date.
+
+4. Support
+4.1 Pragosoft provides support by email on working days from 8:00 to 18:00 CET.
+
+5. Data
+5.1 The Client owns its data. Pragosoft may use anonymised and aggregated usage statistics to improve the service.
+
+6. Liability
+6.1 Pragosoft's total liability is limited to the Fees paid by the Client in the 12 months before the claim.
+6.2 Pragosoft is not liable for indirect damages or loss of profit.
+
+7. Termination
+7.1 Either party may terminate the subscription for material breach not cured within 30 days of notice.
+
+8. Assignment
+8.1 Pragosoft may assign this agreement to an Affiliate or to a successor of its business without the Client's consent.
+
+9. Governing Law
+9.1 This agreement is governed by the laws of the Slovak Republic.
+
+Signed for Pragosoft: Jan Novak, CEO
+Signed for the Client: Peter Kovac, Managing Director

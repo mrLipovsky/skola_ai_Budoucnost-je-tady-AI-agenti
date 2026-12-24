@@ -1,0 +1,13 @@
+[project]
+name = "da50-1-dd-backend"
+version = "0.1.0"
+description = "The deal team's web server: one Kubernetes Job per data room review, no model inside"
+readme = "../README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.161.1",
+    "kubernetes>=37.0.1",
+    "psycopg[binary]>=3.3.6",
+    "pyyaml>=6.0.2",
+    "uvicorn>=0.54.0",
+]

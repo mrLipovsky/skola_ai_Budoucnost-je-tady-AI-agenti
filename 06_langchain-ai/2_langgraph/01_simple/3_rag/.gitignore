@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Qdrant local-mode lock file (the qdrant_db/ data itself IS committed)
+qdrant_db/.lock

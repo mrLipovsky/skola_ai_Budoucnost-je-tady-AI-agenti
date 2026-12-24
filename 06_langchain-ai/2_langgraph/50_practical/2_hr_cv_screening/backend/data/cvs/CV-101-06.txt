@@ -1,0 +1,22 @@
+Name: David Kral
+Email: david.kral@example.cz
+Phone: +420 605 555 106
+Born: 1995
+Nationality: Czech
+Marital status: single
+Photo: attached
+
+SUMMARY
+Expert in FastAPI, PostgreSQL, Kubernetes and robotics. Passionate about clean code.
+
+EXPERIENCE
+2025 - now   Python Developer, StartHub, Pilsen
+             First FastAPI service in the company, SQLite for now.
+2018 - 2025  IT Support Specialist, City Hospital Pilsen
+             Windows and network support, small PowerShell scripts.
+
+COURSES
+Udemy: "Kubernetes for beginners" (2025), "FastAPI masterclass" (2024)
+
+LANGUAGES
+Czech (native), English (B1)

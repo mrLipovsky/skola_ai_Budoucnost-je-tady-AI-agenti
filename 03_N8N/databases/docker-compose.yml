@@ -1,0 +1,135 @@
+# Five databases with a small shop dataset, for the n8n lessons.
+#
+# A smaller copy of Version_3/03_DB/2_ecommerce: same database names, host
+# ports and passwords, so the n8n credentials and workflows work with either
+# stack. Because the ports are the same, run only one of the two at a time.
+#
+#   docker compose up -d        # first start loads ./data into every database
+#   docker compose down -v      # stop and delete all data (next up loads it again)
+name: n8n-databases
+
+services:
+  # PostgreSQL 18 - loads ./data with init/postgres.sql on the first start
+  postgres:
+    image: postgres:18
+    container_name: n8n-db-postgres
+    ports:
+      - "5433:5432" # host 5433, so it does not clash with a Postgres already on 5432
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Heslo_1234
+      POSTGRES_DB: ecommerce
+    volumes:
+      # postgres:18 keeps its data one level below this path (18/docker)
+      - postgres_data:/var/lib/postgresql
+      - ./data:/dataset:ro
+      - ./init/postgres.sql:/docker-entrypoint-initdb.d/postgres.sql:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecommerce"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # MongoDB - loads ./data with init/mongo.js on the first start
+  mongodb:
+    image: mongo:8.3
+    container_name: n8n-db-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: ecommerce
+    volumes:
+      - mongodb_data:/data/db
+      - ./data:/dataset:ro
+      - ./init/mongo.js:/docker-entrypoint-initdb.d/mongo.js:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.runCommand({ping:1}).ok' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Elasticsearch - security off, so no user and no password
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.1
+    container_name: n8n-db-elasticsearch
+    ports:
+      - "9200:9200"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # Qdrant - vector database, no API key
+  qdrant:
+    image: qdrant/qdrant:v1.19.0
+    container_name: n8n-db-qdrant
+    ports:
+      - "6335:6333" # host 6335, so it does not clash with a Qdrant already on 6333
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+    healthcheck:
+      # the qdrant image has no curl; a bash TCP check is enough
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/6333"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # SeaweedFS - S3-compatible object storage for the product images
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.41
+    container_name: n8n-db-seaweedfs
+    ports:
+      - "8333:8333" # S3 API
+    command: >
+      server -dir=/data -master.volumeSizeLimitMB=1024
+      -filer -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
+    volumes:
+      - seaweedfs_data:/data
+      # anonymous read (public image URLs) + an admin key for writes
+      - ./init/s3.json:/etc/seaweedfs/s3.json:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9333/cluster/healthz && curl -fs -o /dev/null http://localhost:8888/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # One-shot loader for the three databases that have no init folder
+  # (Elasticsearch, Qdrant, SeaweedFS). It exits when it is done.
+  seed:
+    image: python:3.13-alpine
+    container_name: n8n-db-seed
+    command: ["python", "/init/seed.py"]
+    environment:
+      DATA_DIR: /dataset
+    volumes:
+      - ./data:/dataset:ro
+      - ./init/seed.py:/init/seed.py:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  postgres_data:
+  mongodb_data:
+  elasticsearch_data:
+  qdrant_data:
+  seaweedfs_data:

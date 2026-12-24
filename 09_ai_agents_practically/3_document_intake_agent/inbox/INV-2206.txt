@@ -1,0 +1,20 @@
+VOLTCELL ENERGY SYSTEMS
+2200 Harbor Blvd, Suite 400, Costa Mesa, CA 92627, USA
+
+INVOICE
+
+Number:      INV-2206
+Issued:      2026-07-28
+PO:          PO-4425
+Terms:       Net 30
+
+Sold to: Helix Robotics s.r.o. / Purkynova 649/127 / 612 00 Brno / Czechia
+
+  DESCRIPTION                              QTY   UNIT      EXTENDED
+  HX-BAT-9 cell pack, 388Wh                  8   295.00     2,360.00
+  UN3480 compliant shipping case             8    34.00       272.00
+  Dangerous goods documentation fee          1   145.00       145.00
+
+                                    SUBTOTAL             2,777.00
+                                    SALES TAX 0%             0.00
+                                    TOTAL DUE (USD)      2,777.00

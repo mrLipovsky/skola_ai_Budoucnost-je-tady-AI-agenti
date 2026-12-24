@@ -1,0 +1,65 @@
+# The one piece of infrastructure the two agents share: a LiteLLM gateway that
+# hides WHICH local model is looking at your screen.
+#
+# Same shape as Version_2/9_ai_agents_practically/0_infra, deliberately on
+# different ports and under a different project name so both stacks can run
+# side by side:
+#
+#   practically   gateway :4100   postgres :5434   project agents-practically
+#   computer-use  gateway :4200   postgres :5435   project computer-use
+#
+# Pinned project name: volumes are `computer-use_*`. Do NOT run this with a
+# different `-p` - that silently creates a second, empty set of volumes.
+name: computer-use
+
+services:
+  # LiteLLM wants a database for spend logs, virtual keys and the admin UI.
+  # Without one completions still work but the UI answers
+  # {"error":"No connected db."}, which is a confusing thing to debug.
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: litellm
+      POSTGRES_DB: litellmdb
+    ports:
+      # Exposed only so you can inspect the spend log by hand.
+      - "5435:5432"
+    volumes:
+      - litellm_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm -d litellmdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    ports:
+      # Agents read this from LLM_GATEWAY_URL in their .env (default 4200).
+      - "4200:4000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://litellm:litellm@postgres:5432/litellmdb
+      # How the CONTAINER reaches Unsloth Studio running natively on the HOST.
+      # `localhost` here would mean the container itself.
+      UNSLOTH_API_BASE: ${UNSLOTH_API_BASE:-http://host.docker.internal:8888/v1}
+      # Unsloth's key is personal: it comes from your SHELL (or this folder's
+      # .env), never from a committed file. A container does not inherit your
+      # shell env on its own - this line is what passes it in. If it is empty,
+      # the gateway still boots and every call answers 401.
+      UNSLOTH_API_KEY: ${UNSLOTH_API_KEY:-}
+    volumes:
+      - ./litellm_config.yaml:/app/config.yaml:ro
+    extra_hosts:
+      # Docker Desktop on macOS provides host.docker.internal already; this
+      # line makes the same file work on plain Linux Docker and under Podman.
+      - "host.docker.internal:host-gateway"
+    command: ["--config", "/app/config.yaml", "--port", "4000", "--num_workers", "2"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  litellm_postgres_data:

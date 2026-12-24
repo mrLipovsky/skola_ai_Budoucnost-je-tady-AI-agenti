@@ -1,0 +1,66 @@
+# Grid operations' web server. No agent, no model and no sandbox inside: it starts one
+# Job per question (rbac.yaml) and stores the analyses, their progress and the answers in Postgres.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 2                       # a Job's updates can reach any pod: the analyses are in Postgres
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      serviceAccountName: grid-ops
+      containers:
+        - name: backend
+          image: localhost/grid-backend:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: JOB_RUNNER             # jobs.py: one Kubernetes Job per question
+              value: kubernetes
+            - name: JOB_TEMPLATE           # agent-job.yaml, from the ConfigMap below
+              value: /etc/agent-job/agent-job.yaml
+            - name: CALLBACK_URL           # where a Job fetches the data and sends its progress and answer
+              value: http://backend:8000
+            - name: DATABASE_URL           # no password in the URL - psycopg reads PGPASSWORD
+              value: postgresql://grid@postgres:5432/grid
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+          volumeMounts:
+            - name: agent-job
+              mountPath: /etc/agent-job
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+      volumes:
+        - name: agent-job
+          configMap:
+            name: agent-job                # kustomize adds a hash suffix and fixes this name
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 8000

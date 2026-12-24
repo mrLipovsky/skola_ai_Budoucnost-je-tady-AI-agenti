@@ -1,0 +1,11 @@
+[project]
+name = "50-1-automotive-service-advisor"
+version = "0.1.0"
+description = "Practical LangChain agent: a dealership service advisor (live NHTSA data + structured output)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.1",
+    "langchain[openai]>=1.4.7",
+    "python-dotenv>=1.1.0",
+]

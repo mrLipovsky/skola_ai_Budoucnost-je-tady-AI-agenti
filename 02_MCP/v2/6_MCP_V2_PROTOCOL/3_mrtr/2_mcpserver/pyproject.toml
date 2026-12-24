@@ -1,0 +1,9 @@
+[project]
+name = "6_mcp_v2_protocol_3_mrtr_2_mcpserver"
+version = "0.1.0"
+description = "Version_3 / 2_MCP lesson project"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "mcp==2.0.0",
+]

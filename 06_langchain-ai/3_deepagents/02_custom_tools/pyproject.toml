@@ -1,0 +1,11 @@
+[project]
+name = "2-custom-tools"
+version = "0.1.0"
+description = "Deep agent with custom tools on LiteLLM"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "deepagents>=0.7.34",
+    "langchain[openai]>=1.4.9",
+    "python-dotenv>=1.1.0",
+]

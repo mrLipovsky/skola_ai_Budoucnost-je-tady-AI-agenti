@@ -1,0 +1,36 @@
+MUTUAL NON-DISCLOSURE AGREEMENT
+Contract no. NDA-01
+
+Between:
+Pragosoft a.s., Na Florenci 15, Prague, Czech Republic
+and
+Kepler Analytics s.r.o., Kounicova 22, Brno, Czech Republic
+(each a "Party")
+
+Date: 10 February 2025
+
+1. Purpose
+1.1 The Parties wish to discuss a possible technology partnership (the "Purpose") and will share confidential information for that Purpose only.
+
+2. Confidential Information
+2.1 "Confidential Information" means any information marked as confidential, or that a reasonable person would see as confidential, that one Party discloses to the other.
+2.2 Information that is public, already known to the receiving Party, or independently developed by it is not Confidential Information.
+
+3. Obligations
+3.1 The receiving Party shall use the Confidential Information only for the Purpose and shall protect it with at least reasonable care.
+3.2 The receiving Party may share Confidential Information with its employees and advisers who need it for the Purpose and who are bound by similar obligations.
+
+4. Return of Information
+4.1 On request, the receiving Party shall return or destroy the Confidential Information.
+
+5. Term
+5.1 This Agreement runs for 2 years from its date. The obligations in clause 3 continue for 3 years after it ends.
+
+6. No Obligation
+6.1 Nothing in this Agreement obliges either Party to enter into any further agreement.
+
+7. Governing Law
+7.1 This Agreement is governed by the laws of the Czech Republic.
+
+Signed for Pragosoft: Jan Novak, CEO
+Signed for Kepler Analytics: Lenka Horakova, Managing Director

@@ -1,0 +1,19 @@
+SIDE LETTER TO THE RESELLER AGREEMENT
+Contract no. RES-01-SL1, part of contract no. RES-01 of 15 November 2023 (the "Reseller Agreement")
+Confidential
+
+From: Pragosoft a.s., Na Florenci 15, Prague, Czech Republic ("Pragosoft")
+To: Alpen Partners AG, Bahnhofstrasse 40, Zurich, Switzerland ("Reseller")
+
+Date: 15 November 2023
+
+1. Change of Control
+1.1 If Pragosoft undergoes a change of control, the Reseller may terminate the Reseller Agreement by written notice within 60 days after it learns of the change of control.
+1.2 If a change of control of Pragosoft occurs during the term of the Reseller Agreement, Pragosoft shall pay the Reseller a one-off fee of EUR 500,000, whether or not the Reseller terminates.
+1.3 "Change of control" means that a person or group acquires more than 50% of the voting rights in Pragosoft.
+
+2. Confidentiality
+2.1 The parties shall keep this side letter confidential.
+
+Signed for Pragosoft: Jan Novak, CEO
+Signed for the Reseller: Andrea Keller, Chief Executive Officer

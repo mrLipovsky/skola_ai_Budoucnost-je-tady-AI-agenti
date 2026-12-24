@@ -1,0 +1,399 @@
+/* The course look (same tokens as the lesson deck). */
+:root {
+  --bg: #e5e8ec;
+  --card: #ffffff;
+  --ink: #181919;
+  --ink-2: #374151;
+  --muted: #6b7280;
+  --line: #c9cfd6;
+  --hair: #d7dce2;
+  --accent: #5b4fe0;
+  --accent-soft: #eceafd;
+  --ok: #1b8a4b;
+  --ok-soft: #e3f4ea;
+  --bad: #c8352b;
+  --bad-soft: #fbe6e4;
+  --warn: #b86e00;
+  --warn-soft: #fdf1dc;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --sans: "Open Sans", system-ui, sans-serif;
+  --shadow: 0 3px 10px rgba(154, 163, 173, 0.3), 0 1px 2px rgba(154, 163, 173, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 var(--sans);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 16px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+button.danger {
+  color: var(--bad);
+}
+
+input,
+textarea {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #fff;
+  min-width: 0;
+}
+
+h1,
+h2 {
+  margin: 0 0 8px;
+}
+
+h1 {
+  font-size: 24px;
+}
+
+h2 {
+  font-size: 17px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: var(--card);
+  border-bottom: 1px solid var(--hair);
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 18px;
+  margin-right: auto;
+}
+
+.brand .logo {
+  color: var(--accent);
+}
+
+.brand .sub {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 14px;
+  margin-left: 8px;
+}
+
+.layout {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  max-width: 1280px;
+  margin: 24px auto;
+  padding: 0 24px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.row input {
+  flex: 1;
+}
+
+.chip {
+  font: 13px var(--mono);
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.dim,
+.hint {
+  color: var(--muted);
+}
+
+.start {
+  max-width: 520px;
+  margin: 60px auto;
+}
+
+/* chat */
+
+.chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 120px);
+  min-width: 0;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+/* keep every row at its own height - without this, the one-line tool steps (overflow: hidden) shrink to nothing instead of the list scrolling */
+.messages > * {
+  flex-shrink: 0;
+}
+
+.bubble {
+  max-width: 78%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  white-space: pre-wrap;
+}
+
+.bubble.user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.bubble.agent {
+  align-self: flex-start;
+  background: var(--bg);
+  border-bottom-left-radius: 4px;
+}
+
+.step {
+  font: 12.5px var(--mono);
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.served {
+  font: 11.5px var(--mono);
+  color: var(--muted);
+  align-self: flex-start;
+}
+
+.error {
+  background: var(--bad-soft);
+  color: var(--bad);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: 13px var(--mono);
+}
+
+.suggestions {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 8px;
+  overflow-x: auto;
+}
+
+.suggestion {
+  flex: 0 0 auto;
+  max-width: 320px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 400;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.composer {
+  display: flex;
+  gap: 8px;
+}
+
+.composer input {
+  flex: 1;
+}
+
+/* a card that waits for a person */
+
+.confirm {
+  align-self: stretch;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--accent-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kicker {
+  font: 600 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.flights {
+  font: 600 18px var(--mono);
+}
+
+.meta {
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+
+/* the operations side panel */
+
+.ops {
+  width: 380px;
+  flex: 0 0 auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--hair);
+}
+
+th {
+  font: 600 11px var(--mono);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.badge {
+  font: 12px var(--mono);
+  border-radius: 999px;
+  padding: 1px 8px;
+  background: var(--bg);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.badge.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.badge.bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.badge.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+/* the fraud queue */
+
+.queue {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.case {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.case.attention {
+  outline: 2px solid var(--warn);
+}
+
+.case-head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.case-head .badge {
+  margin-left: auto;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.case .step {
+  white-space: normal;
+}
+
+.report {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.report ul {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+button.link {
+  align-self: flex-start;
+  background: none;
+  color: var(--accent);
+  padding: 0;
+  font-weight: 400;
+  font-size: 13px;
+}

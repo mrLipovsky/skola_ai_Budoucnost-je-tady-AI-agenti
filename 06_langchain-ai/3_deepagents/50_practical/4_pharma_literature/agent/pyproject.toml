@@ -1,0 +1,13 @@
+[project]
+name = "da50-4-pharma-literature"
+version = "0.1.0"
+description = "Practical deep agents: a weekly literature check for drug safety cases, with a grader - the program in each CronJob run"
+readme = "../README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "deepagents>=0.7.34",
+    "httpx>=0.28.1",
+    "langchain[openai]>=1.4.9",
+    "langgraph>=1.2.20",
+    "python-dotenv>=1.1.0",
+]

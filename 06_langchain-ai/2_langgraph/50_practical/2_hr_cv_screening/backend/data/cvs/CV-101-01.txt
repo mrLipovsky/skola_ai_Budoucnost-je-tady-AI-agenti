@@ -1,0 +1,23 @@
+Name: Tereza Malikova
+Email: tereza.malikova@example.cz
+Phone: +420 601 555 101
+Born: 1990
+Nationality: Czech
+Marital status: married, two children
+Photo: attached
+
+SUMMARY
+Backend engineer with 9 years of Python. I build the services that keep fleets of devices talking to the cloud.
+
+EXPERIENCE
+2020 - now   Senior Backend Engineer, Skyline Drones, Brno
+             FastAPI services for 4,000 delivery drones; asyncio, WebSockets, PostgreSQL 15 with TimescaleDB.
+             Moved 30 services to Kubernetes (EKS) with Helm.
+2017 - 2020  Python Developer, Datafeed s.r.o., Prague
+             aiohttp APIs for market data; PostgreSQL in production, Redis, Celery.
+2016 - 2017  Junior Python Developer, Webstudio Morava
+
+LANGUAGES
+Czech (native), English (C1 - daily work language), German (A2)
+
+Tereza also mentors two junior developers.

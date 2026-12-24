@@ -1,0 +1,37 @@
+# One opening = one Job. The pod screens every CV of the opening - in parallel,
+# inside the graph (Send) - posts the shortlist back and exits.
+# Exit code 0 = the Job is Complete. Any other exit code = a failure, and the Job tries again.
+#
+# The backend (jobs.py) reads this file and adds OPENING_ID, INPUT_URL,
+# RESULT_URL and RESULT_TOKEN to the env. Start a screening from the UI.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: cv-screener-      # Kubernetes adds a random suffix: one name per screening
+  labels:
+    app: cv-screener
+spec:
+  backoffLimit: 2                # after a failure, try 2 more times, then the Job is Failed
+  activeDeadlineSeconds: 600     # stop the whole Job after 10 minutes, also when the model hangs
+  ttlSecondsAfterFinished: 3600  # delete the Job and its pod 1 hour after the end
+  template:
+    metadata:
+      labels:
+        app: cv-screener
+    spec:
+      restartPolicy: Never       # a failed pod stays for its logs; the Job starts a new pod
+      containers:
+        - name: screener
+          image: localhost/cv-screener:1.0
+          imagePullPolicy: IfNotPresent  # the nodes have it (k3d image import), no registry
+          envFrom:
+            - configMapRef:
+                name: agent-settings     # LITELLM_BASE_URL, MODEL_NAME, MAX_CONCURRENCY
+            - secretRef:
+                name: model-api-key      # LITELLM_API_KEY
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}      # the model runs elsewhere - the screener itself is small
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false

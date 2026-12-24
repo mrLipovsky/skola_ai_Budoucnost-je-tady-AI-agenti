@@ -1,0 +1,16 @@
+[project]
+name = "custom-agent-framework"
+version = "0.2.0"
+description = "A small agent framework without an agent framework: ReAct, Plan-Execute and Workflow agents on the OpenAI SDK and an MCP v2 client"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    # The LLM: the OpenAI SDK, pointed at the AI gateway (LiteLLM).
+    # instructor 1.17 caps jiter below 0.15, so uv resolves openai to 3.3.0.
+    "openai>=3.3.0",
+    "instructor>=1.17.0",
+    "pydantic>=2.14.0",
+    # The tools: the official MCP SDK 2.x, which speaks MCP v2 (2026-07-28).
+    "mcp==2.3.0",
+    "python-dotenv>=1.2.4",
+]

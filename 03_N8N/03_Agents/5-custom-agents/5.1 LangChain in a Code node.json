@@ -1,0 +1,66 @@
+{
+  "name": "5.1 LangChain in a Code node",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "de78fac2-cc48-4f16-b4a6-1b7fb75db145",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7570357f-ec59-45df-bf2b-d14297ee80ad"
+    },
+    {
+      "parameters": {
+        "jsCode": "// LangChain 1.x inside a normal Code node.\n// The Code node runs in n8n's task runner sandbox. (The old \"LangChain Code\"\n// node is deprecated since n8n 2.35.0 and n8n refuses to import it.)\n// The same agent as LangFlow 03-Agents/4-custom-agents/4.1. 5.2 builds the\n// same loop as your own LangGraph StateGraph.\n//\n// Needs in docker-compose.yml (see README.md):\n//   NODE_FUNCTION_ALLOW_EXTERNAL=...,langchain,@langchain/openai,@langchain/core,zod\n//   OPENAI_API_KEY + N8N_BLOCK_ENV_ACCESS_IN_NODE=false  (so $env can read the key)\n//   N8N_RUNNERS_INSECURE_MODE=true  (createAgent runs on LangGraph, which writes Error.stackTraceLimit)\n\nconst { createAgent, tool } = require('langchain');\nconst { ChatOpenAI } = require('@langchain/openai');\nconst { z } = require('zod');\n\n// 1. The model. A Code node has no model input, so LangChain creates the client itself.\nconst model = new ChatOpenAI({\n  model: 'gpt-6-luna',\n  apiKey: $env.OPENAI_API_KEY,\n  // gpt-6-luna takes tools + reasoning only on the Responses API (not /v1/chat/completions)\n  useResponsesApi: true,\n});\n\n// 2. Tools are plain functions with a name, a description and a zod schema.\nconst getToday = tool(async () => new Date().toISOString().slice(0, 10), {\n  name: 'get_today',\n  description: \"Return today's date as YYYY-MM-DD.\",\n  schema: z.object({}),\n});\n\nconst getWeekday = tool(\n  async ({ date }) => new Date(date).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }),\n  {\n    name: 'get_weekday',\n    description: 'Return the weekday of a date. Input: a date as YYYY-MM-DD.',\n    schema: z.object({ date: z.string() }),\n  },\n);\n\nconst daysBetween = tool(\n  async ({ start, end }) => String(Math.round((new Date(end) - new Date(start)) / 86400000)),\n  {\n    name: 'days_between',\n    description: 'Return the number of days between two dates (YYYY-MM-DD).',\n    schema: z.object({ start: z.string(), end: z.string() }),\n  },\n);\n\n// A Code node has no tool inputs, so Wikipedia is a tool here too.\n// The sandbox has no fetch(): n8n's own HTTP helper does the request\n// (in the task runner it is the global `helpers`, not `this.helpers`).\nconst searchWikipedia = tool(\n  async ({ query }) => {\n    const data = await helpers.httpRequest({\n      url: 'https://en.wikipedia.org/w/api.php',\n      qs: {\n        action: 'query', format: 'json', generator: 'search', gsrsearch: query, gsrlimit: 3,\n        prop: 'extracts', exintro: 1, explaintext: 1,\n      },\n      headers: { 'User-Agent': 'ai-agents-course/1.0 (n8n lesson 5.1)' },\n      json: true,\n    });\n    const pages = Object.values(data.query?.pages ?? {}).sort((a, b) => a.index - b.index);\n    return pages.map((p) => `# ${p.title}\\n${p.extract.slice(0, 1500)}`).join('\\n\\n') || 'No results.';\n  },\n  {\n    name: 'search_wikipedia',\n    description: 'Search English Wikipedia. Returns the intro of the top 3 articles.',\n    schema: z.object({ query: z.string() }),\n  },\n);\n\n// 3. createAgent = LangChain 1.x agent (a LangGraph loop: model -> tools -> model ...)\nconst agent = createAgent({\n  model,\n  tools: [getToday, getWeekday, daysBetween, searchWikipedia],\n  systemPrompt: 'You are a calendar assistant. Always use the tools for dates and date math. Answer short.',\n});\n\nconst result = await agent.invoke({\n  messages: [{ role: 'user', content: $input.first().json.chatInput }],\n});\n\n// 4. Return the answer, plus the tool calls so students can see the loop\nconst toolCalls = result.messages\n  .filter((m) => m.tool_calls?.length)\n  .flatMap((m) => m.tool_calls.map((t) => `${t.name}(${JSON.stringify(t.args)})`));\n\nreturn [{ json: { output: result.messages.at(-1).text, toolCalls } }];\n"
+      },
+      "id": "3158ca58-6304-4bd9-8eac-dd3fb412ede5",
+      "name": "LangChain agent (Code node)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Prompts\n\nWhat weekday was 1989-11-17, how many days ago was that, and what happened in Prague on that day?\n\nHow many days are there from 2026-01-01 to 2026-12-24, and what weekday is Christmas Eve 2026?\n\n## How it works\n\nPlain LangChain code in a normal **Code** node: `ChatOpenAI` + four `tool()`s + `createAgent()` from LangChain 1.x. 5.2 builds the same loop as your own LangGraph `StateGraph`.\n\nThe agent loop runs inside the Code node, so n8n sees ONE node, not one node per tool call.\n\nNeeds the docker-compose settings from README.md.",
+        "height": 460,
+        "width": 480
+      },
+      "id": "57d2f885-96a3-494a-be85-dbcfe35ddf77",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -60
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "LangChain agent (Code node)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

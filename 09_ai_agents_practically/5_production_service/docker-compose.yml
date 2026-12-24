@@ -1,0 +1,27 @@
+name: helix-support-service
+
+services:
+  support-agent:
+    build: .
+    ports:
+      - "8100:8100"
+    environment:
+      # The gateway runs in ITS OWN compose stack (../0_infra), on the host's
+      # port 4100. From inside this container that is host.docker.internal,
+      # never localhost.
+      LLM_GATEWAY_URL: http://host.docker.internal:4100/v1
+      LLM_GATEWAY_KEY: sk-agents-practically
+      CHECKPOINT_DB: /data/checkpoints.sqlite
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Conversations survive a redeploy only because of this line.
+      - checkpoints:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx;httpx.get('http://localhost:8100/health').raise_for_status()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  checkpoints:

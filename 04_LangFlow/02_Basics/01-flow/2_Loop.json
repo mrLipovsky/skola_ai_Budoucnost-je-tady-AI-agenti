@@ -1,0 +1,916 @@
+{
+  "data": {
+    "edges": [
+      {
+        "animated": false,
+        "className": "",
+        "data": {
+          "sourceHandle": {
+            "dataType": "My Code",
+            "id": "Smart Function-baTrT",
+            "name": "data",
+            "output_types": [
+              "DataFrame"
+            ]
+          },
+          "targetHandle": {
+            "fieldName": "data",
+            "id": "LoopComponent-JQxGu",
+            "inputTypes": [
+              "DataFrame",
+              "Table",
+              "Data",
+              "Message"
+            ],
+            "type": "other"
+          }
+        },
+        "id": "xy-edge__Smart Function-baTrT{œdataTypeœ:œMy Codeœ,œidœ:œSmart Function-baTrTœ,œnameœ:œdataœ,œoutput_typesœ:[œDataFrameœ]}-LoopComponent-JQxGu{œfieldNameœ:œdataœ,œidœ:œLoopComponent-JQxGuœ,œinputTypesœ:[œDataFrameœ,œTableœ,œDataœ,œMessageœ],œtypeœ:œotherœ}",
+        "selected": false,
+        "source": "Smart Function-baTrT",
+        "sourceHandle": "{œdataTypeœ:œMy Codeœ,œidœ:œSmart Function-baTrTœ,œnameœ:œdataœ,œoutput_typesœ:[œDataFrameœ]}",
+        "target": "LoopComponent-JQxGu",
+        "targetHandle": "{œfieldNameœ:œdataœ,œidœ:œLoopComponent-JQxGuœ,œinputTypesœ:[œDataFrameœ,œTableœ,œDataœ,œMessageœ],œtypeœ:œotherœ}"
+      },
+      {
+        "animated": false,
+        "className": "",
+        "data": {
+          "sourceHandle": {
+            "dataType": "My_Code_2",
+            "id": "My Code-fACCg",
+            "name": "processed_item",
+            "output_types": [
+              "Data"
+            ]
+          },
+          "targetHandle": {
+            "dataType": "LoopComponent",
+            "id": "LoopComponent-JQxGu",
+            "name": "item",
+            "output_types": [
+              "Data"
+            ]
+          }
+        },
+        "id": "xy-edge__My Code-fACCg{œdataTypeœ:œMy_Code_2œ,œidœ:œMy Code-fACCgœ,œnameœ:œprocessed_itemœ,œoutput_typesœ:[œDataœ]}-LoopComponent-JQxGu{œdataTypeœ:œLoopComponentœ,œidœ:œLoopComponent-JQxGuœ,œnameœ:œitemœ,œoutput_typesœ:[œDataœ]}",
+        "selected": false,
+        "source": "My Code-fACCg",
+        "sourceHandle": "{œdataTypeœ:œMy_Code_2œ,œidœ:œMy Code-fACCgœ,œnameœ:œprocessed_itemœ,œoutput_typesœ:[œDataœ]}",
+        "target": "LoopComponent-JQxGu",
+        "targetHandle": "{œdataTypeœ:œLoopComponentœ,œidœ:œLoopComponent-JQxGuœ,œnameœ:œitemœ,œoutput_typesœ:[œDataœ]}"
+      },
+      {
+        "animated": false,
+        "className": "",
+        "data": {
+          "sourceHandle": {
+            "dataType": "LoopComponent",
+            "id": "LoopComponent-JQxGu",
+            "name": "done",
+            "output_types": [
+              "DataFrame",
+              "Table"
+            ]
+          },
+          "targetHandle": {
+            "fieldName": "done_data",
+            "id": "My Code-x1SIG",
+            "inputTypes": [
+              "DataFrame"
+            ],
+            "type": "other"
+          }
+        },
+        "id": "xy-edge__LoopComponent-JQxGu{œdataTypeœ:œLoopComponentœ,œidœ:œLoopComponent-JQxGuœ,œnameœ:œdoneœ,œoutput_typesœ:[œDataFrameœ,œTableœ]}-My Code-x1SIG{œfieldNameœ:œdone_dataœ,œidœ:œMy Code-x1SIGœ,œinputTypesœ:[œDataFrameœ],œtypeœ:œotherœ}",
+        "selected": false,
+        "source": "LoopComponent-JQxGu",
+        "sourceHandle": "{œdataTypeœ:œLoopComponentœ,œidœ:œLoopComponent-JQxGuœ,œnameœ:œdoneœ,œoutput_typesœ:[œDataFrameœ,œTableœ]}",
+        "target": "My Code-x1SIG",
+        "targetHandle": "{œfieldNameœ:œdone_dataœ,œidœ:œMy Code-x1SIGœ,œinputTypesœ:[œDataFrameœ],œtypeœ:œotherœ}"
+      },
+      {
+        "animated": false,
+        "className": "",
+        "data": {
+          "sourceHandle": {
+            "dataType": "My_Code_3",
+            "id": "My Code-x1SIG",
+            "name": "chat_output",
+            "output_types": [
+              "Message"
+            ]
+          },
+          "targetHandle": {
+            "fieldName": "input_value",
+            "id": "ChatOutput-FsbYw",
+            "inputTypes": [
+              "Data",
+              "JSON",
+              "DataFrame",
+              "Table",
+              "Message"
+            ],
+            "type": "other"
+          }
+        },
+        "id": "xy-edge__My Code-x1SIG{œdataTypeœ:œMy_Code_3œ,œidœ:œMy Code-x1SIGœ,œnameœ:œchat_outputœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-FsbYw{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-FsbYwœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}",
+        "selected": false,
+        "source": "My Code-x1SIG",
+        "sourceHandle": "{œdataTypeœ:œMy_Code_3œ,œidœ:œMy Code-x1SIGœ,œnameœ:œchat_outputœ,œoutput_typesœ:[œMessageœ]}",
+        "target": "ChatOutput-FsbYw",
+        "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-FsbYwœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}"
+      },
+      {
+        "animated": false,
+        "className": "",
+        "data": {
+          "sourceHandle": {
+            "dataType": "LoopComponent",
+            "id": "LoopComponent-JQxGu",
+            "name": "item",
+            "output_types": [
+              "Data",
+              "JSON"
+            ]
+          },
+          "targetHandle": {
+            "fieldName": "loop_item",
+            "id": "My Code-fACCg",
+            "inputTypes": [
+              "Data"
+            ],
+            "type": "other"
+          }
+        },
+        "id": "xy-edge__LoopComponent-JQxGu{œdataTypeœ:œLoopComponentœ,œidœ:œLoopComponent-JQxGuœ,œnameœ:œitemœ,œoutput_typesœ:[œDataœ,œJSONœ]}-My Code-fACCg{œfieldNameœ:œloop_itemœ,œidœ:œMy Code-fACCgœ,œinputTypesœ:[œDataœ],œtypeœ:œotherœ}",
+        "selected": false,
+        "source": "LoopComponent-JQxGu",
+        "sourceHandle": "{œdataTypeœ:œLoopComponentœ,œidœ:œLoopComponent-JQxGuœ,œnameœ:œitemœ,œoutput_typesœ:[œDataœ,œJSONœ]}",
+        "target": "My Code-fACCg",
+        "targetHandle": "{œfieldNameœ:œloop_itemœ,œidœ:œMy Code-fACCgœ,œinputTypesœ:[œDataœ],œtypeœ:œotherœ}"
+      }
+    ],
+    "nodes": [
+      {
+        "data": {
+          "id": "LoopComponent-JQxGu",
+          "node": {
+            "base_classes": [
+              "Data",
+              "DataFrame",
+              "JSON",
+              "Table"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {},
+            "description": "Iterates through Data or Message objects, processing items individually and aggregating results from loop inputs.",
+            "display_name": "Loop",
+            "documentation": "https://docs.langflow.org/loop",
+            "edited": false,
+            "field_order": [
+              "data"
+            ],
+            "frozen": false,
+            "icon": "infinity",
+            "legacy": false,
+            "lf_version": "1.13.0",
+            "metadata": {
+              "code_hash": "2712a1de7210",
+              "component_class_name": "LoopComponent",
+              "dependencies": {
+                "dependencies": [
+                  {
+                    "name": "lfx",
+                    "version": null
+                  }
+                ],
+                "total_dependencies": 1
+              },
+              "module": "lfx.components.flow_controls.loop.LoopComponent"
+            },
+            "minimized": false,
+            "output_types": [],
+            "outputs": [
+              {
+                "allows_loop": true,
+                "cache": true,
+                "display_name": "Item",
+                "group_outputs": true,
+                "loop_types": [
+                  "Message"
+                ],
+                "method": "item_output",
+                "name": "item",
+                "options": null,
+                "required_inputs": null,
+                "selected": "Data",
+                "tool_mode": true,
+                "types": [
+                  "Data",
+                  "JSON"
+                ],
+                "value": "__UNDEFINED__"
+              },
+              {
+                "allows_loop": false,
+                "cache": true,
+                "display_name": "Done",
+                "group_outputs": true,
+                "loop_types": null,
+                "method": "done_output",
+                "name": "done",
+                "options": null,
+                "required_inputs": null,
+                "selected": "DataFrame",
+                "tool_mode": true,
+                "types": [
+                  "DataFrame",
+                  "Table"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "template": {
+              "_type": "Component",
+              "code": {
+                "advanced": true,
+                "api_editable": false,
+                "dynamic": true,
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "code",
+                "password": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "type": "code",
+                "value": "from lfx.base.flow_controls.loop_utils import (\n    execute_loop_body,\n    extract_loop_output,\n    get_loop_body_start_edge,\n    get_loop_body_start_vertex,\n    get_loop_body_vertices,\n    validate_data_input,\n)\nfrom lfx.components.processing.converter import convert_to_data\nfrom lfx.custom.custom_component.component import Component\nfrom lfx.inputs.inputs import HandleInput\nfrom lfx.schema.data import Data\nfrom lfx.schema.dataframe import DataFrame\nfrom lfx.schema.message import Message\nfrom lfx.template.field.base import Output\n\n\nclass LoopComponent(Component):\n    display_name = \"Loop\"\n    description = (\n        \"Iterates through Data or Message objects, processing items individually \"\n        \"and aggregating results from loop inputs.\"\n    )\n    documentation: str = \"https://docs.langflow.org/loop\"\n    icon = \"infinity\"\n\n    inputs = [\n        HandleInput(\n            name=\"data\",\n            display_name=\"Inputs\",\n            info=\"Data to iterate over. Accepts DataFrame, Table, Data, or Message.\",\n            input_types=[\"DataFrame\", \"Table\", \"Data\", \"Message\"],\n        ),\n    ]\n\n    outputs = [\n        Output(\n            display_name=\"Item\",\n            name=\"item\",\n            method=\"item_output\",\n            types=[\"Data\"],\n            allows_loop=True,\n            loop_types=[\"Message\"],\n            group_outputs=True,\n        ),\n        Output(\n            display_name=\"Done\",\n            name=\"done\",\n            method=\"done_output\",\n            types=[\"DataFrame\", \"Table\"],\n            group_outputs=True,\n        ),\n    ]\n\n    def initialize_data(self) -> None:\n        \"\"\"Initialize the data list and context index.\n\n        Seeds the input list and index counter in ctx. The aggregated results\n        are owned by `_iterate`, which writes them once the subgraph finishes.\n        \"\"\"\n        if self.ctx.get(f\"{self._id}_initialized\", False):\n            return\n\n        # Ensure data is a list of Data objects\n        data_list = self._validate_data(self.data)\n\n        # Store the initial data and context variables\n        self.update_ctx(\n            {\n                f\"{self._id}_data\": data_list,\n                f\"{self._id}_index\": 0,\n                f\"{self._id}_initialized\": True,\n            }\n        )\n\n    def _convert_message_to_data(self, message: Message) -> Data:\n        \"\"\"Convert a Message object to a Data object using Type Convert logic.\"\"\"\n        return convert_to_data(message, auto_parse=False)\n\n    def _validate_data(self, data):\n        \"\"\"Validate and normalize the input to a flat list of Data objects.\n\n        Coerces each accepted input type into Data so `validate_data_input`\n        always receives a homogeneous payload:\n        - Message -> a clean Data via `_convert_message_to_data` (just the\n          message payload, not the full envelope). `Message` subclasses\n          `Data`, so without this it would slip through as a single Data\n          carrying all of the message metadata.\n        - DataFrame/Table -> expanded to its rows.\n        - Data / list[Data] -> passed through unchanged.\n\n        Lists are normalized item-by-item so a mixed `[Message, DataFrame,\n        Data]` still yields `list[Data]` instead of being rejected as a\n        mixed-type list (`validate_data_input` requires every list item to be\n        a Data, and DataFrame is not a Data subclass).\n        \"\"\"\n        if isinstance(data, Message):\n            data = self._convert_message_to_data(data)\n        elif isinstance(data, list):\n            normalized: list = []\n            for item in data:\n                if isinstance(item, Message):\n                    normalized.append(self._convert_message_to_data(item))\n                elif isinstance(item, DataFrame):\n                    normalized.extend(item.to_data_list())\n                else:\n                    normalized.append(item)\n            data = normalized\n        return validate_data_input(data)\n\n    def get_loop_body_vertices(self) -> set[str]:\n        \"\"\"Identify vertices in this loop's body via graph traversal.\n\n        Traverses from the loop's \"item\" output to the vertex that feeds back\n        to the loop's \"item\" input, collecting all vertices in between.\n        This naturally handles nested loops by stopping at this loop's feedback edge.\n\n        Returns:\n            Set of vertex IDs that form this loop's body\n        \"\"\"\n        # Check if we have a proper graph context\n        if not hasattr(self, \"_vertex\") or self._vertex is None:\n            return set()\n\n        return get_loop_body_vertices(\n            vertex=self._vertex,\n            graph=self.graph,\n            get_incoming_edge_by_target_param_fn=self.get_incoming_edge_by_target_param,\n        )\n\n    def _get_loop_body_start_vertex(self) -> str | None:\n        \"\"\"Get the first vertex in the loop body (connected to loop's item output).\n\n        Returns:\n            The vertex ID of the first vertex in the loop body, or None if not found\n        \"\"\"\n        # Check if we have a proper graph context\n        if not hasattr(self, \"_vertex\") or self._vertex is None:\n            return None\n\n        return get_loop_body_start_vertex(vertex=self._vertex)\n\n    def _extract_loop_output(self, results: list) -> Data:\n        \"\"\"Extract the output from subgraph execution results.\n\n        Args:\n            results: List of VertexBuildResult objects from subgraph execution\n\n        Returns:\n            Data object containing the loop iteration output\n        \"\"\"\n        # Get the vertex ID that feeds back to the item input (end of loop body)\n        end_vertex_id = self.get_incoming_edge_by_target_param(\"item\")\n        return extract_loop_output(results=results, end_vertex_id=end_vertex_id)\n\n    async def execute_loop_body(self, data_list: list[Data], event_manager=None) -> list[Data]:\n        \"\"\"Execute loop body for each data item.\n\n        Creates an isolated subgraph for the loop body and executes it\n        for each item in the data list, collecting results.\n\n        Args:\n            data_list: List of Data objects to iterate over\n            event_manager: Optional event manager to pass to subgraph execution for UI events\n\n        Returns:\n            List of Data objects containing results from each iteration\n        \"\"\"\n        # Get the loop body configuration once\n        loop_body_vertex_ids = self.get_loop_body_vertices()\n        start_vertex_id = self._get_loop_body_start_vertex()\n        start_edge = get_loop_body_start_edge(self._vertex)\n        end_vertex_id = self.get_incoming_edge_by_target_param(\"item\")\n\n        return await execute_loop_body(\n            graph=self.graph,\n            data_list=data_list,\n            loop_body_vertex_ids=loop_body_vertex_ids,\n            start_vertex_id=start_vertex_id,\n            start_edge=start_edge,\n            end_vertex_id=end_vertex_id,\n            event_manager=event_manager,\n        )\n\n    async def _iterate(self) -> list[Data]:\n        \"\"\"Run the loop body subgraph once and cache the aggregated results.\n\n        Both `item_output` and `done_output` may be called during the same\n        vertex build (if both outputs have downstream consumers), so this\n        helper is idempotent: it caches the aggregated results in ctx under\n        `{self._id}_aggregated` and guards re-entry with `{self._id}_iterated`.\n        If a prior call raised, the exception is cached in\n        `{self._id}_iteration_error` and re-raised on subsequent calls so\n        repeat invocations surface the same failure instead of silently\n        returning empty data or re-running the subgraph.\n\n        Production constructs a fresh Graph per request (via\n        `Graph.from_payload`), so `ctx` is effectively per-run and the\n        cached `_iterated` flag does not leak across executions.\n        \"\"\"\n        if self.ctx.get(f\"{self._id}_iterated\", False):\n            cached_error = self.ctx.get(f\"{self._id}_iteration_error\")\n            if cached_error is not None:\n                raise cached_error\n            return self.ctx.get(f\"{self._id}_aggregated\", [])\n\n        import time\n\n        started_at = time.perf_counter()\n        try:\n            self.initialize_data()\n            data_list = self.ctx.get(f\"{self._id}_data\", [])\n            self.log(f\"Starting loop over {len(data_list)} item(s)\", name=\"Start\")\n\n            if not data_list:\n                self.update_ctx({f\"{self._id}_aggregated\": [], f\"{self._id}_iterated\": True})\n                self.log(\"No items to iterate, skipping loop body\", name=\"Skipped\")\n                return []\n\n            aggregated_results = await self.execute_loop_body(data_list, event_manager=self._event_manager)\n        except Exception as exc:\n            from lfx.log.logger import logger\n\n            elapsed = time.perf_counter() - started_at\n            self.log(f\"Loop failed after {elapsed:.3f}s: {exc}\", name=\"Error\")\n            await logger.aexception(f\"Loop {self._id} failed while executing loop body\")\n            self.update_ctx({f\"{self._id}_iteration_error\": exc, f\"{self._id}_iterated\": True})\n            raise\n\n        elapsed = time.perf_counter() - started_at\n        self.log(\n            f\"Completed {len(aggregated_results)} iteration(s) in {elapsed:.3f}s\",\n            name=\"Complete\",\n        )\n        self.update_ctx({f\"{self._id}_aggregated\": aggregated_results, f\"{self._id}_iterated\": True})\n        return aggregated_results\n\n    async def item_output(self) -> Data:\n        \"\"\"Display the inputs dispatched to the loop body.\n\n        Also triggers the iteration (idempotent) when `done` has no\n        downstream consumer, so the loop still runs if only the Item\n        output is connected. When `done` IS connected we leave iteration\n        to `done_output`. The `item` branch is stopped in both cases so\n        downstream vertices aren't executed by the outer graph (the loop\n        body runs internally via the subgraph in `_iterate`).\n\n        Returns a `Data` envelope so the outer item edge remains\n        compatible with Data-typed consumers in the loop body. The\n        wrapped payload exposes the iterated rows for inspection.\n        \"\"\"\n        self.stop(\"item\")\n        if self._vertex is not None and \"done\" not in self._vertex.edges_source_names:\n            await self._iterate()\n        data_list = self.ctx.get(f\"{self._id}_data\", [])\n        return Data(data={\"count\": len(data_list), \"items\": [d.data for d in data_list]})\n\n    async def done_output(self) -> DataFrame:\n        \"\"\"Return the aggregated results from the loop iteration.\n\n        Triggers the iteration if it hasn't run yet (for example when only\n        `done` is connected and `item_output` never executed). In the common\n        case where `item` is also connected, `_iterate` has already cached\n        the aggregated results in ctx and this call is a cheap read, so the\n        order in which the two outputs are evaluated does not matter.\n        \"\"\"\n        aggregated_results = await self._iterate()\n        return DataFrame(aggregated_results)\n"
+              },
+              "data": {
+                "_input_type": "HandleInput",
+                "advanced": false,
+                "api_editable": false,
+                "display_name": "Inputs",
+                "dynamic": false,
+                "info": "Data to iterate over. Accepts DataFrame, Table, Data, or Message.",
+                "input_types": [
+                  "DataFrame",
+                  "Table",
+                  "Data",
+                  "Message"
+                ],
+                "list": false,
+                "list_add_label": "Add More",
+                "name": "data",
+                "override_skip": false,
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "track_in_telemetry": false,
+                "type": "other",
+                "value": ""
+              }
+            },
+            "tool_mode": false
+          },
+          "showNode": true,
+          "type": "LoopComponent"
+        },
+        "dragging": false,
+        "id": "LoopComponent-JQxGu",
+        "measured": {
+          "height": 241,
+          "width": 320
+        },
+        "position": {
+          "x": 882,
+          "y": 502
+        },
+        "selected": false,
+        "type": "genericNode"
+      },
+      {
+        "data": {
+          "id": "Smart Function-baTrT",
+          "node": {
+            "base_classes": [
+              "DataFrame"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {},
+            "description": "",
+            "display_name": "My Code",
+            "documentation": "",
+            "edited": true,
+            "field_order": [],
+            "frozen": false,
+            "icon": "square-function",
+            "legacy": false,
+            "lf_version": "1.6.8",
+            "metadata": {},
+            "minimized": false,
+            "output_types": [],
+            "outputs": [
+              {
+                "allows_loop": false,
+                "cache": true,
+                "display_name": "Data",
+                "group_outputs": false,
+                "hidden": null,
+                "method": "get_data",
+                "name": "data",
+                "options": null,
+                "required_inputs": null,
+                "selected": "DataFrame",
+                "tool_mode": true,
+                "types": [
+                  "DataFrame"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "template": {
+              "_type": "Component",
+              "code": {
+                "advanced": true,
+                "dynamic": true,
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "code",
+                "password": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "type": "code",
+                "value": "from __future__ import annotations\n\nimport json\nimport re\nfrom typing import TYPE_CHECKING, Any\n\nfrom langflow.custom.custom_component.component import Component\nfrom langflow.io import DataInput, HandleInput, IntInput, MultilineInput, Output\nfrom langflow.schema.data import Data\nfrom langflow.schema.dataframe import DataFrame \nfrom langflow.utils.data_structure import get_data_structure\n\nif TYPE_CHECKING:\n    from collections.abc import Callable\n\n\nclass MyCode1Component(Component):\n    display_name = \"My Code\"\n    description = \"\"\n    documentation: str = \"\"\n    icon = \"square-function\"\n    name = \"My Code\"\n\n    inputs = [\n        \n    ]\n\n    outputs = [\n        Output(\n            display_name=\"Data\",\n            name=\"data\",\n            method=\"get_data\",\n        ),\n    ]\n\n    \n    async def get_data(self) -> DataFrame:\n        # Create a list of 10 invoice Data objects\n        invoices = []\n        \n        for i in range(1, 11):\n            invoice_data = {\n                \"invoice_id\": f\"INV-{1000 + i}\",\n                \"customer_name\": f\"Customer {i}\",\n                \"amount\": round(100.50 * i, 2),\n                \"date\": f\"2024-{i:02d}-15\",\n                \"status\": \"paid\" if i % 2 == 0 else \"pending\"\n            }\n            invoices.append(Data(data=invoice_data))\n        \n        # Return as DataFrame\n        return DataFrame(invoices)\n"
+              }
+            },
+            "tool_mode": false
+          },
+          "showNode": true,
+          "type": "My Code"
+        },
+        "id": "Smart Function-baTrT",
+        "measured": {
+          "height": 93,
+          "width": 320
+        },
+        "position": {
+          "x": 338,
+          "y": 604
+        },
+        "selected": true,
+        "type": "genericNode"
+      },
+      {
+        "data": {
+          "id": "My Code-fACCg",
+          "node": {
+            "base_classes": [
+              "Data"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {},
+            "description": "Processes each item from the loop",
+            "display_name": "My Code 2",
+            "documentation": "",
+            "edited": true,
+            "field_order": [
+              "loop_item"
+            ],
+            "frozen": false,
+            "icon": "code",
+            "legacy": false,
+            "metadata": {},
+            "minimized": false,
+            "output_types": [],
+            "outputs": [
+              {
+                "allows_loop": false,
+                "cache": true,
+                "display_name": "Processed Item",
+                "group_outputs": false,
+                "hidden": null,
+                "method": "process_item",
+                "name": "processed_item",
+                "options": null,
+                "required_inputs": null,
+                "selected": "Data",
+                "tool_mode": true,
+                "types": [
+                  "Data"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "template": {
+              "_type": "Component",
+              "code": {
+                "advanced": true,
+                "dynamic": true,
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "code",
+                "password": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "type": "code",
+                "value": "from __future__ import annotations\nfrom typing import TYPE_CHECKING\nfrom langflow.custom.custom_component.component import Component\nfrom langflow.io import DataInput, Output\nfrom langflow.schema.data import Data\n\nif TYPE_CHECKING:\n    from collections.abc import Callable\n\nclass MyCode2Component(Component):\n    display_name = \"My Code 2\"\n    description = \"Processes each item from the loop\"\n    documentation: str = \"\"\n    icon = \"code\"\n    name = \"My_Code_2\"\n    \n    inputs = [\n        DataInput(\n            name=\"loop_item\",\n            display_name=\"Loop Item\",\n            info=\"Individual item from the loop to process\",\n        ),\n    ]\n    \n    outputs = [\n        Output(\n            display_name=\"Processed Item\",\n            name=\"processed_item\",\n            method=\"process_item\",\n        ),\n    ]\n    \n    async def process_item(self) -> Data:\n        # Get the current item from the loop\n        current_item = self.loop_item\n        \n        # If no item, just return it as-is (don't modify)\n        if not current_item or not hasattr(current_item, 'data') or not current_item.data:\n            return current_item if current_item else Data()\n        \n        # Process the item\n        processed_data = current_item.data.copy()\n        \n        # Add processing information\n        processed_data[\"processed\"] = True\n        processed_data[\"processing_note\"] = f\"Processed invoice {processed_data.get('invoice_id', 'unknown')}\"\n        \n        # Return the SAME Data object with updated data\n        current_item.data = processed_data\n        return current_item"
+              },
+              "loop_item": {
+                "_input_type": "DataInput",
+                "advanced": false,
+                "display_name": "Loop Item",
+                "dynamic": false,
+                "info": "Individual item from the loop to process",
+                "input_types": [
+                  "Data"
+                ],
+                "list": false,
+                "list_add_label": "Add More",
+                "name": "loop_item",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "other",
+                "value": ""
+              }
+            },
+            "tool_mode": false
+          },
+          "showNode": true,
+          "type": "My_Code_2"
+        },
+        "dragging": false,
+        "id": "My Code-fACCg",
+        "measured": {
+          "height": 165,
+          "width": 320
+        },
+        "position": {
+          "x": 1406.9166666666667,
+          "y": 525.9999999999998
+        },
+        "selected": false,
+        "type": "genericNode"
+      },
+      {
+        "data": {
+          "id": "My Code-x1SIG",
+          "node": {
+            "base_classes": [
+              "Message"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {},
+            "description": "Formats final loop results for chat output",
+            "display_name": "My Code 3",
+            "documentation": "",
+            "edited": true,
+            "field_order": [
+              "done_data"
+            ],
+            "frozen": false,
+            "icon": "message-square",
+            "legacy": false,
+            "lf_version": "1.6.8",
+            "metadata": {},
+            "minimized": false,
+            "output_types": [],
+            "outputs": [
+              {
+                "allows_loop": false,
+                "cache": true,
+                "display_name": "Chat Output",
+                "group_outputs": false,
+                "hidden": null,
+                "method": "format_output",
+                "name": "chat_output",
+                "options": null,
+                "required_inputs": null,
+                "selected": "Message",
+                "tool_mode": true,
+                "types": [
+                  "Message"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "template": {
+              "_type": "Component",
+              "code": {
+                "advanced": true,
+                "dynamic": true,
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "code",
+                "password": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "type": "code",
+                "value": "from __future__ import annotations\nfrom typing import TYPE_CHECKING\nfrom langflow.custom.custom_component.component import Component\nfrom langflow.io import HandleInput, Output\nfrom langflow.schema.message import Message\nfrom langflow.schema.dataframe import DataFrame\n\nif TYPE_CHECKING:\n    from collections.abc import Callable\n\nclass MyCode3Component(Component):\n    display_name = \"My Code 3\"\n    description = \"Formats final loop results for chat output\"\n    documentation: str = \"\"\n    icon = \"message-square\"\n    name = \"My_Code_3\"\n    \n    inputs = [\n        HandleInput(\n            name=\"done_data\",\n            display_name=\"Done Data\",\n            info=\"Final aggregated data from the loop\",\n            input_types=[\"DataFrame\"],\n        ),\n    ]\n    \n    outputs = [\n        Output(\n            display_name=\"Chat Output\",\n            name=\"chat_output\",\n            method=\"format_output\",\n        ),\n    ]\n    \n    async def format_output(self) -> Message:\n        # Get the completed DataFrame from the loop\n        df = self.done_data\n        \n        if df is None or (isinstance(df, DataFrame) and len(df) == 0):\n            return Message(text=\"No data processed\")\n        \n        # Convert DataFrame to list of Data objects\n        if isinstance(df, DataFrame):\n            data_list = df.to_data_list()\n        else:\n            data_list = [df] if not isinstance(df, list) else df\n        \n        # Format the output for chat\n        result_lines = [\"✅ Processing Complete!\\n\"]\n        result_lines.append(f\"Total items processed: {len(data_list)}\\n\")\n        result_lines.append(\"\\n📋 Processed Invoices:\\n\")\n        \n        for i, item in enumerate(data_list, 1):\n            if hasattr(item, 'data') and item.data:\n                invoice_id = item.data.get('invoice_id', 'N/A')\n                customer = item.data.get('customer_name', 'N/A')\n                amount = item.data.get('amount', 0)\n                status = item.data.get('status', 'N/A')\n                processed = item.data.get('processed', False)\n                \n                result_lines.append(\n                    f\"{i}. {invoice_id} - {customer}: ${amount:.2f} [{status}] \"\n                    f\"{'✓ Processed' if processed else ''}\\n\"\n                )\n        \n        result_text = \"\".join(result_lines)\n        \n        # Return as Message for chat output\n        return Message(text=result_text)"
+              },
+              "done_data": {
+                "_input_type": "HandleInput",
+                "advanced": false,
+                "display_name": "Done Data",
+                "dynamic": false,
+                "info": "Final aggregated data from the loop",
+                "input_types": [
+                  "DataFrame"
+                ],
+                "list": false,
+                "list_add_label": "Add More",
+                "name": "done_data",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "other",
+                "value": ""
+              }
+            },
+            "tool_mode": false
+          },
+          "showNode": true,
+          "type": "My_Code_3"
+        },
+        "dragging": false,
+        "id": "My Code-x1SIG",
+        "measured": {
+          "height": 165,
+          "width": 320
+        },
+        "position": {
+          "x": 1411.0833333333337,
+          "y": 902.6666666666666
+        },
+        "selected": false,
+        "type": "genericNode"
+      },
+      {
+        "data": {
+          "id": "ChatOutput-FsbYw",
+          "node": {
+            "base_classes": [
+              "Message"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {},
+            "description": "Display a chat message in the Playground.",
+            "display_name": "Chat Output",
+            "documentation": "https://docs.langflow.org/chat-input-and-output",
+            "edited": true,
+            "field_order": [
+              "input_value",
+              "should_store_message",
+              "sender",
+              "sender_name",
+              "session_id",
+              "context_id",
+              "data_template",
+              "clean_data"
+            ],
+            "frozen": false,
+            "icon": "MessagesSquare",
+            "legacy": false,
+            "lf_version": "1.13.0",
+            "metadata": {
+              "code_hash": "0aab1c78e1dc",
+              "component_class_name": "ChatOutput",
+              "dependencies": {
+                "dependencies": [
+                  {
+                    "name": "orjson",
+                    "version": "3.11.9"
+                  },
+                  {
+                    "name": "fastapi",
+                    "version": "0.139.2"
+                  },
+                  {
+                    "name": "lfx",
+                    "version": null
+                  }
+                ],
+                "total_dependencies": 3
+              },
+              "module": "lfx.components.input_output.chat_output.ChatOutput"
+            },
+            "minimized": true,
+            "output_types": [],
+            "outputs": [
+              {
+                "allows_loop": false,
+                "cache": true,
+                "display_name": "Output Message",
+                "group_outputs": false,
+                "loop_types": null,
+                "method": "message_response",
+                "name": "message",
+                "options": null,
+                "required_inputs": null,
+                "selected": "Message",
+                "tool_mode": true,
+                "types": [
+                  "Message"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "template": {
+              "_type": "Component",
+              "clean_data": {
+                "_input_type": "BoolInput",
+                "advanced": true,
+                "api_editable": false,
+                "display_name": "Basic Clean Data",
+                "dynamic": false,
+                "info": "Whether to clean data before converting to string.",
+                "list": false,
+                "list_add_label": "Add More",
+                "name": "clean_data",
+                "override_skip": false,
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_metadata": true,
+                "track_in_telemetry": true,
+                "type": "bool",
+                "value": true
+              },
+              "code": {
+                "advanced": true,
+                "api_editable": false,
+                "dynamic": true,
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "code",
+                "password": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "type": "code",
+                "value": "from collections.abc import Generator\nfrom typing import Any\n\nimport orjson\nfrom fastapi.encoders import jsonable_encoder\n\nfrom lfx.base.io.chat import ChatComponent\nfrom lfx.helpers.data import safe_convert\nfrom lfx.inputs.inputs import BoolInput, DropdownInput, HandleInput, MessageTextInput\nfrom lfx.schema.data import Data\nfrom lfx.schema.dataframe import DataFrame\nfrom lfx.schema.message import Message\nfrom lfx.schema.properties import Source\nfrom lfx.template.field.base import Output\nfrom lfx.utils.constants import (\n    MESSAGE_SENDER_AI,\n    MESSAGE_SENDER_NAME_AI,\n    MESSAGE_SENDER_USER,\n)\n\n\nclass ChatOutput(ChatComponent):\n    display_name = \"Chat Output\"\n    description = \"Display a chat message in the Playground.\"\n    documentation: str = \"https://docs.langflow.org/chat-input-and-output\"\n    icon = \"MessagesSquare\"\n    name = \"ChatOutput\"\n    minimized = True\n\n    inputs = [\n        HandleInput(\n            name=\"input_value\",\n            display_name=\"Inputs\",\n            info=\"Message to be passed as output.\",\n            input_types=[\"Data\", \"JSON\", \"DataFrame\", \"Table\", \"Message\"],\n            required=True,\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"Store Messages\",\n            info=\"Store the message in the history.\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"Sender Type\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_AI,\n            advanced=True,\n            info=\"Type of sender.\",\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"Sender Name\",\n            info=\"Name of the sender.\",\n            value=MESSAGE_SENDER_NAME_AI,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"Session ID\",\n            info=\"The session ID of the chat. If empty, the current session ID parameter will be used.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"context_id\",\n            display_name=\"Context ID\",\n            info=\"The context ID of the chat. Adds an extra layer to the local memory.\",\n            value=\"\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"data_template\",\n            display_name=\"Data Template\",\n            value=\"{text}\",\n            advanced=True,\n            info=\"Template to convert Data to Text. If left empty, it will be dynamically set to the Data's text key.\",\n        ),\n        BoolInput(\n            name=\"clean_data\",\n            display_name=\"Basic Clean Data\",\n            value=True,\n            advanced=True,\n            info=\"Whether to clean data before converting to string.\",\n        ),\n    ]\n    outputs = [\n        Output(\n            display_name=\"Output Message\",\n            name=\"message\",\n            method=\"message_response\",\n        ),\n    ]\n\n    def _build_source(self, id_: str | None, display_name: str | None, source: str | None) -> Source:\n        source_dict = {}\n        if id_:\n            source_dict[\"id\"] = id_\n        if display_name:\n            source_dict[\"display_name\"] = display_name\n        if source:\n            # Handle case where source is a ChatOpenAI object\n            if hasattr(source, \"model_name\"):\n                source_dict[\"source\"] = source.model_name\n            elif hasattr(source, \"model\"):\n                source_dict[\"source\"] = str(source.model)\n            else:\n                source_dict[\"source\"] = str(source)\n        return Source(**source_dict)\n\n    async def message_response(self) -> Message:\n        # First convert the input to string if needed\n        text = self.convert_to_string()\n\n        # Get source properties\n        source, _, display_name, source_id = self.get_properties_from_source_component()\n\n        # Create or use existing Message object\n        if isinstance(self.input_value, Message) and not self.is_connected_to_chat_input():\n            message = self.input_value\n            # Update message properties\n            message.text = text\n            # Preserve existing session_id from the incoming message if it exists\n            existing_session_id = message.session_id\n        else:\n            message = Message(text=text)\n            existing_session_id = None\n\n        # Set message properties\n        message.sender = self.sender\n        message.sender_name = self.sender_name\n        # Preserve session_id from incoming message, or use component/graph session_id\n        message.session_id = (\n            self.session_id or existing_session_id or (self.graph.session_id if hasattr(self, \"graph\") else None) or \"\"\n        )\n        message.context_id = self.context_id\n        message.flow_id = self.graph.flow_id if hasattr(self, \"graph\") else None\n        message.properties.source = self._build_source(source_id, display_name, source)\n\n        # Store message if needed\n        if message.session_id and self.should_store_message:\n            stored_message = await self.send_message(message)\n            self.message.value = stored_message\n            message = stored_message\n\n        # Set accumulated token usage from all upstream LLM vertices.\n        # This must happen AFTER send_message() because streaming captures\n        # usage from chunks and would overwrite accumulated totals.\n        if hasattr(self, \"_vertex\") and self._vertex is not None:\n            accumulated_usage = self._vertex._accumulate_upstream_token_usage()  # noqa: SLF001\n            if accumulated_usage:\n                message.properties.usage = accumulated_usage\n                if self.should_store_message and message.get_id():\n                    message = await self._update_stored_message(message)\n                    await self._send_message_event(message, id_=message.get_id())\n\n        self.status = message\n        return message\n\n    def _serialize_data(self, data: Data) -> str:\n        \"\"\"Serialize Data object to JSON string.\"\"\"\n        # Convert data.data to JSON-serializable format\n        serializable_data = jsonable_encoder(data.data)\n        # Serialize with orjson, enabling pretty printing with indentation\n        json_bytes = orjson.dumps(serializable_data, option=orjson.OPT_INDENT_2)\n        # Convert bytes to string and wrap in Markdown code blocks\n        return \"```json\\n\" + json_bytes.decode(\"utf-8\") + \"\\n```\"\n\n    def _validate_input(self) -> None:\n        \"\"\"Validate the input data and raise ValueError if invalid.\"\"\"\n        if self.input_value is None:\n            msg = \"Input data cannot be None\"\n            raise ValueError(msg)\n        if isinstance(self.input_value, list) and not all(\n            isinstance(item, Message | Data | DataFrame | str) for item in self.input_value\n        ):\n            invalid_types = [\n                type(item).__name__\n                for item in self.input_value\n                if not isinstance(item, Message | Data | DataFrame | str)\n            ]\n            msg = f\"Expected Data or DataFrame or Message or str, got {invalid_types}\"\n            raise TypeError(msg)\n        if not isinstance(\n            self.input_value,\n            Message | Data | DataFrame | str | list | Generator | type(None),\n        ):\n            type_name = type(self.input_value).__name__\n            msg = f\"Expected Data or DataFrame or Message or str, Generator or None, got {type_name}\"\n            raise TypeError(msg)\n\n    def convert_to_string(self) -> str | Generator[Any, None, None]:\n        \"\"\"Convert input data to string with proper error handling.\"\"\"\n        self._validate_input()\n        clean_data: bool = getattr(self, \"clean_data\", False)\n        if isinstance(self.input_value, list):\n            return \"\\n\".join([safe_convert(item, clean_data=clean_data) for item in self.input_value])\n        if isinstance(self.input_value, Generator):\n            return self.input_value\n        return safe_convert(self.input_value, clean_data=clean_data)\n"
+              },
+              "context_id": {
+                "_input_type": "MessageTextInput",
+                "advanced": true,
+                "api_editable": false,
+                "display_name": "Context ID",
+                "dynamic": false,
+                "info": "The context ID of the chat. Adds an extra layer to the local memory.",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "list_add_label": "Add More",
+                "load_from_db": false,
+                "name": "context_id",
+                "override_skip": false,
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "track_in_telemetry": false,
+                "type": "str",
+                "value": ""
+              },
+              "data_template": {
+                "_input_type": "MessageTextInput",
+                "advanced": true,
+                "api_editable": false,
+                "display_name": "Data Template",
+                "dynamic": false,
+                "info": "Template to convert Data to Text. If left empty, it will be dynamically set to the Data's text key.",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "list_add_label": "Add More",
+                "load_from_db": false,
+                "name": "data_template",
+                "override_skip": false,
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "track_in_telemetry": false,
+                "type": "str",
+                "value": "{text}"
+              },
+              "input_value": {
+                "_input_type": "HandleInput",
+                "advanced": false,
+                "api_editable": false,
+                "display_name": "Inputs",
+                "dynamic": false,
+                "info": "Message to be passed as output.",
+                "input_types": [
+                  "Data",
+                  "JSON",
+                  "DataFrame",
+                  "Table",
+                  "Message"
+                ],
+                "list": false,
+                "list_add_label": "Add More",
+                "name": "input_value",
+                "override_skip": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "track_in_telemetry": false,
+                "type": "other",
+                "value": ""
+              },
+              "sender": {
+                "_input_type": "DropdownInput",
+                "advanced": true,
+                "api_editable": false,
+                "combobox": false,
+                "dialog_inputs": {},
+                "display_name": "Sender Type",
+                "dynamic": false,
+                "external_options": {},
+                "info": "Type of sender.",
+                "name": "sender",
+                "options": [
+                  "Machine",
+                  "User"
+                ],
+                "options_metadata": [],
+                "override_skip": false,
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "toggle": false,
+                "tool_mode": false,
+                "trace_as_metadata": true,
+                "track_in_telemetry": true,
+                "type": "str",
+                "value": "Machine"
+              },
+              "sender_name": {
+                "_input_type": "MessageTextInput",
+                "advanced": true,
+                "api_editable": false,
+                "display_name": "Sender Name",
+                "dynamic": false,
+                "info": "Name of the sender.",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "list_add_label": "Add More",
+                "load_from_db": false,
+                "name": "sender_name",
+                "override_skip": false,
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "track_in_telemetry": false,
+                "type": "str",
+                "value": "AI"
+              },
+              "session_id": {
+                "_input_type": "MessageTextInput",
+                "advanced": true,
+                "api_editable": false,
+                "display_name": "Session ID",
+                "dynamic": false,
+                "info": "The session ID of the chat. If empty, the current session ID parameter will be used.",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "list_add_label": "Add More",
+                "load_from_db": false,
+                "name": "session_id",
+                "override_skip": false,
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "track_in_telemetry": false,
+                "type": "str",
+                "value": ""
+              },
+              "should_store_message": {
+                "_input_type": "BoolInput",
+                "advanced": true,
+                "api_editable": false,
+                "display_name": "Store Messages",
+                "dynamic": false,
+                "info": "Store the message in the history.",
+                "list": false,
+                "list_add_label": "Add More",
+                "name": "should_store_message",
+                "override_skip": false,
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_metadata": true,
+                "track_in_telemetry": true,
+                "type": "bool",
+                "value": true
+              }
+            },
+            "tool_mode": false
+          },
+          "showNode": false,
+          "type": "ChatOutput"
+        },
+        "dragging": false,
+        "id": "ChatOutput-FsbYw",
+        "measured": {
+          "height": 48,
+          "width": 192
+        },
+        "position": {
+          "x": 1894.4166666666667,
+          "y": 1003.5
+        },
+        "selected": false,
+        "type": "genericNode"
+      }
+    ],
+    "viewport": {
+      "x": 2.5747748708397467,
+      "y": -366.07178470221334,
+      "zoom": 1.1999999999999997
+    }
+  },
+  "description": "Demonstration of loop",
+  "endpoint_name": null,
+  "id": "bd0bfdc3-1489-49ae-9a1f-4899f6dfdd7d",
+  "is_component": false,
+  "last_tested_version": "1.13.0",
+  "name": "Loop",
+  "tags": []
+}

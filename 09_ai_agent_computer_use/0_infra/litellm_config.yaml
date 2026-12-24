@@ -1,0 +1,150 @@
+# =============================================================================
+# LiteLLM gateway for the computer-use lesson.
+#
+# The two agents (../4_langgraph_agent_react, ../5_langgraph_agent_planexecute)
+# call ONE endpoint - http://localhost:4200/v1 - and name an ALIAS. No agent
+# names a provider, a model file, or Unsloth's port. That is the same
+# indirection Version_2/9_ai_agents_practically/0_infra explains at length; the
+# short version is that "try it against a different model" must be a change in
+# THIS file and in no .py file at all.
+#
+# -----------------------------------------------------------------------------
+# ALIASES ARE NAMED FOR THE JOB
+# -----------------------------------------------------------------------------
+#   agent     the operator loop: sees the (annotated) screenshot, calls the
+#             keyboard/mouse tools. Needs VISION + TOOL CALLING.
+#   planner   plan / replan in the Plan-Execute agent: sees the screenshot,
+#             writes a numbered plan. Needs VISION; no tools.
+#
+# Both point at the same model today. The names still earn their keep: wanting
+# a stronger planner while the operator stays cheap is one line here, and a
+# tool-less model can serve `planner` while it could never serve `agent`.
+#
+# -----------------------------------------------------------------------------
+# WHICH LOCAL MODEL, AND WHERE IT RUNS
+# -----------------------------------------------------------------------------
+# Gemma 4 26B-A4B (unsloth/gemma-4-26B-A4B-it-qat-GGUF) in Unsloth Studio on
+# the host, port 8888. `GET /v1/status` on 8888 reports `is_vision: true` with
+# it loaded, and it calls tools. It is the smallest Gemma 4 that has both and
+# answers in about a second per step on this machine.
+#
+# FOUR THINGS ABOUT UNSLOTH, each of which fails quietly:
+#   1. The prefix is `openai/`, not `unsloth/`. LiteLLM has no Unsloth
+#      provider; `openai/` means "speaks the OpenAI protocol" and api_base does
+#      the rest. The model id carries its own slash, so the string has two.
+#   2. It needs a REAL key (UNSLOTH_API_KEY). LM Studio took any string;
+#      Unsloth answers 401 on every route without one. A blank key does not
+#      stop the gateway from booting - it fails at the first call.
+#   3. It holds ONE active model. A call to another model id (from this or any
+#      other gateway) unloads the 26B, and the next agent step waits for it to
+#      load back.
+#   4. It turns Gemma's thinking ON by default (LM Studio did not). See below.
+#
+# -----------------------------------------------------------------------------
+# THINKING IS OFF, AND THIS IS MEASURED
+# -----------------------------------------------------------------------------
+# Probe (2026-11-30): an 800x500 image, a red square, one `mouse_click` tool,
+# "click the centre of the red square".
+#   thinking on    looped ("is it at [730, 350, 800, 400]? No." over and over)
+#                  until max_tokens ran out - 3000 and 8192 both - with NO
+#                  tool call.
+#   thinking off   a tool call in 0.4 s.
+# So both aliases send `enable_thinking: false`. EACH UNSLOTH ROUTE OBEYS A
+# DIFFERENT FIELD, so both go: `enable_thinking` on chat completions,
+# `chat_template_kwargs` on /v1/responses. `reasoning_effort` does NOT reach
+# the engine through `openai/` - do not rely on it to switch thinking.
+#
+# Thinking off costs nothing here: the agent clicks the CENTRE pixels that
+# OmniParser writes into the element list, not the model's own guess. (Without
+# OmniParser the model's guess comes in Gemma's 0-1000 grid, not in pixels -
+# it clicked (775, 775) on that 800x500 image.)
+#
+# To try thinking on: delete the `extra_body` block of an alias and
+# `docker compose restart litellm`.
+#
+# -----------------------------------------------------------------------------
+# LOCAL ONLY. NO CLOUD FALLBACK. THIS IS DELIBERATE.
+# -----------------------------------------------------------------------------
+# The practically gateway falls back to the same weights on OpenRouter when the
+# local engine is down. This one does not, and it is not an oversight: every
+# request here carries a SCREENSHOT OF YOUR DESKTOP. A silent fallback would
+# mean that the moment Unsloth hiccups, your screen starts leaving the machine.
+# If Unsloth is not running, the agent fails loudly - the right behaviour for
+# this workload. Add a fallback yourself only if you have decided that is fine.
+#
+# max_tokens is a DEFAULT, not a cap: a request that sets its own wins.
+#
+# Docs: https://docs.litellm.ai/docs/proxy/configs
+# =============================================================================
+
+model_list:
+  # ---------------------------------------------------------------------------
+  # agent - vision + tool calling
+  # ---------------------------------------------------------------------------
+  # Requires Unsloth Studio running natively on the host with the model loaded
+  # (Studio UI, or POST /v1/load {"model_path": "unsloth/gemma-4-26B-A4B-it-qat-GGUF"}).
+  # With `Settings > API > Model auto-switch` ON, the first call loads it.
+  #
+  # max_input_tokens is `loaded context - output reserve`, because the pre-call
+  # check counts INPUT only while the window is shared by prompt AND completion.
+  # Unsloth picks the context at load time: `GET /v1/status` said 65536
+  # (max 262144) on 2026-11-30. Re-read it after a reload with other settings.
+  - model_name: agent
+    litellm_params:
+      model: openai/unsloth/gemma-4-26B-A4B-it-qat-GGUF
+      api_base: os.environ/UNSLOTH_API_BASE
+      api_key: os.environ/UNSLOTH_API_KEY
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      max_tokens: 4096                 # DEFAULT ONLY - a request that sets max_tokens wins
+      timeout: 600
+      extra_body:                      # thinking off - see the header
+        enable_thinking: false
+        chat_template_kwargs:
+          enable_thinking: false
+    model_info:                        # 65536 loaded - 8192 output reserve
+      max_input_tokens: 57344
+      max_output_tokens: 8192
+      supports_vision: true
+      supports_function_calling: true
+
+  # ---------------------------------------------------------------------------
+  # planner - vision, prose out
+  # ---------------------------------------------------------------------------
+  # The same model id, so the same loaded file: switching between the two
+  # aliases swaps nothing in Unsloth.
+  - model_name: planner
+    litellm_params:
+      model: openai/unsloth/gemma-4-26B-A4B-it-qat-GGUF
+      api_base: os.environ/UNSLOTH_API_BASE
+      api_key: os.environ/UNSLOTH_API_KEY
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      max_tokens: 4096
+      timeout: 600
+      extra_body:
+        enable_thinking: false
+        chat_template_kwargs:
+          enable_thinking: false
+    model_info:
+      max_input_tokens: 57344
+      max_output_tokens: 8192
+      supports_vision: true
+
+litellm_settings:
+  drop_params: true
+  # No `fallbacks:` and no `context_window_fallbacks:` - see the header.
+
+router_settings:
+  # Makes `model_info.max_input_tokens` above actually do something: the router
+  # counts the prompt and refuses to send one the loaded model cannot hold,
+  # instead of letting the engine fail on it.
+  enable_pre_call_checks: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  # OFF here, ON in the practically gateway. Every prompt in this lesson carries
+  # a screenshot; storing prompts would write your desktop, base64-encoded, into
+  # Postgres on every agent step. Flip it on when you need to see exactly what
+  # the model was shown, then flip it back.
+  store_prompts_in_spend_logs: false

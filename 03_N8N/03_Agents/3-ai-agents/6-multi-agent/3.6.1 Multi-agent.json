@@ -1,0 +1,310 @@
+{
+  "name": "3.6.1 Multi-agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "43a0b6cc-135a-471b-9bad-fcd65ae1ddf0",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7d65e3c0-c257-4de1-8eca-c964cd0531eb"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are the front desk of an online shop. You do not answer from your own knowledge.\n\nDelegate:\n- Questions about our products, orders, customers or sales -> \"Shop data agent\".\n- General knowledge questions (history, people, how things work) -> \"Research agent\".\nA question can need both. Combine their answers into one short reply."
+        }
+      },
+      "id": "451d5f22-1d7d-4e53-aec9-6e307e20fdec",
+      "name": "Orchestrator",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {}
+      },
+      "id": "74aa34b1-b281-4c5f-bc15-5bbcb790ea4a",
+      "name": "Orchestrator Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        100,
+        260
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "hEpuRg0PpPg5e5lU",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "e61585a9-c28a-4cf9-be2e-800d6074c9c2",
+      "name": "Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        180,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Answers questions about the shop's products, orders, customers and sales from the PostgreSQL database.",
+        "text": "={{ $fromAI('task', 'The question for the shop data agent', 'string') }}",
+        "options": {
+          "systemMessage": "You answer questions about the shop from PostgreSQL. Use \"Run SQL query\" with one SELECT statement, without a semicolon.\n\nTables in PostgreSQL:\n- products(id, sku, name, description, brand, price, stock_quantity, rating, review_count, is_active)\n- users(id, email, first_name, last_name, city, country, total_orders, total_spent)\n- orders(id, user_id, order_date, status, subtotal, shipping_cost, tax_amount, total_amount, payment_method, shipping_city, shipping_country)\n- order_items(id, order_id, product_id, product_name, quantity, unit_price, total_price)\n- n8n_products(id, title, description, price, created_at) -- the demo table you may write to\n\nThis list can be incomplete. If you are not sure about a table or a column, first query information_schema.columns."
+        }
+      },
+      "id": "c07c3f5a-7baf-4534-aa7a-25da20539007",
+      "name": "Shop data agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        300,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {}
+      },
+      "id": "c0f51c74-5ba5-450a-8f7a-e2fd433e972a",
+      "name": "Shop Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        520
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "hEpuRg0PpPg5e5lU",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Run ONE read-only PostgreSQL SELECT on the shop database and get the rows back.",
+        "operation": "executeQuery",
+        "query": "=SELECT * FROM (\n{{ $fromAI('sql_query', 'One PostgreSQL SELECT statement, without a semicolon at the end', 'string') }}\n) AS result\nLIMIT 50",
+        "options": {}
+      },
+      "id": "36e6e0c5-670e-43eb-b019-0a1cf93f2ed9",
+      "name": "Run SQL query",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.8,
+      "position": [
+        420,
+        520
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "5twCMZ7n6HKzKHgv",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Answers general knowledge questions with Wikipedia.",
+        "text": "={{ $fromAI('task', 'The question for the research agent', 'string') }}",
+        "options": {
+          "systemMessage": "You answer general knowledge questions. Always check Wikipedia first. Answer in 2-3 sentences."
+        }
+      },
+      "id": "8d3ff41a-1b83-4523-bee3-0f646e246f9b",
+      "name": "Research agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        700,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {}
+      },
+      "id": "6f4708d4-f723-42b5-aa6c-0af459001b9c",
+      "name": "Research Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        520
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "hEpuRg0PpPg5e5lU",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "df6c90d6-d0b2-4660-81f6-9d5e41e0c176",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        800,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Prompts\n\nWhat are our 3 best-rated products?\n\nWho founded the company that makes the iPhone?\n\nWhich brand do we sell most of, and what is the history of that brand?\n\n## How it works\n\n- **Orchestrator** has no data tools. It has two **AI Agent Tool** nodes.\n- Each specialist agent has its own model, prompt and tools.\n- The orchestrator decides who gets the question, and can call both.",
+        "height": 420,
+        "width": 440
+      },
+      "id": "6b3c1d05-e493-47e8-8a13-fc9d39ed7118",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -60
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Orchestrator Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shop data agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Orchestrator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shop Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Shop data agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run SQL query": {
+      "ai_tool": [
+        [
+          {
+            "node": "Shop data agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

@@ -1,0 +1,44 @@
+# Every Monday at 06:00 Prague time: check last week's literature (GVP Module VI:
+# "no less frequently than once a week").
+#
+# The CronJob does NOT run the agent. It asks the backend for a run - the same
+# way as the button in the UI - and the backend starts the Job (agent-job.yaml)
+# with a fresh token. So every run has one way in, one record, one result.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: weekly-check
+spec:
+  schedule: "0 6 * * 1"
+  timeZone: Europe/Prague
+  concurrencyPolicy: Forbid          # never two at once
+  startingDeadlineSeconds: 3600      # the cluster was down at 06:00? Start until 07:00, else skip
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3                # the backend can be restarting - try again
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          containers:
+            - name: trigger
+              image: docker.io/curlimages/curl:8.17.0
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: CRON_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: cron-token
+                      key: token
+              args: ["--fail-with-body", "-sS", "-X", "POST", "-H", "X-Cron-Token: $(CRON_TOKEN)",
+                     "http://backend:8000/api/runs/weekly"]
+              resources:
+                requests: {cpu: 10m, memory: 16Mi}
+                limits: {memory: 32Mi}
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 100               # the image names its user curl_user - Kubernetes checks only a number
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true

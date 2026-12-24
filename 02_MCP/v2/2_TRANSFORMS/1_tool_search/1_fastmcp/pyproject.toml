@@ -1,0 +1,8 @@
+[project]
+name = "2_transforms_1_tool_search_1_fastmcp"
+version = "0.1.0"
+description = "Version_3 / 2_MCP lesson project"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastmcp==4.1.0",
+]

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "companyAnnouncements": ["We are in 11_observability"],
+  "permissions": {
+    "allow": [
+      "Agent",
+      "Artifact",
+      "Bash",
+      "Cd",
+      "Edit",
+      "EnterWorktree",
+      "ExitPlanMode",
+      "Glob",
+      "Grep",
+      "KillShell",
+      "LSP",
+      "Monitor",
+      "MultiEdit",
+      "NotebookEdit",
+      "PowerShell",
+      "Read",
+      "ShareOnboardingGuide",
+      "Skill",
+      "TaskCreate",
+      "TaskGet",
+      "TaskList",
+      "TaskOutput",
+      "TaskStop",
+      "TaskUpdate",
+      "TodoWrite",
+      "ToolSearch",
+      "WebFetch",
+      "WebSearch",
+      "Workflow",
+      "Write"
+    ],
+    "ask": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf /)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~)",
+      "Bash(rm -rf ~/*)",
+      "Bash(sudo rm -rf:*)",
+
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/.venv/bin/python ./.claude/hooks/langfuse_hook.py"
+          }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "TRACE_TO_LANGFUSE": "true",
+    "LANGFUSE_PUBLIC_KEY": "pk-lf-fcff7ffd-4290-45a9-a2b6-410f7064ac0e",
+    "LANGFUSE_SECRET_KEY": "sk-lf-bd7db0e0-e30b-4956-905e-010be27550c7",
+    "LANGFUSE_BASE_URL": "http://localhost:3000"
+  }
+}

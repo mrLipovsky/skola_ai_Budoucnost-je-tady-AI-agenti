@@ -1,0 +1,1928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Agents in Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- non-blocking: the deck renders at once offline; installed fonts are used when this cannot load -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-deck="Deep agents in practice">
+
+<!-- shared arrow heads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker>
+    <marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B4FE0"/></marker>
+    <marker id="ah-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F0603C"/></marker>
+    <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1B8A4B"/></marker>
+    <marker id="ah-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C8352B"/></marker>
+  </defs>
+</svg>
+
+<div class="stage">
+
+<!-- ================================================================== INTRO -->
+
+<section class="slide cover" data-section="Intro" data-title="Deep agents in practice">
+  <div>
+    <div class="eyebrow">AI Agents Course · Version 3 · 06 Deep Agents · Lesson 50</div>
+    <h1 class="cover-title">In practice<span>Four long jobs, four deep agents</span></h1>
+    <p class="cover-sub">A law firm, a grid operator, a web shop and a drug maker. Each job is too big for one context window, so each one gets a <b>deep agent</b>.</p>
+    <div class="chips">
+      <span class="chip">deepagents 0.7.32</span>
+      <span class="chip">langgraph 1.2.17</span>
+      <span class="chip">gemma-4 26B-A4B · local</span>
+      <span class="chip">4 runnable projects</span>
+      <span class="chip">Job · sandbox · Deployment · CronJob</span>
+    </div>
+    <p class="hint">Press <kbd>→</kbd> to start · <kbd>P</kbd> presenter window · <kbd>?</kbd> all keys</p>
+  </div>
+  <svg viewBox="0 0 640 640" width="640" height="640" aria-label="Four deep agents in four industries, all built with create_deep_agent">
+    <circle cx="320" cy="320" r="190" fill="none" stroke="#C9C3F7" stroke-width="2" stroke-dasharray="6 10" class="spin"/>
+    <path class="dg-line a flow" d="M320,232 L320,128"/>
+    <path class="dg-line a flow" d="M408,320 L470,320"/>
+    <path class="dg-line a flow" d="M320,408 L320,512"/>
+    <path class="dg-line a flow" d="M232,320 L170,320"/>
+    <circle r="5" class="dot-a"><animateMotion dur="1.8s" repeatCount="indefinite" path="M320,232 L320,128"/></circle>
+    <circle r="5" class="dot-t"><animateMotion dur="1.8s" begin="-.45s" repeatCount="indefinite" path="M408,320 L470,320"/></circle>
+    <circle r="5" class="dot-a"><animateMotion dur="1.8s" begin="-.9s" repeatCount="indefinite" path="M320,408 L320,512"/></circle>
+    <circle r="5" class="dot-t"><animateMotion dur="1.8s" begin="-1.35s" repeatCount="indefinite" path="M232,320 L170,320"/></circle>
+    <g>
+      <rect class="dg-box" x="220" y="62" width="200" height="66" rx="12"/><text class="dg-t" x="320" y="92" text-anchor="middle">Legal</text><text class="dg-t s" x="320" y="114" text-anchor="middle">due diligence</text>
+      <rect class="dg-box" x="470" y="287" width="170" height="66" rx="12"/><text class="dg-t" x="555" y="317" text-anchor="middle">Energy</text><text class="dg-t s" x="555" y="339" text-anchor="middle">grid losses</text>
+      <rect class="dg-box" x="220" y="512" width="200" height="66" rx="12"/><text class="dg-t" x="320" y="542" text-anchor="middle">IT operations</text><text class="dg-t s" x="320" y="564" text-anchor="middle">incidents</text>
+      <rect class="dg-box" x="0" y="287" width="170" height="66" rx="12"/><text class="dg-t" x="85" y="317" text-anchor="middle">Pharma</text><text class="dg-t s" x="85" y="339" text-anchor="middle">literature</text>
+    </g>
+    <circle cx="320" cy="320" r="88" fill="none" stroke="#5B4FE0" stroke-width="3" class="hub-ring"/>
+    <circle cx="320" cy="320" r="88" fill="#5B4FE0"/>
+    <text x="320" y="312" text-anchor="middle" class="dg-t w" style="font-size:18px;font-weight:700">create_deep</text>
+    <text x="320" y="338" text-anchor="middle" class="dg-t w" style="font-size:18px;font-weight:700">_agent()</text>
+  </svg>
+  <aside class="notes">
+    <ul>
+      <li>The third practical. LangChain built single agents. LangGraph built graphs, where code draws every step. Today: four jobs whose steps we <b>cannot</b> draw before the work starts, and that are too big for one context window.</li>
+      <li>About <b>130 minutes</b>: a short theory part, then four use cases. Each ends deployed in the same k3d cluster, each in its own Kubernetes shape. A dark “Now let’s look at the code” slide means: switch to the editor.</li>
+      <li>New today: the model. All four run on <b>Gemma 4 26B-A4B</b> in Unsloth Studio, behind the AI gateway. Every number on the slides is from a real run, 2026-10-24 and 25.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-section="Intro" data-title="Agenda">
+  <header class="hd"><div class="eyebrow">Agenda</div><h2 class="title">Six sections, eight code stops</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="agenda-bar">
+      <div style="--m:16;--i:0">01</div><div style="--m:26;--i:1">02</div><div style="--m:26;--i:2">03</div><div style="--m:26;--i:3">04</div><div style="--m:26;--i:4">05</div><div style="--m:10;--i:5">06</div>
+    </div>
+    <div class="agenda-ticks abs"><span style="left:0">0:00</span><span style="left:23.08%">0:30</span><span style="left:46.15%">1:00</span><span style="left:69.23%">1:30</span><span class="end">2:10</span></div>
+    <div class="agenda-grid">
+      <div class="agenda-item anim" style="--d:.30s"><div class="n">01</div><div><div class="t">From a graph to a deep agent</div><div class="s">what you have · when a deep agent · where it runs</div></div><div class="m">16′</div></div>
+      <div class="agenda-item anim" style="--d:.36s"><div class="n">02</div><div><div class="t">Legal</div><div class="s">due diligence · a sub-agent per contract · a Job per data room</div></div><div class="m">26′</div></div>
+      <div class="agenda-item anim" style="--d:.42s"><div class="n">03</div><div><div class="t">Energy</div><div class="s">grid losses · the model’s code in a sandbox · a sandbox Pod per Job</div></div><div class="m">26′</div></div>
+      <div class="agenda-item anim" style="--d:.48s"><div class="n">04</div><div><div class="t">IT operations</div><div class="s">incidents · runbooks · a memory · a rollback a person approves</div></div><div class="m">26′</div></div>
+      <div class="agenda-item anim" style="--d:.54s"><div class="n">05</div><div><div class="t">Pharma</div><div class="s">weekly literature check · a grader agent · a CronJob</div></div><div class="m">26′</div></div>
+      <div class="agenda-item anim" style="--d:.60s"><div class="n">06</div><div><div class="t">Wrap-up</div><div class="s">lessons learned · exercises · three tools, three kinds of work</div></div><div class="m">10′</div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Section 01 is theory: what we can already build, which jobs need a deep agent, and where each one runs.</li>
+      <li>Sections 02–05 are the use cases. Each one: the job, the design, the key deepagents part, what went wrong on the first runs, the code — then the same agent deployed into the cluster, and its deploy code.</li>
+      <li>Each use case adds one idea: context isolation → a sandbox → memory that learns → a grader that checks the work.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 01 FROM A GRAPH TO A DEEP AGENT -->
+
+<section class="slide divider" data-section="01 · From a graph to a deep agent" data-min="16" data-title="01 · From a graph to a deep agent">
+  <div class="num">01</div>
+  <h2>From a graph to a deep agent</h2>
+  <p class="sub">What you can already build, the signs that a graph is not enough — and where a long agent runs.</p>
+  <div class="meta"><span class="chip time">≈ 16 min</span><span class="chip">theory · the same cluster as before</span><span class="chip">no code stop</span></div>
+  <aside class="notes"><p>Ask the room first: “Name one job in your company where a person reads a whole folder before writing two pages.” Keep the answers. We come back to them in the wrap-up.</p></aside>
+</section>
+
+<section class="slide" data-title="Everything you have">
+  <header class="hd"><div class="eyebrow">01 · From a graph to a deep agent · recap</div><h2 class="title">You already have every part</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid4" style="gap:18px">
+      <div class="card tight anim" style="--d:.10s"><div class="kicker">01 · 02 · 03</div><h4>The harness</h4><p><code>create_deep_agent</code> · custom tools · MCP tools</p></div>
+      <div class="card tight anim" style="--d:.15s"><div class="kicker">04 · sub-agents</div><h4>The <code>task</code> tool</h4><p>a helper with its own context, its own prompt and tools</p></div>
+      <div class="card tight anim" style="--d:.20s"><div class="kicker">05 · backends</div><h4>Files</h4><p>state · disk · store · <code>CompositeBackend</code> routes</p></div>
+      <div class="card tight anim" style="--d:.25s"><div class="kicker">06 · 07 · 08</div><h4>Skills, a pause, research</h4><p><code>SKILL.md</code> · <code>interrupt_on</code> · the capstone</p></div>
+    </div>
+    <div class="grid4 mt-m" style="gap:18px">
+      <div class="card tight accent-top anim" style="--d:.30s"><div class="kicker">LangChain 50</div><h4>One agent</h4><p>the model proposes · code and people decide</p></div>
+      <div class="card tight accent-top anim" style="--d:.35s"><div class="kicker">LangChain 20</div><h4>Middleware</h4><p><code>wrap_model_call</code> · <code>wrap_tool_call</code> · limits</p></div>
+      <div class="card tight accent-top anim" style="--d:.40s"><div class="kicker">LangGraph 50</div><h4>Graphs</h4><p>checkpointer · <code>Command(resume=…)</code> · a Job that reports</p></div>
+      <div class="card tight accent-top anim" style="--d:.45s"><div class="kicker">LangChain 50 · deploy</div><h4>A cluster on the laptop</h4><p>k3d · Job · Deployment · CronJob</p></div>
+    </div>
+    <div class="callout mt-m f"><span class="lbl">Today</span><b>Four long jobs</b>, each a <code>create_deep_agent</code>. New: a sub-agent per item, a sandbox Pod, a memory a person writes, a grader agent.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Top row: the deepagents lessons 01–08. The harness, sub-agents, backends, skills, a human in the loop, and the research agent.</li>
+      <li>Bottom row, purple edge: the two practicals and the middleware lesson. Rules in code, the checkpointer, a Job that reports back, the k3d cluster.</li>
+      <li><kbd>→</kbd> Today we put it together on real-sized jobs. Four ideas are new in practice, one per use case.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="When a graph is not enough">
+  <header class="hd"><div class="eyebrow">01 · From a graph to a deep agent · the signs</div><h2 class="title">When is a <span class="hl">graph</span> not enough?</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>The sign in the job</th><th>What a graph or one agent does</th><th>The deep agent answer</th><th class="c">Today</th></tr></thead>
+      <tbody>
+        <tr class="f"><td>The input is bigger than a context window should be</td><td>8 contracts, 10,000 words, in one prompt</td><td><b>a sub-agent per item</b>: each sees one, the lead sees summaries</td><td class="star c">1 4</td></tr>
+        <tr class="f"><td>The next step depends on what the last one found</td><td>a graph needs the steps before the case</td><td><b>a plan</b> the agent writes and changes (<code>write_todos</code>)</td><td class="star c">2</td></tr>
+        <tr class="f"><td>The answer needs code nobody wrote yet</td><td>a fixed tool per question</td><td><b><code>execute</code> in a sandbox</b>: the model writes Python, a box runs it</td><td class="star c">2</td></tr>
+        <tr class="f"><td>The team has its own way, and it changes</td><td>a prompt a developer edits</td><td><b>skills</b> (runbooks, an SOP) and <b>memory</b> in a store</td><td class="star c">3 4</td></tr>
+        <tr class="f"><td>“Done” needs a second reader</td><td>the model says “done”</td><td><b>a grader agent</b> checks against a rubric, sends it back</td><td class="star c">4</td></tr>
+      </tbody>
+    </table>
+    <div class="callout mt-m f"><span class="lbl">The test</span>Can you <b>draw the steps</b> before the case arrives? Then draw a graph. If not — and the input is big — give a deep agent a plan, files and helpers.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Last time the test was: can you draw it? Today the answer is no, for two reasons.</li>
+      <li><kbd>→</kbd> Row 1: too much input. Every clause competes with every other clause for attention. A sub-agent per contract keeps each context small.</li>
+      <li><kbd>→</kbd> Rows 2 and 3: the grid analyst goes district → transformer → meter. Which transformer? Only the data knows. So the agent plans, and writes the code itself.</li>
+      <li><kbd>→</kbd> Row 4: a runbook or an SOP is a file the team owns. Memory is a file the agent and the team keep up to date.</li>
+      <li><kbd>→</kbd> Row 5: the pharma example. A second agent reads the work before a doctor does.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Four deep agents, four industries">
+  <header class="hd"><div class="eyebrow">01 · From a graph to a deep agent · use cases</div><h2 class="title">Four deep agents, four industries</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>#</th><th>Industry</th><th>The agent</th><th>The one new idea</th><th>Real world</th></tr></thead>
+      <tbody>
+        <tr><td class="star">1</td><td>Legal</td><td>due diligence: 8 contracts → a red-flag memo</td><td><b>Context isolation</b>: the lead sees 8 short reviews, never 8 contracts</td><td><a href="https://www.harvey.ai/blog/data-room-due-diligence" target="_blank" rel="noopener">Harvey, Vault</a></td></tr>
+        <tr><td class="star">2</td><td>Energy</td><td>a grid analyst: “why were the losses in D4 higher in October?”</td><td><b>The model’s code runs in a box</b>, never in the agent</td><td><a href="https://research.monash.edu/en/publications/detection-of-energy-theft-and-metering-defects-in-advanced-meteri/" target="_blank" rel="noopener">Yip et al., 2018</a></td></tr>
+        <tr><td class="star">3</td><td>IT operations</td><td>an incident investigator for a broken app in the cluster</td><td><b>The agent learns</b>: a person’s note becomes a team rule</td><td><a href="https://learn.microsoft.com/azure/sre-agent/overview" target="_blank" rel="noopener">Azure SRE Agent</a></td></tr>
+        <tr><td class="star">4</td><td>Pharma</td><td>the weekly literature check for drug safety cases (PubMed)</td><td><b>A grader agent checks the work</b> before a person sees it</td><td><a href="https://www.ema.europa.eu/en/documents/regulatory-procedural-guideline/guideline-good-pharmacovigilance-practices-gvp-module-vi-collection-management-submission-reports-suspected-adverse-reactions-medicinal-products-rev-2_en.pdf" target="_blank" rel="noopener">EMA, GVP Module VI</a></td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn mt-m f"><span class="lbl">Careful</span>The companies are fictional: Morava Capital, Beskydy Grid, Krkonoše Outdoor, Sněžka Pharma. The PubMed papers of example 4 are <b>real</b> — the 60 papers that PubMed added in one week.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One deep agent per industry. Each shows one new idea and one way to keep quality under control.</li>
+      <li>The real-world column: each link is the primary source — the vendor, the research paper, the product docs, the EU guideline.</li>
+      <li><kbd>→</kbd> Examples 1–3 use invented data: contracts, meter readings, an app we break on purpose. Example 4 reads real papers from PubMed; the company is invented.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="The one rule">
+  <blockquote>The model <em>proposes</em>. Code <em>checks</em>.<br>A person decides what<br>code cannot.</blockquote>
+  <p class="by">The same rule as the two practicals before — a deep agent does more on its own, so the checks matter more</p>
+  <aside class="notes">
+    <ul>
+      <li>The rule from both earlier practicals. It matters more today: a deep agent runs for minutes, calls 10 or more tools, and writes its own code.</li>
+      <li>Watch for the check in each use case: code finds every quote (1), a sandbox limits what code can do (2), a person approves the rollback (3), a grader and then a doctor read every case (4).</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="The building blocks">
+  <header class="hd"><div class="eyebrow">01 · From a graph to a deep agent · the harness</div><h2 class="title">One function, <span class="hl">many switches</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">the shape of all four agents</div>
+<pre class="code sm" data-lang="py" data-lines="1-3@1-1 4@2-2 5-6@3-3 7-8@4-4 9-11@5"><code>create_deep_agent(
+    model=get_model(),           # the gateway alias
+    system_prompt=PROMPT,
+    subagents=[reviewer],        # the task tool
+    backend=CompositeBackend(default=..., routes={...}),
+    permissions=[FilesystemPermission(...)],
+    skills=["/skills/"], memory=["/memories/AGENTS.md"],
+    interrupt_on={"rollback_deployment": {...}},
+    response_format=ToolStrategy(Report),
+    middleware=[retry_runaway, ...],
+    checkpointer=..., store=...)</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <table class="t compact">
+        <thead><tr><th>Switch</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th></tr></thead>
+        <tbody>
+          <tr><td><code>subagents</code></td><td class="c yes">✓</td><td class="c"></td><td class="c"></td><td class="c yes">✓</td></tr>
+          <tr><td>sandbox <code>execute</code></td><td class="c"></td><td class="c yes">✓</td><td class="c"></td><td class="c"></td></tr>
+          <tr><td><code>skills</code> · <code>memory</code></td><td class="c"></td><td class="c"></td><td class="c yes">✓ ✓</td><td class="c yes">✓</td></tr>
+          <tr><td><code>interrupt_on</code></td><td class="c"></td><td class="c"></td><td class="c yes">✓</td><td class="c"></td></tr>
+          <tr><td><code>RubricMiddleware</code></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c yes">✓</td></tr>
+          <tr><td><code>response_format</code></td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+        </tbody>
+      </table>
+      <div class="callout f" data-step="5"><span class="lbl">Every one</span>A <code>response_format</code>: the answer is JSON that code can check — never free text.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the model is an alias on the gateway. The agent never names an engine.</li>
+      <li>Step 2: sub-agents. Legal and pharma hand one item per <code>task</code> call to a helper.</li>
+      <li>Step 3: files. A <code>CompositeBackend</code> routes paths: <code>/dataroom/</code> to a disk, the rest to the run’s state. <code>permissions</code> say who may read or write which path.</li>
+      <li>Step 4: what the team owns. Runbooks and an SOP as skills, a memory in a store, and the one write that waits for a person.</li>
+      <li>Step 5: the answer. All four return a pydantic model. That is what makes the code checks possible.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Why the 26B model">
+  <header class="hd"><div class="eyebrow">01 · From a graph to a deep agent · the model</div><h2 class="title">A bigger model: <span class="hl">26B in total, 4B at a time</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th></th><th>The two practicals before</th><th>Today</th></tr></thead>
+        <tbody>
+          <tr><td>alias</td><td><code>unsloth-gemma4-e4b</code></td><td><code>unsloth-gemma4-26b</code></td></tr>
+          <tr><td>model</td><td>Gemma 4 E4B</td><td>Gemma 4 26B-A4B (MoE)</td></tr>
+          <tr><td>tools per agent</td><td>3–6</td><td>10 or more — the harness adds the file tools</td></tr>
+          <tr><td>one run</td><td>4–32 s</td><td><b>1–14 minutes</b></td></tr>
+        </tbody>
+      </table>
+      <div class="code-title">agent/model.py · the same in all four</div>
+<pre class="code xs" data-lang="py"><code># 26B in total, 4B active per token (MoE): about as fast as
+# a 4B model, and it keeps the 10+ tools of a deep agent apart.
+MODEL_ALIAS = os.getenv("DEEPAGENTS_MODEL", "unsloth-gemma4-26b")
+ChatOpenAI(model=MODEL_ALIAS, base_url=BASE_URL, api_key=API_KEY,
+           temperature=0, timeout=900, max_retries=1)</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f"><div class="kicker">Mixture of experts</div><p>Each token goes through about 4B of the 26B weights. So it is about as fast as the 4B, with more knowledge.</p></div>
+      <div class="card tight badb f"><div class="kicker bad">Now and then a reply loops</div><p>The model thinks until <code>max_tokens</code> cuts it: <code>finish_reason=length</code>, no content. A bigger budget only makes the loop slower.</p></div>
+      <div class="callout f"><span class="lbl">The fix, in all four</span><code>retry_runaway</code>: one more try at temperature 0.7. A middleware, not a prompt line.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Why not the E4B again? A deep agent gives the model 10 or more tools: the file tools, <code>task</code>, the job’s own tools. The 4B loses the plot there.</li>
+      <li>26B-A4B is a mixture of experts: each token goes through about 4B active parameters. Fast enough for a laptop GPU.</li>
+      <li><kbd>→</kbd> One problem showed up in every example: a reply that loops while the model thinks, until <code>max_tokens</code> cuts it off. The gateway’s spend log showed that such a reply uses the WHOLE budget. Every reply that ended by itself stayed below about 7,800 tokens.</li>
+      <li><kbd>→</kbd> The fix is the same <code>wrap_model_call</code> in all four <code>model.py</code> files. At temperature 0 the same prompt loops again, so the retry is a little warmer.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Where it runs · which shape">
+  <header class="hd"><div class="eyebrow">01 · Where it runs · the right shape</div><h2 class="title">One question: <span class="hl">does the work end, and who starts it?</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>Agent</th><th>The shape of the work</th><th>Kubernetes</th><th>Where the state lives</th></tr></thead>
+      <tbody>
+        <tr><td>1 · Legal</td><td>one data room in, one memo out — ends in 1–3 min</td><td><b>Job</b> per data room, created by the backend</td><td>reviews, progress, memos in Postgres · contracts in the Job’s <code>emptyDir</code></td></tr>
+        <tr class="f"><td>2 · Energy</td><td>one question in, one analysis out — ends in 2–8 min</td><td><b>Job</b> per question + <b>one sandbox Pod</b> per Job</td><td>analyses, scripts, charts in Postgres · the data in the sandbox</td></tr>
+        <tr class="f"><td>3 · IT ops</td><td>alerts at any time; a person decides minutes later</td><td><b>Deployment</b> with a webhook and a watcher</td><td>incidents, paused runs, the memory in Postgres</td></tr>
+        <tr class="f"><td>4 · Pharma</td><td>every Monday, a list of new papers — ends in 2–7 min</td><td><b>CronJob</b> → the backend → a <b>Job</b></td><td>runs, cases, the doctor’s decisions in Postgres</td></tr>
+      </tbody>
+    </table>
+    <div class="grid3 mt-m">
+      <div class="callout f"><span class="lbl">New today</span><b>A pod that creates a pod</b>: the analyst’s Job starts its own sandbox.</div>
+      <div class="callout f"><span class="lbl">Every app</span>An agent or service, a <code>backend/</code>, a React <code>frontend/</code>, a Dockerfile each, a <code>k8s/</code> folder, its own namespace.</div>
+      <div class="callout warn f"><span class="lbl">Careful</span>Three of four are <b>Jobs</b>. A run of minutes does not belong in a web request.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The same question as in both practicals. Today the answer is mostly “it ends” — so mostly Jobs.</li>
+      <li><kbd>→</kbd> Energy: a Job too, and the Job’s pod creates a second pod for the model’s code. That is the new shape.</li>
+      <li><kbd>→</kbd> IT ops is the exception: alerts come at any time, and a person decides later. A Deployment that waits — but the paused run lives in Postgres, not in the pod.</li>
+      <li><kbd>→</kbd> Pharma: a CronJob. But it only calls the backend. The backend starts the same Job as the button in the UI.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Where it runs · four rules">
+  <header class="hd"><div class="eyebrow">01 · Where it runs · the rules</div><h2 class="title">Four rules hold for all four</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:20px 24px">
+    <div class="card f"><div class="kicker">1 · Long work reports while it works</div><p>A deep agent runs for minutes. Its Job or pod sends each step to the backend, and the UI shows it. <b>No HTTP request waits for the model.</b></p></div>
+    <div class="card f"><div class="kicker">2 · State lives outside the pod</div><p>On the laptop SQLite files, in the cluster Postgres. A restart loses nothing that matters.</p></div>
+    <div class="card f"><div class="kicker">3 · Stop when Kubernetes says stop</div><p>In a container the agent is <b>PID 1</b>, and PID 1 ignores <code>SIGTERM</code> unless it sets a handler (example 1).</p></div>
+    <div class="card f"><div class="kicker">4 · A pod gets only the secrets it needs</div><p>The backends of examples 1, 2 and 4 call no model, so they have <b>no model key</b>. The sandbox has no token at all.</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Rule 1: the LangGraph HR Job already posted its steps. Here it matters more: a memo takes two minutes, an analysis up to eight. The UI lights up one box per contract, or prints each command of the analyst.</li>
+      <li>Rule 2: the same as before. The incident agent even waits for a person in Postgres.</li>
+      <li>Rule 3 is new, and we found it by deleting a pod: the old pod worked on for 30 seconds and sent a second memo. Section 02.</li>
+      <li>Rule 4: least rights. The sandbox is the extreme: no network, no ServiceAccount token, no key.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Where it runs · the same cluster">
+  <header class="hd"><div class="eyebrow">01 · Where it runs · the cluster</div><h2 class="title">The same k3d cluster, <span class="hl">four new namespaces</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>#</th><th>Namespace</th><th>Images</th><th>Laptop · backend / UI</th><th>port-forward</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>legal</code></td><td>dd-reviewer · backend · frontend</td><td><code>:8111</code> / <code>:5191</code></td><td><code>:8094</code></td></tr>
+          <tr><td>2</td><td><code>energy</code></td><td>grid-analyst · grid-sandbox · backend · frontend</td><td><code>:8112</code> / <code>:5192</code></td><td><code>:8095</code></td></tr>
+          <tr><td>3</td><td><code>sre</code> · <code>sre-demo</code></td><td>sre-incidents · checkout · frontend</td><td><code>:8113</code> / <code>:5193</code></td><td><code>:8096</code></td></tr>
+          <tr><td>4</td><td><code>pharma</code></td><td>pv-check · backend · frontend</td><td><code>:8114</code> / <code>:5194</code></td><td><code>:8097</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-title">each example · k8s/deploy.sh</div>
+<pre class="code xs" data-lang="bash" data-lines="1-2@1-1 3-4@2-2 5-6@3"><code>docker build --load -t localhost/dd-reviewer:1.0 agent
+docker build --load -t localhost/dd-backend:1.0 backend
+k3d image import localhost/dd-reviewer:1.0 \
+  localhost/dd-backend:1.0 ... -c langchain-agents
+kubectl apply -k k8s/                 # Postgres: the nodes pull it
+kubectl -n legal port-forward svc/frontend 8094:80</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f"><div class="kicker">One script</div><p><code>./k8s/deploy.sh</code> builds, imports, applies, restarts the pods and keeps the port-forward open. Run it again after every change.</p></div>
+      <div class="callout warn f"><span class="lbl">Careful</span>A pod reaches the gateway on the Mac as <code>host.containers.internal:24000</code> (k3d on Podman). On Docker Desktop: <code>host.docker.internal</code>.</div>
+      <div class="card tight f"><div class="kicker">Watch it</div><p><code>kubectl -n energy get jobs,pods -w</code> — two pods per analysis.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>No new cluster. The k3d cluster <code>langchain-agents</code> from the LangChain practical holds all twelve practical examples now, each in its own namespace.</li>
+      <li>IT ops has two namespaces: <code>sre</code> for the agent, <code>sre-demo</code> for the app it watches. The agent’s rights end at the namespace line.</li>
+      <li>The code: the same three steps as before. Build with <code>--load</code>, or Podman keeps the image in the builder and k3d imports a stale one.</li>
+      <li><kbd>→</kbd> If Podman was restarted: <code>k3d cluster start langchain-agents</code>, not <code>create</code>.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 02 LEGAL -->
+
+<section class="slide divider" data-section="02 · Legal" data-min="26" data-title="02 · Legal · due diligence">
+  <div class="num">02</div>
+  <h2>Legal · due diligence on a data room</h2>
+  <p class="sub">One reviewer per contract, each in its own context. The model gives the words. Code finds them in the contract.</p>
+  <div class="meta"><span class="chip time">≈ 26 min</span><span class="chip">task sub-agents · CompositeBackend · permissions · HarnessProfile · a Job</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>The first deep agent is the closest to what you know: a lead and a helper, like lesson 04. New: the lead is NOT ALLOWED to read the contracts. At the end it runs as a Job, and we delete its pod in the middle of the work.</p></aside>
+</section>
+
+<section class="slide" data-title="Legal · the job">
+  <header class="hd"><div class="eyebrow">02 · Legal · the job</div><h2 class="title">8 contracts, one question: <span class="hl">what hurts the buyer?</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th>Contract</th><th>What is hidden in it</th><th>Expected</th></tr></thead>
+      <tbody>
+        <tr><td><code>CUS-01</code> Bohemia Retail</td><td>14.2: may leave after a change of control</td><td><b>high</b> → consent</td></tr>
+        <tr><td><code>CUS-02</code> Danube Bank</td><td>14.2 assignment · 11.4 unlimited liability · 13.1 may leave</td><td><b>high</b> → consent</td></tr>
+        <tr><td><code>CUS-03</code> Tatra Foods</td><td>3.2: renews unless cancelled 90 days before</td><td>low</td></tr>
+        <tr><td><code>SUP-01</code> CloudNine</td><td>4.1 exclusive · 4.3–4.4: 400,000 EUR a year until 2028</td><td>medium</td></tr>
+        <tr><td><code>LIC-01</code> GeoCore maps</td><td>9.3: the licence <b>ends by itself</b></td><td><b>high</b> → consent</td></tr>
+        <tr><td><code>EMP-01</code> the CTO</td><td>8.1: 2 × salary if he leaves within 12 months</td><td>medium · a payment</td></tr>
+        <tr><td><code>NDA-01</code> Kepler</td><td>nothing</td><td>clean</td></tr>
+        <tr><td><code>RES-01</code> Alpen Partners</td><td>5.4: “and its <b>Affiliates</b>” may not sell in DACH</td><td><b>high</b></td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:12px">
+      <div class="card tight f"><div class="kicker">The deal</div><p>Morava Capital (a private equity fund) buys Pragosoft a.s., a Prague software company. Before it signs, its lawyers read the <b>data room</b>.</p></div>
+      <div class="callout f"><span class="lbl">Real world</span>Harvey sells Vault for “bulk extractions of key provisions” in a data room: change of control, assignment, exclusivity, termination (<a href="https://www.harvey.ai/blog/data-room-due-diligence" target="_blank" rel="noopener">Harvey, a vendor blog</a>).</div>
+      <div class="callout warn f"><span class="lbl">The risk</span><a href="https://en.wikipedia.org/wiki/Mata_v._Avianca,_Inc." target="_blank" rel="noopener">Mata v. Avianca</a>, 22 June 2023: a court fined two lawyers 5,000 USD for cases and quotes that ChatGPT made up.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Eight contracts, 11 planted red flags. The table is the answer key — <code>expected.json</code>.</li>
+      <li>The hardest one is RES-01: the non-compete binds Pragosoft “and its Affiliates”. After closing, the buyer’s own companies in Germany are Affiliates. You see it only if you read the deal AND the contract together.</li>
+      <li><kbd>→</kbd> Law firms buy this today. Harvey’s Vault is the vendor example.</li>
+      <li><kbd>→</kbd> And the risk is real: in Mata v. Avianca the court said using AI is not the problem — the lawyers must check what they file. So in this example the model gives the words, and code finds them in the contract.</li>
+      <li><code>DR-2</code> (Labe Robotics, 3 contracts) is a small data room, for a quick run.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Legal · the design">
+  <header class="hd"><div class="eyebrow">02 · Legal · the design</div><h2 class="title">The lead <span class="hl">may not read</span> a single contract</h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 560" width="1424" height="560" aria-label="The lead sends one task per contract to a reviewer sub-agent; each reviewer reads the deal and one contract and returns a ContractReview; code checks every quote; the deal team reads the memo">
+      <rect class="dg-box accent" x="0" y="190" width="250" height="120" rx="14"/><text class="dg-t" x="125" y="228" text-anchor="middle">lead agent</text><text class="dg-t s" x="125" y="254" text-anchor="middle">model · sees the index</text><text class="dg-t s" x="125" y="276" text-anchor="middle">+ 8 short reviews</text>
+      <text class="dg-t bad" x="0" y="172" style="font-size:15px">permissions: /dataroom/** deny</text>
+      <rect class="dg-box accent" x="380" y="30" width="300" height="76" rx="14"/><text class="dg-t" x="530" y="62" text-anchor="middle">contract-reviewer</text><text class="dg-t s" x="530" y="86" text-anchor="middle">DEAL.md + CUS-01</text>
+      <rect class="dg-box accent" x="380" y="130" width="300" height="76" rx="14"/><text class="dg-t" x="530" y="162" text-anchor="middle">contract-reviewer</text><text class="dg-t s" x="530" y="186" text-anchor="middle">DEAL.md + CUS-02</text>
+      <text class="dg-t s" x="530" y="246" text-anchor="middle">… 8 in all, at the same time</text>
+      <rect class="dg-box accent" x="380" y="280" width="300" height="76" rx="14"/><text class="dg-t" x="530" y="312" text-anchor="middle">contract-reviewer</text><text class="dg-t s" x="530" y="336" text-anchor="middle">DEAL.md + RES-01</text>
+      <path class="dg-line a" d="M250,222 L376,70" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M250,240 L376,170" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M250,272 L376,316" marker-end="url(#ah-a)"/>
+      <text class="dg-t s a" x="296" y="140" text-anchor="end">task</text>
+      <rect class="dg-box" x="800" y="130" width="250" height="120" rx="14"/><text class="dg-t" x="925" y="168" text-anchor="middle">/dataroom/</text><text class="dg-t s" x="925" y="194" text-anchor="middle">FilesystemBackend</text><text class="dg-t s" x="925" y="216" text-anchor="middle">the contracts on disk</text>
+      <path class="dg-line" d="M680,68 L796,160" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M680,168 L796,190" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M680,318 L796,222" marker-end="url(#ah)"/>
+      <text class="dg-t s" x="738" y="56" text-anchor="middle">read_file</text>
+      <g class="svg-f" data-step="1">
+        <text class="dg-t s a" x="530" y="392" text-anchor="middle">each returns a ContractReview (JSON) = the task result</text>
+        <text class="dg-t bad" x="925" y="276" text-anchor="middle" style="font-size:15px">reviewers: write deny /**</text>
+      </g>
+      <g class="svg-f" data-step="2">
+        <rect class="dg-box" x="380" y="430" width="560" height="92" rx="14"/><text class="dg-t" x="660" y="466" text-anchor="middle">code · checks.py</text><text class="dg-t s" x="660" y="492" text-anchor="middle">every quote → its clause number · consents · risk per contract</text>
+        <path class="dg-line" d="M125,310 L125,476 L376,476" marker-end="url(#ah)"/><text class="dg-t s" x="135" y="456">8 reviews + the Memo</text>
+        <rect class="dg-box" x="1060" y="430" width="260" height="92" rx="14" style="stroke:#F0603C;stroke-width:2"/><text class="dg-t" x="1190" y="466" text-anchor="middle">the deal team</text><text class="dg-t s" x="1190" y="492" text-anchor="middle" style="fill:#B9401F">a person reads the memo</text>
+        <path class="dg-line o" d="M940,476 L1056,476" marker-end="url(#ah-o)"/>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: the lead. It gets the index of the data room and the deal. It may NOT read <code>/dataroom/</code> — a <code>FilesystemPermission</code> with <code>mode="deny"</code>. So it must delegate.</li>
+      <li>Middle: one <code>contract-reviewer</code> per contract. Each reads <code>DEAL.md</code> and one contract — one context window per contract, all at the same time.</li>
+      <li><kbd>→</kbd> Each reviewer ends with a <code>ContractReview</code>. Its JSON is the result of the <code>task</code> tool. A reviewer may read, and may write nothing.</li>
+      <li><kbd>→</kbd> Bottom: code checks every quote and writes the consent list. The deal team reads the memo. Purple = model, grey = code, orange = a person — the same colours as in the LangGraph deck.</li>
+      <li>Why it matters: 8 contracts in one prompt is about 10,000 words. Here no context grows when the data room grows to 80.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Legal · context isolation">
+  <header class="hd"><div class="eyebrow">02 · Legal · sub-agents · backends · permissions</div><h2 class="title">Context isolation in <span class="hl">one call</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">agent/review.py · build_agent()</div>
+<pre class="code xs" data-lang="py" data-lines="1-5@1-1 6-7@2-2 9-14@3-3 15-16@4-4 17@5"><code>reviewer = {
+    "name": "contract-reviewer",
+    "system_prompt": REVIEWER_PROMPT,
+    "tools": [],                     # only the file tools
+    "middleware": [retry_runaway],
+    "response_format": ToolStrategy(ContractReview),
+    "permissions": [FilesystemPermission(
+        operations=["write"], paths=["/**"], mode="deny")]}
+return create_deep_agent(
+    model=get_model(), system_prompt=LEAD_PROMPT,
+    subagents=[reviewer],
+    backend=CompositeBackend(default=StateBackend(),
+        routes={"/dataroom/": FilesystemBackend(
+            root_dir=dataroom_dir, virtual_mode=True)}),
+    permissions=[FilesystemPermission(operations=["read",
+        "write"], paths=["/dataroom/**"], mode="deny")],
+    response_format=ToolStrategy(Memo), ...)</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">A sub-agent is a dict</div><p>A name, a prompt, its own tools and middleware. The lead calls it with <code>task</code>.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">Its JSON is the task result</div><p><code>response_format</code> on a <b>sub-agent</b>: the lead gets a <code>ContractReview</code>, not a story.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">One path, one backend</div><p><code>/dataroom/</code> is a disk. Everything else lives in the run’s state.</p></div>
+      <div class="card tight f" data-step="4"><div class="kicker">The lead must delegate</div><p>Read and write denied. A sub-agent’s <code>permissions</code> <b>replace</b> the lead’s: a reviewer may read.</p></div>
+      <div class="callout f" data-step="5"><span class="lbl">HarnessProfile</span>No <code>execute</code>, no general-purpose sub-agent. Fewer tools, fewer ways for a small model to go wrong.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: lesson 04 again — a sub-agent is a plain dict. No tools of its own: the harness gives it <code>read_file</code>, <code>ls</code> and the rest.</li>
+      <li>Step 2: <code>response_format</code> on the sub-agent. Without it the lead gets a paragraph, and code cannot check a paragraph.</li>
+      <li>Step 3: lesson 05. <code>virtual_mode=True</code> keeps the agent inside <code>root_dir</code> — no <code>../</code> out of the data room.</li>
+      <li>Step 4: first match wins. The lead’s rule denies the data room; the reviewer’s list replaces it with “write nothing anywhere”.</li>
+      <li>Step 5: <code>register_harness_profile</code> for our model removes the <code>execute</code> tool (no sandbox here) and the general-purpose helper next to ours.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Legal · code finds the quote">
+  <header class="hd"><div class="eyebrow">02 · Legal · rules in code</div><h2 class="title">The model gives the words. <span class="hl">Code finds the clause.</span></h2><div class="rule"></div></header>
+  <div class="body grid2">
+    <div>
+      <div class="code-title">agent/checks.py · locate()</div>
+<pre class="code xs" data-lang="py" data-lines="1-2@1-1 3-6@2-2 7-14@3"><code>def locate(quote: str, contract: str) -> str | None:
+    """The clause number of the quote, or None."""
+    quote = CLAUSE.sub("", quote.strip().strip('"'))
+    # "A ... B": every part in the same clause, in order
+    parts = [_norm(p) for p in re.split(r"\.\.\.|…", quote)]
+    parts = [p for p in parts if len(p) >= 12]
+    for number, text in clauses(contract):
+        position = 0
+        for part in parts:
+            position = text.find(part, position)
+            if position < 0:
+                break
+        else:
+            return number</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="code-title">agent/checks.py · consents()</div>
+<pre class="code xs" data-lang="py" data-lines="1-5@4"><code>CONSENT_KINDS = {"change_of_control", "assignment"}
+for flag in row["flags"]:
+    if flag["verified"] and flag["kind"] in CONSENT_KINDS \
+            and flag["risk"] != "low":
+        needed.append(f"{row['file']}: consent of ...")</code></pre>
+      <div class="card tight f" data-step="3"><div class="kicker">Not found = ⚑</div><p>A quote that code cannot find is shown with ⚑ and <b>never counts</b> as a red flag.</p></div>
+      <div class="callout f" data-step="4"><span class="lbl">Code writes the list</span>The consents to get before closing come from the <b>kind</b> and the <b>clause</b> — not from the model’s memo.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the model never writes a clause number we trust. It writes a quote. Code reads the number from the contract.</li>
+      <li>Step 2: the small model sometimes copies the number into the quote, or uses “…” to skip words. Both are handled: the parts must be in the same clause, in this order.</li>
+      <li>Step 3: a made-up quote is kept, so the lawyer sees it — but it is marked, and the risk of the contract ignores it. This is the Mata v. Avianca answer.</li>
+      <li>Step 4: the list that matters for closing is code. The model’s risk for the same clause varied between runs — the consent list did not.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Legal · what we saw">
+  <header class="hd"><div class="eyebrow">02 · Legal · what we saw on the first runs</div><h2 class="title">Four surprises, four fixes in code</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:18px 24px">
+    <div class="card tight f">
+      <div class="kicker bad">1 · No plan, because no plan tool</div>
+      <div class="fix"><div>Asked to call <code>write_todos</code> first: 2 runs, both sent all 8 <code>task</code> calls at once.</div><div class="arrow-r">→</div><div>deepagents 0.7.32 adds it only with <code>TodoListMiddleware</code>. Here the index <b>is</b> the plan.</div></div>
+    </div>
+    <div class="card tight f">
+      <div class="kicker bad">2 · A reviewer came back empty</div>
+      <div class="fix"><div>3 of 6 full runs: <code>finish_reason=length</code>. Once 3 times in a row → no memo, a crash.</div><div class="arrow-r">→</div><div><code>retry_runaway</code> · <code>main.py</code> sends the lead back once for a missing review.</div></div>
+    </div>
+    <div class="card tight f">
+      <div class="kicker bad">3 · A bonus asked for “a consent”</div>
+      <div class="fix"><div>One kind <code>change_of_control</code> for “the customer may leave” and “the manager gets a bonus”.</div><div class="arrow-r">→</div><div>A second kind: <code>change_of_control_payment</code>. Only a real consent goes on the list.</div></div>
+    </div>
+    <div class="card tight f">
+      <div class="kicker warn">4 · The same clause, two risks</div>
+      <p>Elbe’s change of control (DR-2, 7.2): “high” in 1 run, “medium” in 2. The consent list did not change — code makes it from the kind and the clause.</p>
+    </div>
+  </div>
+  <div class="src" style="position:absolute;left:88px;bottom:58px">Terminal, Gemma 4 26B-A4B: DR-2 3 of 3 flags, 57 s · DR-1, 5 runs after the fixes: 10, 11, 10, 10, 10 of 11 flags, 123–217 s — 2026-10-24</div>
+  <aside class="notes">
+    <ul>
+      <li>All four came from real runs while building this example.</li>
+      <li>Card 1: a surprise in the library. The prompt asked for a plan, and there was no plan tool to call. Read the release notes of your harness.</li>
+      <li>Card 2: the loop from section 01. Two nets: the retry in <code>model.py</code>, and code that counts the reviews. A contract with no review sends the lead back once. A run with no memo still sends the table that code checked.</li>
+      <li>Card 3: the same lesson as the hail claim in the LangGraph deck. One value for two meanings gives the wrong action.</li>
+      <li>Card 4: not a bug. The model’s judgment varies; the rule that matters is in code. The one miss in the DR-1 runs: the low-risk renewal in CUS-01 (14.1).</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 1 legal">
+  <header class="hd"><div class="eyebrow">Code stop 1 / 8 · 02 · Legal · the agents</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>1_legal_due_diligence/agent</code><span class="stop-meta"><span class="stop-chip">gateway :24000</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">1_legal_due_diligence/agent/</span>
+├── <span class="go">review.py</span>     <span class="c">Flag · ContractReview · Memo · 2 agents</span>
+├── <span class="go">checks.py</span>     <span class="c">locate · consents · score</span>
+├── <span class="go">main.py</span>       <span class="c">stream · missing reviews · SIGTERM</span>
+├── <span class="go">model.py</span>      <span class="c">the alias · retry_runaway</span>
+├── expected.json <span class="c">the 11 planted flags</span>
+└── Dockerfile    <span class="c">→ code stop 2</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>review.py</code> — the <code>Flag</code> kinds with their descriptions, then <code>build_agent()</code>.</li><li><code>model.py</code> — <code>retry_runaway</code>.</li><li><code>main.py</code> — <code>stream(..., subgraphs=True, version="v2")</code>: <code>ns</code> says which agent spoke.</li><li><code>checks.py</code> — <code>locate()</code>. Then run <code>main.py DR-2</code>.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/1_legal_due_diligence/agent · 2026-10-25</span></div>
+<pre><span class="cmd">uv run main.py DR-2</span><span class="out">[ 2.6s] lead -> contract-reviewer: Review /dataroom/CUS-01_…  <span class="c">× 3</span>
+[ 7.2s]    reviewer reads /dataroom/CUS-01_elbe_automotive_supply.txt
+[29.4s]    reviewed EMP-01_managing_director.txt: 1 flag(s)
+<span class="warn">a reply ran away (output_tokens 8192) - one more try at 0.7</span>
+[52.2s]    reviewed SUP-01_servotech_components.txt: 2 flag(s)
+Consents before closing (code):
+  - CUS-01_…: written consent of Elbe Automotive (clause 7.2)
+<span class="hi">3 of 3 contracts in 53.9 s · planted red flags: 3 of 3</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Switch to the editor. Open <code>50_practical/1_legal_due_diligence/agent</code>. The backend, the frontend and <code>k8s/</code> come in code stop 2.</li><li>In <code>main.py</code>: <code>part["ns"] == ()</code> is the lead. Every other namespace is a reviewer. That is how the terminal — and later the UI — shows each reviewer live.</li><li>Run <code>DR-2</code> live (about 1 minute). <code>DR-1</code> takes about 2 minutes — run it only if there is time.</li><li>At the end it prints how many of the planted flags it found.</li></ul></aside>
+</section>
+
+<section class="slide" data-title="Legal · deploy · architecture">
+  <header class="hd"><div class="eyebrow">02 · Legal · deploy · architecture</div><h2 class="title">Namespace <span class="hl">legal</span>: a web app + a Job per data room</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <svg viewBox="0 0 860 444" width="860" height="444" aria-label="Namespace legal: frontend, backend and Postgres are always on; the backend creates one Job per data room; the Job calls the AI gateway and reports to the backend">
+      <text class="dg-t s" x="0" y="34">outside the cluster</text>
+      <rect class="dg-box" x="0" y="54" width="150" height="90" rx="12"/><text class="dg-t" x="75" y="88" text-anchor="middle">browser</text><text class="dg-t s" x="75" y="110" text-anchor="middle">port-forward</text><text class="dg-t s" x="75" y="130" text-anchor="middle">:8094</text>
+      <rect class="dg-box" x="0" y="216" width="150" height="84" rx="12"/><text class="dg-t" x="75" y="252" text-anchor="middle">AI gateway</text><text class="dg-t s" x="75" y="276" text-anchor="middle">laptop :24000</text>
+      <rect class="dg-box host" x="180" y="1" width="678" height="442" rx="16"/>
+      <text class="dg-t a" x="200" y="34">namespace legal</text>
+      <rect class="dg-box accent" x="200" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="295" y="80" text-anchor="middle">Deployment × 1</text><text class="dg-t" x="295" y="104" text-anchor="middle">frontend</text><text class="dg-t s" x="295" y="127" text-anchor="middle">nginx · svc :80</text>
+      <rect class="dg-box accent" x="425" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="520" y="80" text-anchor="middle">Deployment × 2</text><text class="dg-t" x="520" y="104" text-anchor="middle">backend</text><text class="dg-t s" x="520" y="127" text-anchor="middle">no model · svc :8000</text>
+      <rect class="dg-box accent" x="650" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="745" y="80" text-anchor="middle">StatefulSet × 1</text><text class="dg-t" x="745" y="104" text-anchor="middle">postgres</text><text class="dg-t s" x="745" y="127" text-anchor="middle">svc :5432</text>
+      <path class="dg-line a" d="M150,99 L196,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M390,99 L421,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line" d="M615,99 L646,99" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M803,144 L803,160"/>
+      <rect class="dg-box soft" x="766" y="160" width="74" height="32" rx="8"/><text class="dg-t s" x="803" y="181" text-anchor="middle">PVC</text>
+      <rect class="dg-box accent" x="425" y="216" width="190" height="84" rx="12" style="stroke-dasharray:7 5"/><text class="dg-t s a" x="520" y="240" text-anchor="middle">Job × n</text><text class="dg-t" x="520" y="263" text-anchor="middle">dd-reviewer-…</text><text class="dg-t s" x="520" y="285" text-anchor="middle">lead + 8 reviewers</text>
+      <path class="dg-line" d="M490,144 L490,212" marker-end="url(#ah)"/><text class="dg-t s" x="482" y="184" text-anchor="end">creates</text>
+      <path class="dg-line ok" d="M560,216 L560,148" marker-end="url(#ah-ok)"/><text class="dg-t ok" x="568" y="176" style="font-size:14px">GET contracts</text><text class="dg-t ok" x="568" y="196" style="font-size:14px">POST progress · memo</text>
+      <path class="dg-line a" d="M425,258 L154,258" marker-end="url(#ah-a)" stroke-dasharray="6 5"/><text class="dg-t s" x="290" y="248" text-anchor="middle">host.containers.internal</text>
+      <rect class="dg-box soft" x="650" y="236" width="190" height="44" rx="8"/><text class="dg-t s" x="745" y="263" text-anchor="middle">emptyDir · /work</text>
+      <path class="dg-line" d="M615,258 L646,258" marker-end="url(#ah)"/>
+      <text class="dg-t s" x="200" y="340">config · secrets · rights</text>
+      <rect class="dg-box" x="194" y="352" width="128" height="72" rx="10"/><text class="dg-t s a" x="258" y="374" text-anchor="middle">ConfigMap</text><text class="dg-t" x="258" y="395" text-anchor="middle" style="font-size:14px">agent-job</text><text class="dg-t s" x="258" y="414" text-anchor="middle" style="font-size:13px">→ backend</text>
+      <rect class="dg-box" x="326" y="352" width="128" height="72" rx="10"/><text class="dg-t s a" x="390" y="374" text-anchor="middle">ConfigMap</text><text class="dg-t" x="390" y="395" text-anchor="middle" style="font-size:14px">agent-settings</text><text class="dg-t s" x="390" y="414" text-anchor="middle" style="font-size:13px">→ Job</text>
+      <rect class="dg-box" x="458" y="352" width="128" height="72" rx="10"/><text class="dg-t s a" x="522" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="522" y="395" text-anchor="middle" style="font-size:14px">model-api-key</text><text class="dg-t s" x="522" y="414" text-anchor="middle" style="font-size:13px">→ Job only</text>
+      <rect class="dg-box" x="590" y="352" width="128" height="72" rx="10"/><text class="dg-t s a" x="654" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="654" y="395" text-anchor="middle" style="font-size:14px">postgres</text><text class="dg-t s" x="654" y="414" text-anchor="middle" style="font-size:13px">→ backend + db</text>
+      <rect class="dg-box" x="722" y="352" width="128" height="72" rx="10"/><text class="dg-t s a" x="786" y="374" text-anchor="middle">SA + Role</text><text class="dg-t" x="786" y="395" text-anchor="middle" style="font-size:14px">deal-team</text><text class="dg-t s" x="786" y="414" text-anchor="middle" style="font-size:13px">Jobs only</text>
+    </svg>
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>Comes from</th><th>Objects</th></tr></thead>
+        <tbody>
+          <tr><td><code>namespace.yaml</code></td><td>Namespace</td></tr>
+          <tr><td><code>frontend.yaml</code> · <code>backend.yaml</code></td><td>Deployment + Service, each</td></tr>
+          <tr><td><code>postgres.yaml</code></td><td>StatefulSet + Service → PVC</td></tr>
+          <tr><td><code>rbac.yaml</code></td><td>ServiceAccount · Role · RoleBinding</td></tr>
+          <tr><td><code>agent-settings.yaml</code></td><td>ConfigMap: gateway URL, alias</td></tr>
+          <tr><td><code>agent-job.yaml</code></td><td>ConfigMap, made by kustomize</td></tr>
+          <tr><td><code>secrets.yaml</code></td><td>2 Secrets, local defaults</td></tr>
+          <tr><td>the backend, per data room</td><td>Job</td></tr>
+        </tbody>
+      </table>
+      <div class="callout f"><span class="lbl">Like HR</span>The shape of the LangGraph HR Job. New: the work takes <b>minutes</b>, so progress matters more — and so does a clean stop.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The same shape as the HR example of the LangGraph practical. Always on: nginx, the backend with 2 replicas, Postgres.</li>
+      <li>Comes and goes: one Job per data room. The lead and all 8 reviewers run in this one pod, as threads. It is the only pod with the model key.</li>
+      <li>The green arrow: the Job fetches the contracts with a one-time token, copies them into an <code>emptyDir</code>, and posts each delegation and each review. The pod’s root filesystem is read-only.</li>
+      <li>The backend has 2 replicas, so a progress POST can reach either one. That works because the progress lives in Postgres.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Legal · deploy · stop when told">
+  <header class="hd"><div class="eyebrow">02 · Legal · deploy · PID 1</div><h2 class="title">A deleted pod <span class="hl">worked on</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <div class="code-title">agent/main.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-6@1-1"><code># In a container this process is PID 1, and PID 1 IGNORES
+# SIGTERM unless it sets a handler. The old pod then used its
+# 30 s grace period to finish, while the Job's new pod started
+# again. os._exit, not sys.exit: sys.exit waits for the model
+# calls in the reviewers' threads.
+signal.signal(signal.SIGTERM, lambda *_: os._exit(143))</code></pre>
+      <div class="code-title">k8s/agent-job.yaml</div>
+<pre class="code xs" data-lang="yaml" data-lines="1-3@2"><code>backoffLimit: 1                # a second try: a try costs minutes of GPU
+activeDeadlineSeconds: 1800    # 8 contracts take about 2 min - stop after 30
+ttlSecondsAfterFinished: 3600  # delete the Job 1 hour after the end</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight badb f" data-step="1"><div class="kicker bad">What happened</div><p>The test deleted the Job’s pod. The old pod finished DR-2 in its grace period and sent a memo. The new pod sent a second one — and it <b>overwrote</b> the first.</p></div>
+      <div class="card tight okb f" data-step="2"><div class="kicker ok">Two fixes</div><p>A <code>SIGTERM</code> handler in the agent, and the backend keeps the <b>first</b> memo only.</p></div>
+      <div class="callout f"><span class="lbl">Why PID 1</span>The kernel gives the init process no default signal action. See <a href="https://docs.docker.com/reference/cli/docker/container/run/#init" target="_blank" rel="noopener"><code>docker run --init</code></a>.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>This one only the cluster showed. Kubernetes sends <code>SIGTERM</code>, waits 30 seconds, then kills. Our Python process was PID 1 in its container, and PID 1 does not die on <code>SIGTERM</code> by default.</li>
+      <li>Step 1: so the old pod went on for 30 seconds — long enough to finish the small data room — while the Job’s replacement pod started from zero.</li>
+      <li>Step 2: two fixes, on both sides. The agent stops at once. <code>os._exit</code>, because <code>sys.exit</code> waits for the threads that hold open model calls. And the backend refuses a second memo for the same review.</li>
+      <li>The Job limits: one retry, because a try costs minutes of GPU time. A deadline of 30 minutes, for a model that hangs.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Legal · deploy · what we saw">
+  <header class="hd"><div class="eyebrow">02 · Legal · deploy · what we saw</div><h2 class="title">Two data rooms = <span class="hl">two Jobs</span>, one pod killed</h2><div class="rule"></div></header>
+  <div class="body grid3">
+    <div class="card okb">
+      <div class="kicker ok">Both data rooms at once · k3d</div>
+      <div class="term mt-s" style="background:#15161C"><pre style="font-size:13px"><span class="cmd">kubectl -n legal get jobs,pods -w</span><span class="out">dd-reviewer-…  Running
+dd-reviewer-…  Running</span><span class="out">DR-1 <span class="hi">10 of 11</span> · 152 s
+DR-2 <span class="hi">3 of 3</span> · 138 s
+no ⚑</span></pre></div>
+      <p class="small mt-s">2 Jobs in parallel · 2026-10-24</p>
+    </div>
+    <div class="card f">
+      <div class="kicker">The Job’s pod deleted after 2 of 8</div>
+      <p>The pod was gone after <b>1 s</b> (the <code>SIGTERM</code> handler). A new pod did the whole data room again.</p>
+      <p class="mt-s">The memo after <b>267 s</b> instead of about 150 s.</p>
+      <p class="small mt-s">The reviews are not saved between pods: a retry starts from zero.</p>
+    </div>
+    <div class="card f">
+      <div class="kicker">More tests</div>
+      <ul class="small">
+        <li>laptop web, DR-2: 49.5 s, the 3 boxes lit up one by one</li>
+        <li>the Job’s endpoints with a wrong token: <code>403</code></li>
+        <li>images: reviewer 460 MB · backend 519 MB · frontend 55.7 MB</li>
+      </ul>
+      <div class="callout mt-s"><span class="lbl">One GPU</span>Two Jobs share one model server. Each Job took longer than alone.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: two data rooms, two Jobs. DR-2 alone takes about a minute; next to DR-1 it took 138 s, because both Jobs share the one GPU behind the gateway.</li>
+      <li><kbd>→</kbd> Middle: the kill test after the fix. The pod is gone in one second. The new pod starts from zero — this example does not save the reviews between pods. An exercise: post each review and skip the finished ones on a retry.</li>
+      <li><kbd>→</kbd> Right: the token test and the image sizes. The reviewer image is mostly Python packages.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 2 legal deploy">
+  <header class="hd"><div class="eyebrow">Code stop 2 / 8 · 02 · Legal · deploy</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>1_legal_due_diligence</code><span class="stop-meta"><span class="stop-chip">k3d · Podman</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">1_legal_due_diligence/</span>
+├── <span class="d">agent/</span>       <span class="c">code stop 1 · Dockerfile</span>
+├── <span class="d">backend/</span>
+│   ├── <span class="go">server.py</span>  <span class="c">input · progress · result · token</span>
+│   ├── <span class="go">jobs.py</span>    <span class="c">a Job, or a local process</span>
+│   ├── store.py   <span class="c">SQLite / Postgres</span>
+│   └── data/      <span class="c">2 data rooms, 11 contracts</span>
+├── <span class="d">frontend/</span>    <span class="c">one box per contract · the memo</span>
+└── <span class="d">k8s/</span>
+    ├── <span class="go">agent-job.yaml</span> <span class="c">the Job template</span>
+    ├── <span class="go">rbac.yaml</span>      <span class="c">deal-team: Jobs only</span>
+    └── deploy.sh · postgres · secrets</pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>backend/server.py</code> — <code>POST /api/reviews</code>: 3 URLs and a one-time token.</li><li><code>save_result()</code> — the first memo wins, a late pod changes nothing.</li><li><code>k8s/agent-job.yaml</code> — <code>emptyDir</code>, <code>readOnlyRootFilesystem</code>, the limits.</li><li>Live: review DR-1 and DR-2, delete one Job’s pod.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/1_legal_due_diligence</span></div>
+<pre><span class="cmd">./k8s/deploy.sh</span><span class="out"><span class="c">3 images · k3d image import · apply -k · port-forward :8094</span></span><span class="cmd">kubectl -n legal get jobs,pods -w</span><span class="cmd">kubectl -n legal delete pod -l app=dd-reviewer</span><span class="out"><span class="c">the old pod is gone in 1 s · a new pod starts the data room again</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Before the session: <code>./k8s/deploy.sh</code> once. It builds three images: the reviewer, the backend, the frontend.</li><li>Keep <code>kubectl -n legal get jobs,pods -w</code> next to the browser. Each click on “Review” makes a new Job appear.</li><li>In the UI: each box is one contract of the index. It lights up when the lead delegates it and turns green when its review arrives. Then the memo, the flags, and each contract with the clause that code found.</li><li>Exercise from the README: add a third data room with 20 contracts. Does the time grow with the number of contracts, or with the longest one?</li></ul></aside>
+</section>
+
+<!-- ================================================================== 03 ENERGY -->
+
+<section class="slide divider" data-section="03 · Energy" data-min="26" data-title="03 · Energy · grid losses">
+  <div class="num">03</div>
+  <h2>Energy · a grid analyst with a sandbox</h2>
+  <p class="sub">The model writes Python and runs it on 10 months of meter data. The code runs in a box with no network, no key and no agent.</p>
+  <div class="meta"><span class="chip time">≈ 26 min</span><span class="chip">execute · BaseSandbox · write_todos · ToolCallLimitMiddleware · a sandbox Pod</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>The first agent where we do not know the steps. Which transformer? Which meter? Only the data knows. So the agent plans, writes code, runs it, and plans again. The interesting part is where that code runs — and what we had to put in the box before the answers were right.</p></aside>
+</section>
+
+<section class="slide" data-title="Energy · the job">
+  <header class="hd"><div class="eyebrow">03 · Energy · the job</div><h2 class="title">“Why were the losses in <span class="hl">D4</span> higher in October?”</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th>What is in the data</th><th>What the analyst must find</th></tr></thead>
+      <tbody>
+        <tr><td>6 districts, 180 smart meters, 3 transformers each, one row per day, Jan–Oct 2026</td><td>—</td></tr>
+        <tr><td>Loss = energy into the district − energy its meters reported. Normal: 4–6 %</td><td>D4 in October: <b>18.95 %</b> · Jan–Sep mean <b>5.09 %</b></td></tr>
+        <tr class="f"><td>The data concentrator of <b>T4-2</b> fails on 24 October: 10 meters send nothing</td><td>missing readings, about <b>1,030 kWh</b></td></tr>
+        <tr class="f"><td>The bakery meter <b>M4-27</b> reports only 15 % of its use from 14 October</td><td>a suspect meter, about <b>925 kWh</b></td></tr>
+        <tr class="f"><td>A cold week, 20–27 October, in every district</td><td>a red herring for D4</td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:12px">
+      <div class="bubble anim" style="--d:.15s"><div class="who">Head of grid operations · Beskydy Grid</div>Why were the losses in district D4 higher in October 2026 than in the months before?</div>
+      <div class="callout f"><span class="lbl">Real world</span>Energy that goes in and is never billed is “non-technical loss”: theft, fraud, meter faults. Research on smart meter data looks for exactly these two causes: “detection of energy theft and metering defects” (<a href="https://research.monash.edu/en/publications/detection-of-energy-theft-and-metering-defects-in-advanced-meteri/" target="_blank" rel="noopener">Yip et al., 2018</a>).</div>
+      <div class="src">Size: US$96 billion a year (<a href="https://www.ey.com/content/dam/ey-unified-site/ey-com/en-gl/services/assurance/documents/ey-loss-prevention-services-for-utilities.pdf" target="_blank" rel="noopener">EY, a services brochure</a>) — other papers say over US$25 billion, so the size is not certain.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The data is generated by <code>backend/data/generate.py</code>. Two causes are planted, and one red herring.</li>
+      <li><kbd>→</kbd> Cause 1: a concentrator under transformer T4-2 fails. Ten meters go silent. Their energy is used but not counted.</li>
+      <li><kbd>→</kbd> Cause 2: one meter reports much less than before, while its load did not drop. Tampering — or a broken meter.</li>
+      <li><kbd>→</kbd> The cold week raises technical loss everywhere a little. An analyst who stops there is wrong.</li>
+      <li>The EY number is from a vendor brochure. Say so: the size is not certain, the problem is.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Energy · the design">
+  <header class="hd"><div class="eyebrow">03 · Energy · the design</div><h2 class="title">The agent’s <span class="hl">hands are in a box</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 560" width="1424" height="560" aria-label="The agent in the Job's pod writes scripts and runs them with execute in a separate sandbox pod; code checks the Analysis; the head of grid operations reads the answer">
+      <rect class="dg-box host" x="0" y="10" width="600" height="380" rx="16"/><text class="dg-t a" x="24" y="44">the Job’s pod · grid-analyst</text>
+      <rect class="dg-box accent" x="30" y="64" width="540" height="116" rx="14"/><text class="dg-t" x="300" y="100" text-anchor="middle">create_deep_agent</text><text class="dg-t s" x="300" y="126" text-anchor="middle">write_todos · write_file · read_file · execute</text><text class="dg-t s" x="300" y="150" text-anchor="middle">the model: on the gateway</text>
+      <rect class="dg-box" x="30" y="206" width="260" height="52" rx="10"/><text class="dg-t s" x="160" y="238" text-anchor="middle">TodoListMiddleware</text>
+      <rect class="dg-box" x="310" y="206" width="260" height="52" rx="10"/><text class="dg-t s" x="440" y="238" text-anchor="middle">retry_runaway</text>
+      <rect class="dg-box" x="30" y="272" width="260" height="52" rx="10"/><text class="dg-t s" x="160" y="304" text-anchor="middle">run_what_you_wrote</text>
+      <rect class="dg-box" x="310" y="272" width="260" height="52" rx="10"/><text class="dg-t s" x="440" y="304" text-anchor="middle">ToolCallLimit · 30</text>
+      <text class="dg-t s" x="300" y="360" text-anchor="middle">middleware: code, around every call</text>
+      <rect class="dg-box host" x="800" y="10" width="600" height="380" rx="16"/><text class="dg-t a" x="824" y="44">the sandbox Pod · grid-sandbox</text>
+      <rect class="dg-box" x="830" y="64" width="540" height="70" rx="12"/><text class="dg-t" x="1100" y="106" text-anchor="middle">python /workspace/step3.py</text>
+      <rect class="dg-box" x="830" y="152" width="540" height="62" rx="12"/><text class="dg-t s" x="1100" y="190" text-anchor="middle">gridlib · pandas · matplotlib</text>
+      <rect class="dg-box" x="830" y="232" width="540" height="62" rx="12"/><text class="dg-t s" x="1100" y="270" text-anchor="middle">/workspace/data/*.csv → /workspace/charts/*.png</text>
+      <text class="dg-t bad" x="1100" y="350" text-anchor="middle" style="font-size:16px">no network · no token · no key · 1 CPU · 1 Gi</text>
+      <path class="dg-line a" d="M570,100 L826,100" marker-end="url(#ah-a)"/><text class="dg-t s a" x="698" y="90" text-anchor="middle">exec</text>
+      <path class="dg-line" d="M826,128 L574,128" marker-end="url(#ah)"/><text class="dg-t s" x="698" y="152" text-anchor="middle">stdout · files</text>
+      <g class="svg-f" data-step="1">
+        <rect class="dg-box" x="0" y="440" width="600" height="90" rx="14"/><text class="dg-t" x="300" y="476" text-anchor="middle">code · checks.py</text><text class="dg-t s" x="300" y="502" text-anchor="middle">every number again, from the same CSV files</text>
+        <path class="dg-line" d="M160,390 L160,436" marker-end="url(#ah)"/><text class="dg-t s" x="170" y="420">Analysis (JSON)</text>
+        <path class="dg-line" d="M440,436 L440,394" marker-end="url(#ah)" stroke-dasharray="6 5"/><text class="dg-t s" x="450" y="420">problems → once more</text>
+      </g>
+      <g class="svg-f" data-step="2">
+        <rect class="dg-box" x="800" y="440" width="600" height="90" rx="14" style="stroke:#F0603C;stroke-width:2"/><text class="dg-t" x="1100" y="476" text-anchor="middle">head of grid operations</text><text class="dg-t s" x="1100" y="502" text-anchor="middle" style="fill:#B9401F">reads the answer, the checks, the chart, the scripts</text>
+        <path class="dg-line o" d="M600,485 L796,485" marker-end="url(#ah-o)"/>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: the agent, in the Job’s pod. It plans with <code>write_todos</code>, writes scripts, and runs them with <code>execute</code>. The grey boxes are middleware — plain code around every model call and every tool call.</li>
+      <li>Right: the sandbox. Another pod. The scripts, the data and the charts all live there. deepagents builds even <code>read_file</code> and <code>write_file</code> from its <code>execute</code>, so every file the model touches is in the box.</li>
+      <li>Why a box: the model writes code that nobody has read, and the agent runs it. In the agent’s own process, that code could read the gateway key, call any server, or delete files. In the box it can only waste one CPU for 2 minutes per command.</li>
+      <li><kbd>→</kbd> Bottom left: code checks every number again, and sends the problems back once.</li>
+      <li><kbd>→</kbd> Bottom right: a person reads the answer — with the checks next to it, and every script the agent ran.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Energy · a sandbox in four methods">
+  <header class="hd"><div class="eyebrow">03 · Energy · execute · BaseSandbox</div><h2 class="title">A sandbox is <span class="hl">four methods</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">agent/sandbox.py · the laptop box</div>
+<pre class="code xs" data-lang="py" data-lines="1-6@1-1 8-11@2-2"><code>class _ExecSandbox(BaseSandbox):
+    def id(self) -> str: ...
+    def execute(self, command, *, timeout=None):
+        output, code = self._run(f"cd /workspace && {command}",
+                                 None, timeout or TIMEOUT)
+    def upload_files(self, files): ...   # base64 through exec
+    def download_files(self, paths): ...
+class ContainerSandbox(_ExecSandbox):
+    # podman run ... --network none --read-only --tmpfs /tmp
+    #   --memory 1g --cpus 1 --pids-limit 256
+    def _run(self, command, stdin, timeout): ...  # podman exec</code></pre>
+      <div class="code-title mt-s">agent/analyst.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@3"><code># execute always goes to the DEFAULT backend
+backend=CompositeBackend(default=sandbox, routes={
+    "/large_tool_results/": StateBackend(), ...})</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">Four methods</div><p><code>execute</code>, <code>upload_files</code>, <code>download_files</code>, <code>id</code>. deepagents builds <code>ls</code>, <code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, <code>glob</code>, <code>grep</code> from them.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">Two boxes, one class</div><p>The laptop: a Podman container. The cluster: <code>PodSandbox</code>, a Pod, through <code>pods/exec</code> of the Kubernetes API.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">The sandbox is the default</div><p><code>execute</code> goes only to the default backend. Big tool results go to the run’s state: the sandbox user may not write to <code>/</code>.</p></div>
+      <div class="callout warn f"><span class="lbl">A timeout</span>120 s per command, then <code>kill -9 -1</code> in the box: every process but PID 1.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the whole contract of a sandbox. Any box — a container, a pod, a hosted sandbox — only has to run a command and move files.</li>
+      <li>Files go in and out as base64 through <code>exec</code>. The way in uses <code>head -c N</code>, so the exec stream never has to close its stdin.</li>
+      <li>Step 2: the same agent, two boxes. <code>open_sandbox()</code> picks the Pod when it runs in the cluster.</li>
+      <li>Step 3: a trap. Put the sandbox on a route, and <code>execute</code> is gone. It must be the default.</li>
+      <li>The timeout: an endless loop costs one CPU for 2 minutes, and then the model sees “Timed out after 120 s”.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Energy · it wrote, but did not run">
+  <header class="hd"><div class="eyebrow">03 · Energy · middleware · a plan · a budget</div><h2 class="title">The model wrote code, but <span class="hl">did not run it</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">agent/analyst.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-8@1-1 10-11@2-2 12-14@3"><code>@wrap_tool_call
+def run_what_you_wrote(request, handler):
+    result = handler(request)
+    path = request.tool_call["args"].get("file_path", "")
+    if request.tool_call["name"] == "write_file" \
+            and path.endswith(".py"):
+        result.content += f"\nNext: run it - python {path}"
+    return result
+
+middleware=[
+    TodoListMiddleware(),          # 0.7: no write_todos by itself
+    retry_runaway,
+    run_what_you_wrote,
+    ToolCallLimitMiddleware(run_limit=30, exit_behavior="end")]</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight badb f" data-step="1"><div class="kicker bad">12 scripts in a row</div><p>…and no <code>execute</code>. Or <code>check_v2.py</code> to <code>check_v20.py</code> of one script. The tool result now says: <b>now run it</b>.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">A real plan</div><p>Here the next step depends on the last result: district → transformer → meter. So the plan tool is on.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">A budget that code sets</div><p>30 tool calls per turn, then the turn ends. <code>main.py</code> then asks: <b>answer now</b>, with what you found.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the strangest habit of the 26B. It wrote a script, then the next one, and never ran the first. A <code>wrap_tool_call</code> adds one line to the tool result. That ended it.</li>
+      <li>Step 2: compare with legal. There the index was the plan. Here the agent cannot know the next step before it sees the last output, so <code>TodoListMiddleware</code> is on, and the UI shows the plan live.</li>
+      <li>Step 3: one budget for all tools. Without it, the <code>check_v20.py</code> loop runs until the recursion limit. With it, the turn ends cleanly and code asks for the answer.</li>
+      <li>All three are code. None is a prompt line — the prompt already said “a script that worked is finished: never write a _v2”.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Energy · tested building blocks">
+  <header class="hd"><div class="eyebrow">03 · Energy · what is in the box</div><h2 class="title">Give the small model <span class="hl">tested building blocks</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <div class="code-title">the data README in the box · gridlib (import gridlib as g)</div>
+<pre class="code xs" data-lang="text"><code>g.monthly_loss(district)          per month: in, reported, loss %
+g.baseline_pct(district, month)   the mean, January to the month before
+g.extra_loss_kwh(district, month) what the causes must explain
+g.by_transformer(district, month) per transformer: gaps, change %
+g.missing_readings(district, month)  per meter: days, kwh_not_counted
+g.usage_change(district, month)   per meter: change %, kwh_less</code></pre>
+      <div class="grid2" style="gap:14px">
+        <div class="card center badb f"><div class="big-stat" style="color:var(--bad)">2 of 5</div><div class="stat-lbl">laptop runs found both causes<br>with pandas alone · 0 of 8 in k3d</div></div>
+        <div class="card center okb f"><div class="big-stat" style="color:var(--ok)">4 of 4</div><div class="stat-lbl">runs found both causes<br>with gridlib in the box</div></div>
+      </div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight badb f"><div class="kicker bad">With pandas alone</div><ul class="small"><li>forgot to join meters to their district: a loss of <b>−411 %</b></li><li>took one month as the baseline</li><li>called the 10 silent T4-2 meters “tampering”</li></ul></div>
+      <div class="card tight f"><div class="kicker">gridlib finds nothing by itself</div><p>It computes. The agent still picks the district, the transformer and the meters — and the two kinds of cause.</p></div>
+      <div class="callout f"><span class="lbl">So</span>The sandbox was the same either way. What changed is <b>what is in it</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The biggest lesson of this example. With pandas alone, the model wrote plausible code with silly bugs: a missing join, a baseline of one month.</li>
+      <li><kbd>→</kbd> Before <code>gridlib</code>: 2 of the last 5 laptop runs found both causes, and no answer of 8 k3d runs passed the code checks.</li>
+      <li><kbd>→</kbd> After: 4 of 4 runs — 2 on the laptop, 2 in k3d.</li>
+      <li><code>gridlib.py</code> is read-only in <code>/opt/grid</code>, in the sandbox image. It is tested; the model’s scripts import it. Like a team gives a new analyst its own library.</li>
+      <li>The agent still does the analysis. It must still tell missing readings from a meter that reports too little.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Energy · what we saw">
+  <header class="hd"><div class="eyebrow">03 · Energy · what we saw</div><h2 class="title">4 of 4 runs found both causes — <span class="hl">with the safety nets</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>Where</th><th>Found</th><th>Loss and baseline</th><th>Explained</th><th>Problems at the end</th><th>Time</th></tr></thead>
+        <tbody>
+          <tr><td>laptop, run 1</td><td class="yes">2 of 2</td><td>right</td><td>98 %</td><td>0</td><td>289 s</td></tr>
+          <tr><td>laptop, run 2</td><td class="yes">2 of 2</td><td>right</td><td>108 %</td><td>0</td><td>844 s</td></tr>
+          <tr><td>k3d, run 1</td><td class="yes">2 of 2</td><td>right</td><td>98 %</td><td>0</td><td>463 s</td></tr>
+          <tr><td>k3d, run 2</td><td class="yes">2 of 2</td><td>right</td><td>98 %</td><td>3</td><td>353 s</td></tr>
+        </tbody>
+      </table>
+      <div class="code-title">agent/main.py · the second turn</div>
+<pre class="code xs" data-lang="py"><code>second = run("Code checked your Analysis ... these problems:\n" + ...)
+# a second try can be worse than the first - keep the one with fewer
+if len(second_checks["problems"]) <= len(result_checks["problems"]):
+    analysis, result_checks = second, second_checks</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f"><div class="kicker">The 3 problems of k3d run 2</div><p>Real, and small: 3 meters with one missing day each, added to the T4-2 cause. Code says so in the UI. Its second turn had <b>19</b> problems, so code kept the first.</p></div>
+      <div class="card tight warnb f"><div class="kicker warn">Every run needed a net</div><p>A reply ran away, or a turn ended with no <code>Analysis</code>, or both. Without the nets, half of the runs end with no answer.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>“Found” means both planted causes, with the right meters, from <code>expected.json</code>. “Explained”: how much of the extra loss the causes add up to, counted by code.</li>
+      <li>Laptop run 2 took 14 minutes, because of runaway replies and retries. The model server is the slow part, not the box.</li>
+      <li>The second turn: code sends its list of problems back once. It can make things worse — so code keeps the answer with fewer problems.</li>
+      <li><kbd>→</kbd> Be honest about the nets: a deep agent on a local model still needs code around it, in every run.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 3 energy">
+  <header class="hd"><div class="eyebrow">Code stop 3 / 8 · 03 · Energy · the agent and the box</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>2_energy_grid_losses</code><span class="stop-meta"><span class="stop-chip">gateway · Podman</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">2_energy_grid_losses/</span>
+├── <span class="d">agent/</span>
+│   ├── <span class="go">analyst.py</span>  <span class="c">Analysis · PROMPT · middleware</span>
+│   ├── <span class="go">sandbox.py</span>  <span class="c">ContainerSandbox · PodSandbox</span>
+│   ├── <span class="go">checks.py</span>   <span class="c">every number again</span>
+│   └── main.py     <span class="c">stream · answer now · 2nd turn</span>
+├── <span class="d">sandbox/</span>
+│   ├── Dockerfile  <span class="c">Python 3.12 · non-root</span>
+│   └── <span class="go">gridlib.py</span>  <span class="c">read-only in /opt/grid</span>
+└── <span class="d">backend/data/</span>  <span class="c">4 CSV files · generate.py</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>sandbox.py</code> — <code>_ExecSandbox</code>: the 4 methods, then <code>ContainerSandbox</code>.</li><li><code>analyst.py</code> — <code>PROMPT</code>, <code>DATA_README</code>, the middleware list.</li><li><code>sandbox/gridlib.py</code> — one function, with its kWh.</li><li>Run <code>main.py</code>. In a second terminal: <code>podman ps</code> shows the box.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/2_energy_grid_losses/agent · 2026-10-25</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">[  0.2s] sandbox grid-sandbox-81e648 started
+[ 17.8s] $ python3 -c "import gridlib as g; ... usage_change(...)"
+<span class="warn">[172.7s]   -> Tool call limit exceeded.</span>
+[172.7s] the turn ended with no Analysis - answer now
+<span class="warn">[197.2s] code checks: 9 problem(s)</span>
+    - suspected_tampering M4-12: wrong: only 4% less
+[292.9s] after the second turn: 0 problem(s)
+[304.1s] sandbox grid-sandbox-81e648 deleted
+<span class="hi">loss 18.95 % · baseline 5.09 % · explained 98 % · 2 of 2</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Before the session: <code>podman build -t localhost/grid-sandbox:1.0 sandbox</code> once — the agent starts this image on the laptop too.</li><li>A run takes 2 to 5 minutes, sometimes more. Start it, then walk through the code while it works. The terminal prints the plan and every command.</li><li>Show <code>podman ps</code> while it runs: one container, <code>--network none</code>. It is removed at the end.</li><li>The run on the slide (2026-10-25) used every net: the tool budget ended the first turn, “answer now” gave an Analysis, code found 9 meters of T4-2 wrongly called “tampering”, and the second turn fixed all 9. 304 s.</li><li>Try the second question from the README: “Did the cold week at the end of October raise the losses in every district?”</li></ul></aside>
+</section>
+
+<section class="slide" data-title="Energy · deploy · architecture">
+  <header class="hd"><div class="eyebrow">03 · Energy · deploy · architecture</div><h2 class="title">Namespace <span class="hl">energy</span>: a Job that creates <span class="hl">a pod</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <svg viewBox="0 0 860 444" width="860" height="444" aria-label="Namespace energy: frontend, backend and Postgres; the backend creates a Job per question; the Job's pod creates one sandbox Pod and runs commands in it through exec">
+      <text class="dg-t s" x="0" y="34">outside the cluster</text>
+      <rect class="dg-box" x="0" y="54" width="150" height="90" rx="12"/><text class="dg-t" x="75" y="88" text-anchor="middle">browser</text><text class="dg-t s" x="75" y="110" text-anchor="middle">port-forward</text><text class="dg-t s" x="75" y="130" text-anchor="middle">:8095</text>
+      <rect class="dg-box" x="0" y="216" width="150" height="84" rx="12"/><text class="dg-t" x="75" y="252" text-anchor="middle">AI gateway</text><text class="dg-t s" x="75" y="276" text-anchor="middle">laptop :24000</text>
+      <rect class="dg-box host" x="180" y="1" width="678" height="442" rx="16"/>
+      <text class="dg-t a" x="200" y="34">namespace energy</text>
+      <rect class="dg-box accent" x="200" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="295" y="80" text-anchor="middle">Deployment × 1</text><text class="dg-t" x="295" y="104" text-anchor="middle">frontend</text><text class="dg-t s" x="295" y="127" text-anchor="middle">nginx · svc :80</text>
+      <rect class="dg-box accent" x="425" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="520" y="80" text-anchor="middle">Deployment × 2</text><text class="dg-t" x="520" y="104" text-anchor="middle">backend</text><text class="dg-t s" x="520" y="127" text-anchor="middle">no model · no box</text>
+      <rect class="dg-box accent" x="650" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="745" y="80" text-anchor="middle">StatefulSet × 1</text><text class="dg-t" x="745" y="104" text-anchor="middle">postgres</text><text class="dg-t s" x="745" y="127" text-anchor="middle">svc :5432</text>
+      <path class="dg-line a" d="M150,99 L196,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M390,99 L421,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line" d="M615,99 L646,99" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M803,144 L803,160"/>
+      <rect class="dg-box soft" x="766" y="160" width="74" height="32" rx="8"/><text class="dg-t s" x="803" y="181" text-anchor="middle">PVC</text>
+      <rect class="dg-box accent" x="425" y="216" width="190" height="84" rx="12" style="stroke-dasharray:7 5"/><text class="dg-t s a" x="520" y="240" text-anchor="middle">Job × n</text><text class="dg-t" x="520" y="263" text-anchor="middle">grid-analyst-…</text><text class="dg-t s" x="520" y="285" text-anchor="middle">SA analyst</text>
+      <path class="dg-line" d="M490,144 L490,212" marker-end="url(#ah)"/><text class="dg-t s" x="482" y="184" text-anchor="end">creates</text>
+      <path class="dg-line ok" d="M560,216 L560,148" marker-end="url(#ah-ok)"/><text class="dg-t ok" x="568" y="176" style="font-size:14px">GET data</text><text class="dg-t ok" x="568" y="196" style="font-size:14px">POST steps · answer</text>
+      <path class="dg-line a" d="M425,258 L154,258" marker-end="url(#ah-a)" stroke-dasharray="6 5"/><text class="dg-t s" x="290" y="248" text-anchor="middle">host.containers.internal</text>
+      <rect class="dg-box bad" x="650" y="216" width="190" height="84" rx="12" style="stroke-dasharray:7 5"/><text class="dg-t s bad" x="745" y="240" text-anchor="middle">Pod × 1 per Job</text><text class="dg-t" x="745" y="263" text-anchor="middle">grid-sandbox-…</text><text class="dg-t s" x="745" y="285" text-anchor="middle">no network · no token</text>
+      <path class="dg-line" d="M615,258 L646,258" marker-end="url(#ah)"/><text class="dg-t s" x="632" y="320" text-anchor="middle">create · exec · delete</text>
+      <text class="dg-t s" x="200" y="340">config · secrets · rights</text>
+      <rect class="dg-box" x="194" y="352" width="106" height="72" rx="10"/><text class="dg-t s a" x="247" y="374" text-anchor="middle">ConfigMap</text><text class="dg-t" x="247" y="395" text-anchor="middle" style="font-size:13px">agent-job</text><text class="dg-t s" x="247" y="414" text-anchor="middle" style="font-size:12px">→ backend</text>
+      <rect class="dg-box" x="304" y="352" width="106" height="72" rx="10"/><text class="dg-t s a" x="357" y="374" text-anchor="middle">ConfigMap</text><text class="dg-t" x="357" y="395" text-anchor="middle" style="font-size:13px">sandbox-pod</text><text class="dg-t s" x="357" y="414" text-anchor="middle" style="font-size:12px">→ Job</text>
+      <rect class="dg-box" x="414" y="352" width="106" height="72" rx="10"/><text class="dg-t s a" x="467" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="467" y="395" text-anchor="middle" style="font-size:13px">model-api-key</text><text class="dg-t s" x="467" y="414" text-anchor="middle" style="font-size:12px">→ Job only</text>
+      <rect class="dg-box" x="524" y="352" width="106" height="72" rx="10"/><text class="dg-t s a" x="577" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="577" y="395" text-anchor="middle" style="font-size:13px">postgres</text><text class="dg-t s" x="577" y="414" text-anchor="middle" style="font-size:12px">→ backend + db</text>
+      <rect class="dg-box" x="634" y="352" width="106" height="72" rx="10"/><text class="dg-t s a" x="687" y="374" text-anchor="middle">SA + Role</text><text class="dg-t" x="687" y="395" text-anchor="middle" style="font-size:13px">grid-ops</text><text class="dg-t s" x="687" y="414" text-anchor="middle" style="font-size:12px">Jobs</text>
+      <rect class="dg-box" x="744" y="352" width="106" height="72" rx="10"/><text class="dg-t s a" x="797" y="374" text-anchor="middle">SA + Role</text><text class="dg-t" x="797" y="395" text-anchor="middle" style="font-size:13px">analyst</text><text class="dg-t s" x="797" y="414" text-anchor="middle" style="font-size:12px">Pods + exec</text>
+    </svg>
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>Comes from</th><th>Objects</th></tr></thead>
+        <tbody>
+          <tr><td><code>frontend</code> · <code>backend.yaml</code></td><td>Deployment + Service, each</td></tr>
+          <tr><td><code>postgres.yaml</code></td><td>StatefulSet + Service → PVC</td></tr>
+          <tr><td><code>rbac.yaml</code></td><td><b>2</b> ServiceAccounts, Roles, bindings</td></tr>
+          <tr><td><code>sandbox-policy.yaml</code></td><td>NetworkPolicy</td></tr>
+          <tr><td><code>agent-job.yaml</code></td><td>ConfigMap: the Job template</td></tr>
+          <tr><td><code>sandbox-pod.yaml</code></td><td>ConfigMap: the Pod template</td></tr>
+          <tr><td><code>secrets.yaml</code></td><td>2 Secrets, local defaults</td></tr>
+          <tr><td>the backend · the Job’s pod</td><td>Job · sandbox Pod</td></tr>
+        </tbody>
+      </table>
+      <div class="callout f"><span class="lbl">Two accounts</span><code>grid-ops</code> (the backend) may create Jobs. <code>analyst</code> (the Job) may create, exec into and delete Pods. Nothing else.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The top row is the legal shape again. New: the Job’s pod creates a second pod, the sandbox, and talks to it through the Kubernetes API.</li>
+      <li>The red box: the sandbox Pod. A NetworkPolicy with no rules for its label — nothing in, nothing out. No ServiceAccount token. It cannot call the gateway, Postgres or the internet.</li>
+      <li>Why can the agent still run commands in it? <code>exec</code> goes from the API server through the kubelet, not through the pod network. A NetworkPolicy does not touch it.</li>
+      <li>Bottom row: two ServiceAccounts. Each one has exactly the rights of its step. The model key goes to the Job only; the box gets nothing.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Energy · deploy · the sandbox Pod">
+  <header class="hd"><div class="eyebrow">03 · Energy · deploy · the box in the cluster</div><h2 class="title">The sandbox Pod: <span class="hl">five locks</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">k8s/sandbox-pod.yaml · k8s/sandbox-policy.yaml</div>
+<pre class="code xs" data-lang="yaml" data-lines="1-3@1-1 4-5@2-2 6-9@3-3 10-12@4-4 13-14@5"><code>kind: NetworkPolicy             # no rule = deny all
+spec: {podSelector: {matchLabels: {app: grid-sandbox}},
+       policyTypes: ["Ingress", "Egress"]}
+---  # the Pod
+automountServiceAccountToken: false
+securityContext:
+  runAsNonRoot: true · readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities: {drop: ["ALL"]}
+resources:
+  limits: {cpu: "1", memory: 1Gi}
+volumes: emptyDir /workspace (200Mi) · /tmp (50Mi)
+activeDeadlineSeconds: 1800
+# + ownerReferences: the Job's pod (set in sandbox.py)</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <table class="t compact">
+        <thead><tr><th>Lock</th><th>So the model’s code cannot</th></tr></thead>
+        <tbody>
+          <tr class="f" data-step="1"><td>NetworkPolicy</td><td>reach the internet, the gateway, Postgres</td></tr>
+          <tr class="f" data-step="2"><td>no token</td><td>talk to Kubernetes</td></tr>
+          <tr class="f" data-step="3"><td>non-root, read-only</td><td>write outside its scratch space</td></tr>
+          <tr class="f" data-step="4"><td>limits + 120 s</td><td>take more than 1 CPU for 2 min</td></tr>
+          <tr class="f" data-step="5"><td>owner + deadline</td><td>outlive its analysis</td></tr>
+        </tbody>
+      </table>
+      <div class="callout okb f" data-step="5"><span class="lbl">The kill test</span>Both k3d runs: the test deleted the agent’s pod after about 20 s. Its sandbox was gone <b>in the same second</b>, and the Job’s second pod did the analysis again.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: a NetworkPolicy that selects the pod and lists no rule denies all. k3s enforces NetworkPolicy; not every cluster does — check yours.</li>
+      <li>Step 2: without the token, a script in the box cannot list pods or read secrets, even if the Role allowed it.</li>
+      <li>Step 3: the classic container hardening. The only writable places are two small <code>emptyDir</code> volumes.</li>
+      <li>Step 4: cost control. An endless loop is cut after 120 s per command.</li>
+      <li>Step 5: the <code>ownerReference</code> to the Job’s pod. Delete the Job, or its pod, and Kubernetes’ garbage collector deletes the box. <kbd>→</kbd> We tested it in both k3d runs.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 4 energy deploy">
+  <header class="hd"><div class="eyebrow">Code stop 4 / 8 · 03 · Energy · deploy</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>2_energy_grid_losses</code><span class="stop-meta"><span class="stop-chip">k3d · Podman</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">2_energy_grid_losses/</span>
+├── agent/<span class="go">sandbox.py</span> <span class="c">PodSandbox · ownerReferences</span>
+├── <span class="d">backend/</span>     <span class="c">no model, no sandbox inside</span>
+├── <span class="d">frontend/</span>    <span class="c">the plan · commands · checks · chart</span>
+└── <span class="d">k8s/</span>
+    ├── <span class="go">sandbox-pod.yaml</span>    <span class="c">the box template</span>
+    ├── <span class="go">sandbox-policy.yaml</span> <span class="c">nothing in, nothing out</span>
+    ├── <span class="go">rbac.yaml</span>           <span class="c">grid-ops · analyst</span>
+    ├── agent-job.yaml      <span class="c">SA analyst · POD_NAME/UID</span>
+    └── kustomization.yaml  <span class="c">2 configMapGenerators</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>sandbox.py</code> — <code>PodSandbox.__init__</code>: the template, the owner, wait until ready.</li><li><code>k8s/sandbox-pod.yaml</code> and <code>sandbox-policy.yaml</code>.</li><li><code>k8s/rbac.yaml</code> — two accounts; <code>agent-job.yaml</code> — the downward API.</li><li>Live: ask the D4 question, watch two pods, delete the agent’s pod.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/2_energy_grid_losses</span></div>
+<pre><span class="cmd">./k8s/deploy.sh</span><span class="out"><span class="c">4 images · k3d image import · apply -k · port-forward :8095</span></span><span class="cmd">kubectl -n energy get jobs,pods -w</span><span class="out"><span class="c">grid-analyst-…-xxxxx  Running   grid-sandbox-xxxxx  Running</span></span><span class="cmd">kubectl -n energy delete pod -l app=grid-analyst</span><span class="out"><span class="c">the sandbox goes in the same second · a new analyst pod starts</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Before the session: <code>./k8s/deploy.sh</code> once. Four images this time: the sandbox, the analyst, the backend, the frontend.</li><li><code>POD_NAME</code> and <code>POD_UID</code> come from the downward API in <code>agent-job.yaml</code>. The sandbox needs the UID for its <code>ownerReference</code>.</li><li>The <code>sandbox-pod</code> ConfigMap keeps its plain name (<code>disableNameSuffixHash</code>): <code>agent-job.yaml</code> names it, and kustomize cannot fix a name inside another ConfigMap’s file.</li><li>Expect 6 to 8 minutes for one analysis in the cluster. Start it first, then show the YAML.</li></ul></aside>
+</section>
+
+<!-- ================================================================== 04 IT OPS -->
+
+<section class="slide divider" data-section="04 · IT operations" data-min="26" data-title="04 · IT operations · incidents">
+  <div class="num">04</div>
+  <h2>IT operations · an incident agent that learns</h2>
+  <p class="sub">Runbooks as skills, a memory in Postgres, and one write that a person approves. A person’s “no” becomes the team’s rule.</p>
+  <div class="meta"><span class="chip time">≈ 26 min</span><span class="chip">skills · memory · interrupt_on · context_schema · PostgresSaver · a Deployment</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>The only example that can change something real: it can roll back a Deployment. So it has the most guards — and every guard is code. The new idea is memory: we found that the deepagents memory is the wrong place for a person’s rule.</p></aside>
+</section>
+
+<section class="slide" data-title="IT ops · the job">
+  <header class="hd"><div class="eyebrow">04 · IT operations · the job</div><h2 class="title">A release breaks <span class="hl">checkout</span>. An alert comes in.</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>What breaks (<code>demo-app/break.sh</code>)</th><th>What the cluster shows</th><th>The way out</th></tr></thead>
+        <tbody>
+          <tr><td><code>bad-config</code>: a release sets <code>PAYMENT_TIMEOUT_MS=3s</code></td><td>the new pod crashes: <code>invalid literal for int()</code>, <code>CrashLoopBackOff</code></td><td>roll back — or what the team’s rule says</td></tr>
+          <tr><td><code>bad-image</code>: a release asks for <code>checkout:1.1</code>, which does not exist</td><td>the new pod never starts: <code>ErrImagePull</code>, no logs</td><td>roll back the release</td></tr>
+        </tbody>
+      </table>
+      <div class="card tight f"><div class="kicker">The shop stays up</div><p>A rolling update stops when the new pods are not ready. The old pods of Krkonoše Outdoor keep taking payments. That is the moment to find the cause.</p></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="callout f"><span class="lbl">Real world</span><a href="https://github.com/k8sgpt-ai/k8sgpt" target="_blank" rel="noopener">K8sGPT</a> reads a cluster and explains what is wrong. The <a href="https://learn.microsoft.com/azure/sre-agent/overview" target="_blank" rel="noopener">Azure SRE Agent</a> finds the root cause and suggests a fix or runs it.</div>
+      <div class="callout f"><span class="lbl">Real world</span>PagerDuty <a href="https://www.pagerduty.com/blog/ai/pagerduty-azure-ai-sre-agent" target="_blank" rel="noopener">sends it incidents, runbooks and past patterns</a>.</div>
+      <div class="callout warn f"><span class="lbl">Here</span>The agent always asks a person before the <b>one</b> change it can make.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Two faults that every Kubernetes team has seen. A config value the app cannot parse, and an image tag that does not exist.</li>
+      <li>You break the app with <code>break.sh</code> — with YOUR kubectl. The agent cannot break anything; it can only read and roll back.</li>
+      <li><kbd>→</kbd> The products are real and on the market. Ours is smaller, and it never acts without a person.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="IT ops · the design">
+  <header class="hd"><div class="eyebrow">04 · IT operations · the design</div><h2 class="title">Runbooks, a memory and <span class="hl">one write</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 560" width="1424" height="560" aria-label="An alert from Alertmanager or the watcher starts the incident agent; it reads runbooks and memory, uses read tools on the cluster, asks a person before the rollback, and code checks its report">
+      <rect class="dg-box" x="0" y="70" width="230" height="84" rx="14"/><text class="dg-t" x="115" y="104" text-anchor="middle">Alertmanager</text><text class="dg-t s" x="115" y="128" text-anchor="middle">POST /api/alerts</text>
+      <rect class="dg-box" x="0" y="190" width="230" height="84" rx="14"/><text class="dg-t" x="115" y="224" text-anchor="middle">the watcher</text><text class="dg-t s" x="115" y="248" text-anchor="middle">code · every 10 s</text>
+      <path class="dg-line" d="M230,112 L296,170" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M230,232 L296,200" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="300" y="40" width="490" height="340" rx="16"/>
+      <text class="dg-t" x="545" y="80" text-anchor="middle">create_deep_agent</text>
+      <text class="dg-t s" x="330" y="128">skills · /skills/ · 3 runbooks</text>
+      <text class="dg-t s" x="330" y="168">memory · AGENTS.md · reference</text>
+      <text class="dg-t s" x="330" y="208">team_rules · RULES.md · system message</text>
+      <text class="dg-t s" x="330" y="248">9 tools: 8 read + rollback_deployment</text>
+      <text class="dg-t s" x="330" y="288">context · IncidentContext (code sets it)</text>
+      <text class="dg-t s a" x="330" y="338">→ IncidentReport (JSON)</text>
+      <rect class="dg-box" x="900" y="250" width="320" height="120" rx="14"/><text class="dg-t" x="1060" y="286" text-anchor="middle">namespace sre-demo</text><text class="dg-t s" x="1060" y="312" text-anchor="middle">Deployment checkout · pods</text><text class="dg-t s" x="1060" y="336" text-anchor="middle">logs · events · ReplicaSets</text>
+      <path class="dg-line" d="M790,290 L896,290" marker-end="url(#ah)"/><text class="dg-t s" x="843" y="280" text-anchor="middle">read</text>
+      <g class="svg-f" data-step="1">
+        <rect class="dg-box" x="900" y="40" width="320" height="110" rx="14" style="stroke:#F0603C;stroke-width:2"/><text class="dg-t" x="1060" y="80" text-anchor="middle">on-call engineer</text><text class="dg-t s" x="1060" y="106" text-anchor="middle" style="fill:#B9401F">approve / reject + a note</text><text class="dg-t s" x="1060" y="128" text-anchor="middle">sees the diff that code computed</text>
+        <path class="dg-line o" d="M790,90 L896,90" marker-end="url(#ah-o)"/><text class="dg-t s" x="843" y="80" text-anchor="middle" style="fill:#B9401F">interrupt_on</text>
+        <path class="dg-line" d="M790,340 L896,340" marker-end="url(#ah)"/><text class="dg-t s" x="843" y="362" text-anchor="middle">patch</text>
+      </g>
+      <g class="svg-f" data-step="2">
+        <path class="dg-line o" d="M1220,96 L1270,96 L1270,200 L794,206" marker-end="url(#ah-o)" stroke-dasharray="6 5"/><text class="dg-t s" x="1040" y="196" text-anchor="middle" style="fill:#B9401F">a rejection note → RULES.md (code writes it)</text>
+      </g>
+      <g class="svg-f" data-step="3">
+        <rect class="dg-box" x="300" y="430" width="490" height="96" rx="14"/><text class="dg-t" x="545" y="466" text-anchor="middle">code · checks.py</text><text class="dg-t s" x="545" y="492" text-anchor="middle">before: what failed · after: right? healthy?</text>
+        <path class="dg-line" d="M545,380 L545,426" marker-end="url(#ah)"/>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Two ways in: a real Alertmanager can POST to the webhook. k3d has no Prometheus, so a watcher in the service looks at the pods every 10 seconds.</li>
+      <li>The agent: three runbooks as skills — only their names are in the prompt; it reads one when it needs it. A memory file. The team’s rules. Nine tools, eight of them read.</li>
+      <li><kbd>→</kbd> The one write, <code>rollback_deployment</code>, waits for a person. The UI shows what the rollback changes, computed by code from the two revisions.</li>
+      <li><kbd>→</kbd> The new idea: a person who rejects writes a note. Code saves it as a team rule. The next incident of that kind follows it.</li>
+      <li><kbd>→</kbd> Code checks twice. At the alert, BEFORE the agent: which revision fails, which worked, what changed. After: does the report agree, and is checkout healthy?</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="IT ops · two memory files">
+  <header class="hd"><div class="eyebrow">04 · IT operations · memory</div><h2 class="title">Who wrote it decides <span class="hl">where it goes</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">service/incident.py · team_rules</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@2-2 4-6@3-3 7-9@3"><code>@wrap_model_call
+def team_rules(request, handler):
+    item = request.runtime.store.get(MEMORY_NAMESPACE, "/RULES.md")
+    text = item.value.get("content", "") if item else ""
+    rules = [l for l in text.splitlines() if l.startswith("- ")]
+    system = request.system_message
+    return handler(request.override(system_message=SystemMessage(
+        content=f"{system.content}\n\n## TEAM RULES - written by "
+                "people. Follow them: they beat the runbooks.\n" ...)))</code></pre>
+      <div class="code-title mt-s">create_deep_agent(...)</div>
+<pre class="code xs" data-lang="py"><code>memory=["/memories/AGENTS.md"],   # the agent's lessons
+routes={"/memories/": StoreBackend(store=store, namespace=...),
+        "/skills/": FilesystemBackend(root_dir=HERE / "skills")}</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <table class="t compact">
+        <thead><tr><th>File</th><th>Who writes it</th><th>In the prompt as</th></tr></thead>
+        <tbody>
+          <tr><td><code>AGENTS.md</code></td><td>the agent: one lesson per incident</td><td>reference</td></tr>
+          <tr><td><code>RULES.md</code></td><td>code, from a person’s note</td><td><b>orders</b>: they beat the runbooks</td></tr>
+        </tbody>
+      </table>
+      <div class="card tight badb f" data-step="1"><div class="kicker bad">A rule in AGENTS.md was ignored</div><p>The memory middleware frames that file as “reference material, not as hidden system instructions”. The agent asked for the rollback again.</p></div>
+      <div class="card tight okb f" data-step="3"><div class="kicker ok">In the system message, it escalated</div><p>Right for what the model wrote, wrong for what a person said. Keep them apart.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The first design had one file. A person rejected the rollback with “escalate to #payments”, the note went into <code>AGENTS.md</code> — and the next incident asked for the rollback again.</li>
+      <li>Step 1: the reason is in the deepagents memory middleware. It loads the file as reference material, on purpose. That is right for the model’s own notes: a model must not give itself orders.</li>
+      <li>Steps 2–3: so a person’s rules get their own file, which only code writes, and a <code>wrap_model_call</code> puts them into the system message on every call.</li>
+      <li>Both files live in a LangGraph store — <code>StoreBackend</code> — in Postgres. The same memory for every incident, and a person can edit both in the UI.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="IT ops · guards in code">
+  <header class="hd"><div class="eyebrow">04 · IT operations · what keeps it safe</div><h2 class="title">Five guards — <span class="hl">each one is code</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">service/incident.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-8@1-1 10-11@2-2 12-16@3"><code>@dataclass
+class IncidentContext:
+    incident_id: str
+    namespace: str = "sre-demo"
+    deployment: str = "checkout"
+@tool
+def pod_logs(pod: str, runtime: ToolRuntime[IncidentContext], ...):
+    return cluster.pod_logs(runtime.context.namespace, pod, ...)
+
+interrupt_on={"rollback_deployment":
+              {"allowed_decisions": ["approve", "reject"]}},
+permissions=[  # first match wins
+    FilesystemPermission(operations=["write"],
+        paths=[MEMORY_FILE], mode="allow"),
+    FilesystemPermission(operations=["write"],
+        paths=["/memories/**", "/skills/**"], mode="deny")]</code></pre>
+    </div>
+    <div class="col" style="gap:10px">
+      <table class="t compact">
+        <thead><tr><th>Guard</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr class="f" data-step="1"><td>The model never names a namespace or a Deployment</td><td><code>context_schema</code></td></tr>
+          <tr class="f" data-step="1"><td>Read in <code>sre-demo</code>, patch <b>one</b> Deployment. No Secrets, no exec, no delete</td><td><code>k8s/rbac.yaml</code></td></tr>
+          <tr class="f" data-step="2"><td>The rollback waits for a person</td><td><code>interrupt_on</code></td></tr>
+          <tr class="f" data-step="3"><td>It writes only <code>AGENTS.md</code> — and no line twice</td><td><code>permissions</code> + <code>wrap_tool_call</code></td></tr>
+          <tr class="f" data-step="3"><td>On the laptop: the same ServiceAccount, not your admin rights</td><td>impersonation, <code>cluster.py</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the tools take only what the model must choose — a pod name. The namespace and the Deployment come from <code>runtime.context</code>, set by code per run. And the ServiceAccount could not touch another Deployment anyway: <code>resourceNames: ["checkout"]</code>.</li>
+      <li>Step 2: the harness wraps the tool with a human-in-the-loop interrupt. The run stops before the tool runs. <code>rollback_deployment</code> also checks again after the approval: the current revision is no target.</li>
+      <li>Step 3: first match wins. The agent may write its own memory file, and nothing else under <code>/memories/</code> or <code>/skills/</code>.</li>
+      <li>Impersonation: on the laptop the service talks to the cluster AS <code>sre-agent</code>. A bug in the agent cannot use your kubeconfig rights.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="IT ops · what we saw">
+  <header class="hd"><div class="eyebrow">04 · IT operations · what we saw</div><h2 class="title">The second incident <span class="hl">escalated at once</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>Incident in k3d</th><th>What happened</th><th class="c">Tools</th><th>Code checks</th></tr></thead>
+        <tbody>
+          <tr><td>1 · bad config</td><td>asked to roll back · <b>the service pod was deleted</b> while it waited · the person rejected from the new pod: “escalate to #payments” · code saved the rule</td><td class="c">9</td><td>cause and both revisions right · not healthy, as the person wanted</td></tr>
+          <tr class="f"><td>2 · the same, 3 min later</td><td><b>escalated at once, no rollback asked</b></td><td class="c">7</td><td>cause and both revisions right</td></tr>
+          <tr class="f"><td>3 · bad image</td><td>asked to roll back, approved, <code>checkout</code> healthy again</td><td class="c">12</td><td>all right</td></tr>
+        </tbody>
+      </table>
+      <div class="src">k3d, Gemma 4 26B-A4B through the gateway, 2026-10-25 · the person decided through the API of the UI</div>
+    </div>
+    <div class="col" style="gap:10px">
+      <div class="card tight f"><div class="kicker warn">Lessons alone did not help</div><p>With <code>AGENTS.md</code> only: the second incident needed as many tool calls as the first (11 and 11). The runbooks already lead straight to the cause.</p></div>
+      <div class="card tight f"><div class="kicker bad">It copied the prompt into memory</div><p>A placeholder line, the title twice, one lesson 4 times. Now a <code>wrap_tool_call</code> refuses an edit that doubles a line.</p></div>
+      <div class="card tight okb f"><div class="kicker ok">The agent was right, code was wrong</div><p><code>checkout:1.0</code> was gone from one node. The agent said “other” and escalated. Code said “bad config”: it only read the diff. Now code reads the pods too.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Incident 1 is the full story in one row: the run paused, we deleted the pod that held it, the decision came on a new pod, and the run went on from Postgres.</li>
+      <li><kbd>→</kbd> Incident 2: the rule worked. Seven tool calls, no rollback request — straight to #payments.</li>
+      <li><kbd>→</kbd> Incident 3: a different kind of cause, no rule for it, so the normal way: approve, roll back, healthy.</li>
+      <li>Right column: the surprises. The first one is the honest result: a memory of the model’s own lessons saved nothing here. What a runbook does not have is the team’s own rules.</li>
+      <li>The last card is my favourite. Code is not always right either. When code and agent disagree, look.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 5 IT ops">
+  <header class="hd"><div class="eyebrow">Code stop 5 / 8 · 04 · IT operations · the agent</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>3_it_ops_incidents/service</code><span class="stop-meta"><span class="stop-chip">gateway + k3d</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">3_it_ops_incidents/service/</span>
+├── <span class="go">incident.py</span>  <span class="c">context · 9 tools · team_rules · agent</span>
+├── <span class="go">cluster.py</span>   <span class="c">the 9 tools as plain functions</span>
+├── <span class="go">skills/</span>      <span class="c">pod-crashloop · image-pull · rollback</span>
+├── checks.py    <span class="c">snapshot() before · check() after</span>
+├── runner.py    <span class="c">start · decide · go on</span>
+└── main.py      <span class="c">one incident in the terminal</span>
+<span class="d">demo-app/</span>break.sh  <span class="c">bad-config · bad-image</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>skills/pod-crashloop/SKILL.md</code> — a runbook: the name and description are all the prompt sees.</li><li><code>incident.py</code> — <code>IncidentContext</code>, one tool, <code>team_rules</code>, <code>build_agent()</code>.</li><li><code>checks.py</code> — <code>snapshot()</code>: the truth, before the agent starts.</li><li>Break the app, run <code>main.py</code>, reject with a note. Run it again.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/3_it_ops_incidents</span></div>
+<pre><span class="cmd">./k8s/deploy.sh --no-forward</span><span class="out"><span class="c">the demo app, the RBAC and the rest of k8s/</span></span><span class="cmd">./demo-app/break.sh bad-config</span><span class="cmd">cd service &amp;&amp; uv run main.py</span><span class="out"><span class="c">the runbook · logs · history · diff → asks to roll back</span>
+<span class="warn">approve or reject?</span> <span class="c">reject: "escalate to #payments"</span></span><span class="cmd">uv run main.py</span><span class="out"><span class="c">the rule is in the system message → escalate, no rollback</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>This one needs the cluster also in the terminal: the agent must have a broken app to look at. <code>deploy.sh --no-forward</code> puts the app and the RBAC in.</li><li>Do not run the laptop service and the cluster service at the same time: both watch <code>checkout</code>, and both open incidents.</li><li><code>main.py --forget</code> starts with an empty memory — use it to show the first run again.</li><li>After the demo: <code>kubectl -n sre-demo rollout undo deployment/checkout</code>, or approve a rollback, so the next demo starts healthy.</li></ul></aside>
+</section>
+
+<section class="slide" data-title="IT ops · deploy · architecture">
+  <header class="hd"><div class="eyebrow">04 · IT operations · deploy · architecture</div><h2 class="title">Two namespaces: <span class="hl">the agent’s rights end at the line</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <svg viewBox="0 0 860 444" width="860" height="444" aria-label="Namespace sre holds the frontend, the incident service and Postgres; namespace sre-demo holds checkout; the service reads in sre-demo and may patch one Deployment">
+      <text class="dg-t s" x="0" y="34">outside the cluster</text>
+      <rect class="dg-box" x="0" y="54" width="150" height="90" rx="12"/><text class="dg-t" x="75" y="88" text-anchor="middle">browser</text><text class="dg-t s" x="75" y="110" text-anchor="middle">port-forward</text><text class="dg-t s" x="75" y="130" text-anchor="middle">:8096</text>
+      <rect class="dg-box" x="0" y="216" width="150" height="84" rx="12"/><text class="dg-t" x="75" y="252" text-anchor="middle">AI gateway</text><text class="dg-t s" x="75" y="276" text-anchor="middle">laptop :24000</text>
+      <rect class="dg-box host" x="170" y="1" width="452" height="442" rx="16"/>
+      <text class="dg-t a" x="190" y="34">namespace sre</text>
+      <rect class="dg-box accent" x="190" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="285" y="80" text-anchor="middle">Deployment × 1</text><text class="dg-t" x="285" y="104" text-anchor="middle">frontend</text><text class="dg-t s" x="285" y="127" text-anchor="middle">nginx · svc :80</text>
+      <rect class="dg-box accent" x="412" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="507" y="80" text-anchor="middle">Deployment × 1</text><text class="dg-t" x="507" y="104" text-anchor="middle">incidents</text><text class="dg-t s" x="507" y="127" text-anchor="middle">the agent · Recreate</text>
+      <rect class="dg-box accent" x="412" y="216" width="190" height="84" rx="12"/><text class="dg-t s a" x="507" y="240" text-anchor="middle">StatefulSet × 1</text><text class="dg-t" x="507" y="263" text-anchor="middle">postgres</text><text class="dg-t s" x="507" y="285" text-anchor="middle">checkpoints · memory</text>
+      <path class="dg-line a" d="M150,99 L186,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M380,99 L408,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line" d="M507,144 L507,212" marker-end="url(#ah)"/>
+      <path class="dg-line a" d="M412,130 L398,130 L398,258 L154,258" marker-end="url(#ah-a)" stroke-dasharray="6 5"/><text class="dg-t s" x="276" y="248" text-anchor="middle">host.containers.internal</text>
+      <text class="dg-t s" x="190" y="340">config · secrets</text>
+      <rect class="dg-box" x="186" y="352" width="140" height="72" rx="10"/><text class="dg-t s a" x="256" y="374" text-anchor="middle">ConfigMap</text><text class="dg-t" x="256" y="395" text-anchor="middle" style="font-size:14px">agent-settings</text><text class="dg-t s" x="256" y="414" text-anchor="middle" style="font-size:13px">→ incidents</text>
+      <rect class="dg-box" x="332" y="352" width="140" height="72" rx="10"/><text class="dg-t s a" x="402" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="402" y="395" text-anchor="middle" style="font-size:14px">model-api-key</text><text class="dg-t s" x="402" y="414" text-anchor="middle" style="font-size:13px">→ incidents</text>
+      <rect class="dg-box" x="478" y="352" width="136" height="72" rx="10"/><text class="dg-t s a" x="546" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="546" y="395" text-anchor="middle" style="font-size:14px">postgres</text><text class="dg-t s" x="546" y="414" text-anchor="middle" style="font-size:13px">→ incidents + db</text>
+      <rect class="dg-box host" x="640" y="1" width="218" height="442" rx="16"/>
+      <text class="dg-t a" x="654" y="34">namespace sre-demo</text>
+      <rect class="dg-box accent" x="654" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="749" y="80" text-anchor="middle">Deployment × 2</text><text class="dg-t" x="749" y="104" text-anchor="middle">checkout</text><text class="dg-t s" x="749" y="127" text-anchor="middle">the shop’s payments</text>
+      <rect class="dg-box soft" x="654" y="216" width="190" height="84" rx="12"/><text class="dg-t s" x="749" y="250" text-anchor="middle">ReplicaSets</text><text class="dg-t s" x="749" y="274" text-anchor="middle">= the rollout history</text>
+      <path class="dg-line" d="M749,144 L749,212" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M602,84 L650,84" marker-end="url(#ah)"/>
+      <path class="dg-line o" d="M602,118 L650,118" marker-end="url(#ah-o)"/>
+      <rect class="dg-box" x="654" y="352" width="190" height="72" rx="10"/><text class="dg-t s a" x="749" y="374" text-anchor="middle">2 Roles + bindings</text><text class="dg-t" x="749" y="395" text-anchor="middle" style="font-size:14px">read · patch checkout</text><text class="dg-t s" x="749" y="414" text-anchor="middle" style="font-size:13px">for SA sre-agent</text>
+    </svg>
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>Comes from</th><th>Objects</th></tr></thead>
+        <tbody>
+          <tr><td><code>namespace.yaml</code></td><td>2 Namespaces</td></tr>
+          <tr><td><code>demo-app.yaml</code></td><td>checkout: Deployment + Service</td></tr>
+          <tr><td><code>rbac.yaml</code></td><td>SA in <code>sre</code> · 2 Roles + bindings in <code>sre-demo</code></td></tr>
+          <tr><td><code>sre/incidents.yaml</code></td><td>Deployment + Service</td></tr>
+          <tr><td><code>sre/</code> postgres · frontend</td><td>StatefulSet · Deployment · Services</td></tr>
+          <tr><td><code>sre/</code> settings · secrets</td><td>ConfigMap · 2 Secrets</td></tr>
+        </tbody>
+      </table>
+      <div class="callout f"><span class="lbl">Grey · orange</span>Grey arrow: read pods, logs, events, ReplicaSets. Orange: the one <code>patch</code>, after a person said yes.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Two namespaces. <code>sre</code> holds the agent and its state. <code>sre-demo</code> holds the app it watches.</li>
+      <li>The RoleBinding lives in <code>sre-demo</code> and names a ServiceAccount from ANOTHER namespace. That is how the rights end at the line: in <code>sre-demo</code> it may read and patch <code>checkout</code>; in every other namespace it may do nothing.</li>
+      <li>The rollout history is the ReplicaSets. A rollback copies an old ReplicaSet’s pod template into the Deployment — what <code>kubectl rollout undo</code> does.</li>
+      <li>This is the only service here that holds the model key: there is no Job, the agent runs in the service.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="IT ops · deploy · the pause is a row">
+  <header class="hd"><div class="eyebrow">04 · IT operations · deploy · a Deployment that waits</div><h2 class="title">The run waits in <span class="hl">Postgres</span>, not in the pod</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">service/runner.py · decide()</div>
+<pre class="code xs" data-lang="py" data-lines="1-4@1-1 5-7@2-2 8@3"><code>def decide(agent, store, ctx, approve: bool, note: str, log):
+    decision = {"type": "approve"} if approve else \
+        {"type": "reject", "message": note or "rejected ..."}
+    log(f"the person {'approved' if approve else 'rejected'} ...")
+    if note and not approve:   # code writes the rule, not the model
+        add_rule(store, note)
+        log("code: the note is now a team rule (RULES.md)")
+    return _run(agent, Command(resume={"decisions": [decision]}), ...)</code></pre>
+      <p class="small mt-s f" data-step="3">After a crash: <code>go_on()</code> → <code>agent.stream(None, config)</code> for every run that was busy.</p>
+    </div>
+    <div class="col" style="gap:10px">
+      <table class="t compact">
+        <thead><tr><th>Choice</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>1 replica, <code>strategy: Recreate</code></td><td>the watcher lives in the process — two would race</td></tr>
+          <tr><td>a <code>UNIQUE</code> <code>open_key</code></td><td>one open incident per alert, also so</td></tr>
+          <tr><td>checkpoints in Postgres</td><td>the approval works after a pod restart</td></tr>
+          <tr><td>a 3-minute cooldown</td><td>a closed alert does not reopen at once</td></tr>
+          <tr><td><code>POST /api/alerts</code></td><td>the Alertmanager format: a real one can call it</td></tr>
+        </tbody>
+      </table>
+      <div class="callout okb f" data-step="3"><span class="lbl">Tested</span>Incident 1: the service pod was deleted while the run waited. The rejection came to the new pod, and the run went on from Postgres.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the decision from the UI. Lesson 07 again: <code>Command(resume={"decisions": [...]})</code>. A rejection carries a message back to the agent.</li>
+      <li>Step 2: the note becomes a rule — in code, before the agent sees the decision. The model never writes <code>RULES.md</code>.</li>
+      <li>Step 3: the checkpointer is <code>PostgresSaver</code>. At start, the service goes on with every run that was busy when the pod died.</li>
+      <li>Why only one replica? The watcher. Two pods would both see the broken pod and open two incidents. The <code>UNIQUE</code> key in <code>store.py</code> stops that too, but one watcher is simpler. <code>Recreate</code> makes sure the old pod is gone before the new one starts.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 6 IT ops deploy">
+  <header class="hd"><div class="eyebrow">Code stop 6 / 8 · 04 · IT operations · deploy</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>3_it_ops_incidents</code><span class="stop-meta"><span class="stop-chip">k3d · Podman</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">3_it_ops_incidents/</span>
+├── service/<span class="go">server.py</span>   <span class="c">API · webhook · watcher</span>
+├── service/<span class="go">runner.py</span>   <span class="c">start · decide · go_on</span>
+├── service/persistence.py <span class="c">Postgres / SQLite</span>
+├── <span class="d">frontend/</span>   <span class="c">checkout now · incidents · diff · memory</span>
+└── <span class="d">k8s/</span>
+    ├── <span class="go">rbac.yaml</span>  <span class="c">across the namespace line</span>
+    ├── demo-app.yaml · namespace.yaml
+    └── <span class="d">sre/</span>  <span class="c">incidents · postgres · frontend</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>k8s/rbac.yaml</code> — <code>resourceNames: ["checkout"]</code>, the SA from <code>sre</code>.</li><li><code>server.py</code> — <code>POST /api/alerts</code> and the watcher loop.</li><li><code>runner.py</code> — <code>decide()</code> and <code>go_on()</code>.</li><li>Live: break the app, wait for the incident, delete the pod, decide in the UI.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/3_it_ops_incidents</span></div>
+<pre><span class="cmd">./k8s/deploy.sh</span><span class="out"><span class="c">images · apply -k · port-forward :8096</span></span><span class="cmd">./demo-app/break.sh bad-config</span><span class="out"><span class="c">an incident opens about 20 s later</span></span><span class="cmd">kubectl -n sre delete pod -l app=incidents</span><span class="out"><span class="c">the UI: it still waits · reject with a note · the run goes on</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Before the session: <code>./k8s/deploy.sh</code> once, and make sure <code>checkout</code> is healthy.</li><li>The UI has four parts: checkout now (its pods live), the incidents with their steps, the approval with the diff that code computed, and the memory — both files, editable.</li><li>Show the memory tab after the rejection: the note is in <code>RULES.md</code>. Then break the app again after the 3-minute cooldown.</li><li>Clean up: <code>kubectl delete namespace sre sre-demo</code>.</li></ul></aside>
+</section>
+
+<!-- ================================================================== 05 PHARMA -->
+
+<section class="slide divider" data-section="05 · Pharma" data-min="26" data-title="05 · Pharma · literature check">
+  <div class="num">05</div>
+  <h2>Pharma · a weekly literature check with a grader</h2>
+  <p class="sub">60 real papers from PubMed. An assessor per paper, a grader agent before the end, code for every quote — and a doctor for every case.</p>
+  <div class="meta"><span class="chip time">≈ 26 min</span><span class="chip">sub-agent + skill · RubricMiddleware · a CronJob → a Job</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>The last example puts the pieces together: sub-agents like legal, a skill like IT ops, a Job like both — and one new part, a grader. It reads real data: the papers that PubMed added in one week of October 2026.</p></aside>
+</section>
+
+<section class="slide" data-title="Pharma · the job">
+  <header class="hd"><div class="eyebrow">05 · Pharma · the job</div><h2 class="title">Every week, read the literature for <span class="hl">side effects</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:12px">
+      <table class="t compact">
+        <thead><tr><th>PMID</th><th>The test week, 2026-10-12 to 18: 60 papers</th><th>Expected</th></tr></thead>
+        <tbody>
+          <tr><td>42871539</td><td>a case report: a 52-year-old with severe iron deficiency anemia on semaglutide</td><td class="yes"><b>case</b></td></tr>
+          <tr><td>42872071</td><td>a case series: <b>case 4</b> of 5 had pancreatitis on semaglutide — the others are tirzepatide</td><td class="yes"><b>case</b></td></tr>
+          <tr class="f"><td>42877389 · 42862792 · 42862815</td><td>the effect is a <b>wanted</b> one: atrial fibrillation stopped, weight went down</td><td>no case</td></tr>
+          <tr class="f"><td>42865987</td><td>a case series of <b>tirzepatide</b>, not our product</td><td>no case</td></tr>
+          <tr class="f"><td>42892915</td><td>a cohort of 462 patients: a study, not one patient</td><td>no case</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight"><div class="kicker">The company</div><p>Sněžka Pharma holds the marketing authorisation for a <b>semaglutide</b> product. A paper that describes one patient with a side effect is a case — and the case goes to the authority.</p></div>
+      <div class="callout f"><span class="lbl">The law</span>A systematic literature review “no less frequently than once a week”. A valid case needs 4 elements: reporter, patient, product, reaction. “The lack of any of the four elements means that the case is considered incomplete” (<a href="https://www.ema.europa.eu/en/documents/regulatory-procedural-guideline/guideline-good-pharmacovigilance-practices-gvp-module-vi-collection-management-submission-reports-suspected-adverse-reactions-medicinal-products-rev-2_en.pdf" target="_blank" rel="noopener">EMA, GVP Module VI Rev 2</a>).</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>This is pharmacovigilance. A drug maker must watch the literature for side effects of its own product, every week. EMA’s GVP Module VI says so; the two quotes on the slide are from that PDF.</li>
+      <li>A person read all 60 papers and found 2 cases. Case 2 is the hard one: a series “about tirzepatide” with one semaglutide patient inside.</li>
+      <li><kbd>→</kbd> And five traps that look like a case. A good effect is not an adverse reaction. Another drug is not our product. A study of 462 is not one identifiable patient.</li>
+      <li>The SOP in <code>agent/skills/case-validity-sop/</code> spells these out for the agents.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Pharma · the design">
+  <header class="hd"><div class="eyebrow">05 · Pharma · the design</div><h2 class="title">Three agents, code — and <span class="hl">a doctor</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 560" width="1424" height="560" aria-label="PubMed papers become files; the lead triages every paper and sends candidates to a case-assessor; a grader checks the work before the lead may finish; code checks every quote; a doctor confirms each case">
+      <rect class="dg-box" x="0" y="200" width="220" height="110" rx="14"/><text class="dg-t" x="110" y="236" text-anchor="middle">PubMed</text><text class="dg-t s" x="110" y="262" text-anchor="middle">E-utilities · code</text><text class="dg-t s" x="110" y="286" text-anchor="middle">60 papers → /papers/</text>
+      <rect class="dg-box accent" x="300" y="190" width="260" height="130" rx="14"/><text class="dg-t" x="430" y="228" text-anchor="middle">the lead</text><text class="dg-t s" x="430" y="254" text-anchor="middle">triages EVERY paper</text><text class="dg-t s" x="430" y="278" text-anchor="middle">→ WeeklyReport</text>
+      <path class="dg-line" d="M220,255 L296,255" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="660" y="30" width="330" height="110" rx="14"/><text class="dg-t" x="825" y="66" text-anchor="middle">case-assessor × 7</text><text class="dg-t s" x="825" y="92" text-anchor="middle">one paper + the SOP skill</text><text class="dg-t s" x="825" y="114" text-anchor="middle">→ CaseAssessment · 4 quotes</text>
+      <path class="dg-line a" d="M560,220 L656,100" marker-end="url(#ah-a)"/><text class="dg-t s a" x="588" y="160" text-anchor="end">task</text>
+      <g class="svg-f" data-step="1">
+        <rect class="dg-box accent" x="660" y="370" width="330" height="110" rx="14"/><text class="dg-t" x="825" y="406" text-anchor="middle">the grader</text><text class="dg-t s" x="825" y="432" text-anchor="middle">RubricMiddleware · read_paper</text><text class="dg-t s" x="825" y="454" text-anchor="middle">satisfied / needs_revision</text>
+        <path class="dg-line a" d="M560,290 L656,410" marker-end="url(#ah-a)"/><text class="dg-t s a" x="622" y="330">before it may end</text>
+        <path class="dg-line" d="M660,450 L520,450 L520,324" marker-end="url(#ah)" stroke-dasharray="6 5"/><text class="dg-t s" x="420" y="472">the gap → back to the lead</text>
+      </g>
+      <g class="svg-f" data-step="2">
+        <rect class="dg-box" x="1060" y="190" width="300" height="130" rx="14"/><text class="dg-t" x="1210" y="228" text-anchor="middle">code · checks.py</text><text class="dg-t s" x="1210" y="254" text-anchor="middle">every quote in the abstract?</text><text class="dg-t s" x="1210" y="278" text-anchor="middle">every paper triaged?</text>
+        <path class="dg-line" d="M990,100 L1056,220" marker-end="url(#ah)"/><text class="dg-t s" x="1030" y="140">the cases</text>
+        <path class="dg-line" d="M990,420 L1056,300" marker-end="url(#ah)"/>
+      </g>
+      <g class="svg-f" data-step="3">
+        <rect class="dg-box" x="1060" y="400" width="300" height="110" rx="14" style="stroke:#F0603C;stroke-width:2"/><text class="dg-t" x="1210" y="436" text-anchor="middle">the safety doctor</text><text class="dg-t s" x="1210" y="462" text-anchor="middle" style="fill:#B9401F">confirm / reject · name · note</text><text class="dg-t s" x="1210" y="484" text-anchor="middle">final: a second decision = 409</text>
+        <path class="dg-line o" d="M1210,320 L1210,396" marker-end="url(#ah-o)"/>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Code gets the papers from PubMed’s E-utilities and writes one file per paper and an <code>INDEX.md</code>. The agents never call the internet.</li>
+      <li>The lead triages all 60. Every paper that can hold a patient on semaglutide goes to the case-assessor — one paper per call, with the SOP as a skill. In all four runs it sent the same 7.</li>
+      <li><kbd>→</kbd> The new part: before the lead may finish, <code>RubricMiddleware</code> starts a second agent. The grader reads the work against a rubric. If something is missing, the lead gets the gap and works on.</li>
+      <li><kbd>→</kbd> Then code: every quote word for word in its abstract, every paper triaged once. Code takes the cases from the assessor’s answers — not from the lead.</li>
+      <li><kbd>→</kbd> Last, a person. A model is not a “who” that a regulator can ask.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Pharma · a grader agent">
+  <header class="hd"><div class="eyebrow">05 · Pharma · RubricMiddleware</div><h2 class="title">A grader needs <span class="hl">a view made for it</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">agent/screening.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-6@1-1 8-12@2-2 13-16@3"><code>RUBRIC = """1. Every paper that describes an individual
+patient who took semaglutide ... was sent to the case-assessor.
+2. Every valid_case is an UNWANTED, harmful effect ...
+3. No paper was called no_case although ..."""
+# the input state carries it
+agent.invoke({"messages": [...], "rubric": RUBRIC})
+
+RubricMiddleware(model=get_model(),
+    system_prompt=GRADER_PROMPT,
+    tools=grader_tools(papers),        # list_papers · read_paper
+    prepare_messages_for_grader=for_the_grader,
+    max_iterations=3, on_evaluation=on_evaluation)
+def for_the_grader(messages):
+    # the task · the triage as a table, 40 lines a part ·
+    # each assessment on one line
+    return view</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">What “done” means</div><p>Three lines of medicine. The grader checks the transcript against them.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">A second agent</div><p>Its own prompt and tools. It may read up to 8 papers when a line looks doubtful. At most 3 rounds.</p></div>
+      <div class="card tight badb f" data-step="3"><div class="kicker bad">The grader looped</div><p>By default it sees the last 30 messages, each cut at 4,000 characters. The triage of 60 papers is one tool call, and longer. With a short view: <code>satisfied</code> in its first round, in 3 of 4 runs.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the rubric is data, not prompt. It goes into the input state, next to the messages.</li>
+      <li>Step 2: the grader is a full agent with two tools of its own. Its prompt says: code checks the quotes and the counts, you judge only the medicine.</li>
+      <li>Step 3: the default view cut the most important message in half. The grader saw a broken triage, read paper after paper, and its reply looped. <code>prepare_messages_for_grader</code> gives it a short and complete view.</li>
+      <li>A grader error ends the grading: <code>RubricMiddleware</code> lets the lead finish without a verdict, so <code>main.py</code> gives the grader one more round. The run for code stop 7 (2026-10-25, late) hit it: the grader failed, the retry ran, and failed too — its replies looped. The cases were still right. Say it like that.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Pharma · who checks what">
+  <header class="hd"><div class="eyebrow">05 · Pharma · rules in code · a person decides</div><h2 class="title">Each one checks what <span class="hl">the one before cannot</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>Question</th><th>Who answers it</th><th>Why not the one before</th></tr></thead>
+      <tbody>
+        <tr class="f"><td>Is the effect unwanted? One patient? Our drug?</td><td>the assessor, then <b>the grader</b></td><td>judgment — code cannot read medicine</td></tr>
+        <tr class="f"><td>Is the quote really in the abstract? Is every paper triaged?</td><td><b>code</b></td><td>the grader can only believe the transcript</td></tr>
+        <tr class="f"><td>Is it a case we send to the authority?</td><td><b>the doctor</b></td><td>a regulator asks who decided, and a model is not a who</td></tr>
+      </tbody>
+    </table>
+    <div class="grid2 mt-m" style="gap:18px 24px">
+      <div class="card tight f"><div class="kicker bad">Take the result from the one who did the work</div><div class="fix"><div>The first <code>WeeklyReport</code> had a list of cases. The lead put all 6 answers in it — the 4 <code>no_case</code> too.</div><div class="arrow-r">→</div><div>No list in the report. Code takes the cases from the <b>assessor’s</b> answers.</div></div></div>
+      <div class="card tight f"><div class="kicker warn">Triaged, but never sent</div><div class="fix"><div>The lead marked PMID 42866353 <code>assessed</code> and never called the assessor.</div><div class="arrow-r">→</div><div>Code found it, sent the lead back once. The assessor said <code>no_case</code>.</div></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The table is the design of the whole lesson in three rows. Each row answers what the row above cannot.</li>
+      <li><kbd>→</kbd> Row 1: medicine. A model, and then a second model that reads the work.</li>
+      <li><kbd>→</kbd> Row 2: facts that code can check exactly. The grader reads a transcript; it cannot know if a quote was copied right.</li>
+      <li><kbd>→</kbd> Row 3: accountability. The decision is final, with a name, a time and a note.</li>
+      <li><kbd>→</kbd> Bottom: two bugs, two fixes in code. The first is a general rule for sub-agents: do not let the lead copy the helpers’ results — take them from the helpers.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Pharma · what we saw">
+  <header class="hd"><div class="eyebrow">05 · Pharma · what we saw</div><h2 class="title">2 of 2 cases, <span class="hl">0 wrong</span>, in 4 of 4 runs</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th>Run</th><th>Cases found</th><th>Wrong cases</th><th>Grader</th><th>Time</th></tr></thead>
+      <tbody>
+        <tr><td>laptop, terminal</td><td class="yes">2 of 2</td><td>0</td><td>satisfied</td><td>143 s</td></tr>
+        <tr><td>laptop, terminal</td><td class="yes">2 of 2</td><td>0</td><td><b>error</b> (its reply looped)</td><td>252 s</td></tr>
+        <tr><td>laptop, backend + local Job</td><td class="yes">2 of 2</td><td>0</td><td>satisfied, satisfied (after the send-back)</td><td>427 s</td></tr>
+        <tr><td>k3d, from the CronJob</td><td class="yes">2 of 2</td><td>0</td><td>satisfied</td><td>6 min 51 s</td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:12px">
+      <div class="card center okb"><div class="big-stat" style="color:var(--ok)">32 / 32</div><div class="stat-lbl">quotes of the 8 cases were in<br>their abstracts, word for word</div></div>
+      <div class="card tight f"><div class="kicker">The same 7 papers</div><p>In all 4 runs the lead sent the 2 cases and the 5 look-alikes to the assessor. Case 4 of the tirzepatide series: found every time.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Four runs, 2026-10-25, the test week. Every run found both cases and no wrong one.</li>
+      <li>“8 cases” on the right: the assessments with the verdict <code>valid_case</code> over 4 runs — 2 per run. Each has 4 quotes; code found all 32.</li>
+      <li>Run 2 is the honest one: the grader’s reply looped and it gave no verdict. The cases were still right, because code and the doctor come after it. The run on code stop 7 is a fifth one, made for this deck: the grader failed twice, 624 s, and again 2 of 2 cases.</li>
+      <li>Run 3 needed the send-back: the paper that was triaged and never sent.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 7 pharma">
+  <header class="hd"><div class="eyebrow">Code stop 7 / 8 · 05 · Pharma · the agents</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>4_pharma_literature/agent</code><span class="stop-meta"><span class="stop-chip">gateway · PubMed cache</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">4_pharma_literature/agent/</span>
+├── <span class="go">screening.py</span> <span class="c">schemas · assessor · RUBRIC · lead</span>
+├── <span class="go">skills/</span>case-validity-sop/SKILL.md
+├── pubmed.py    <span class="c">E-utilities → files · .cache/</span>
+├── <span class="go">checks.py</span>    <span class="c">quotes · triage counts</span>
+├── main.py      <span class="c">one week · send-back · exit</span>
+└── expected.json <span class="c">2 cases · 5 look-alikes</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>SKILL.md</code> — the 4 elements, and what is not a case.</li><li><code>screening.py</code> — <code>WeeklyReport</code> (no cases!), the assessor dict, <code>RUBRIC</code>.</li><li><code>for_the_grader()</code> and <code>build_agent()</code>.</li><li>Run <code>main.py</code> — the test week, from the cache.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/4_pharma_literature/agent · 2026-10-25</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">[  0.0s] 60 papers for semaglutide, 2026-10-12 to 2026-10-18
+[ 26.9s] lead -> case-assessor: /papers/42871539.md …  <span class="c">× 7</span>
+[147.0s]    assessed 42871539: valid_case - … severe anemia
+[180.2s]    assessed 42872071: valid_case - Case 4 … pancreatitis
+<span class="warn">[365.7s] GRADER grader_error</span> - one more grading round
+<span class="warn">[624.0s] GRADER grader_error</span>
+triage of 60/60: assessed 7 · safety_relevant 51 · not_relevant 2
+<span class="hi">cases a person found: 2 of 2 · all 8 quotes ok</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Switch to the editor. Open <code>50_practical/4_pharma_literature/agent</code>.</li><li>The test week is cached in <code>agent/.cache/</code>, so the demo does not need PubMed. <code>main.py last</code> fetches the last full week — real, new papers.</li><li>A run takes 2 to 7 minutes — the one on the slide took 10, because the grader’s replies looped twice. Start it, then walk through the code.</li><li>Exercise: run <code>main.py last</code>. The expected cases are unknown — you are the doctor.</li></ul></aside>
+</section>
+
+<section class="slide" data-title="Pharma · deploy · architecture">
+  <header class="hd"><div class="eyebrow">05 · Pharma · deploy · architecture</div><h2 class="title">Namespace <span class="hl">pharma</span>: a CronJob that only knocks</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <svg viewBox="0 0 860 444" width="860" height="444" aria-label="Namespace pharma: a CronJob calls the backend every Monday; the backend creates a Job, the same as the button in the UI; the Job calls PubMed and the AI gateway and reports to the backend">
+      <text class="dg-t s" x="0" y="34">outside the cluster</text>
+      <rect class="dg-box" x="0" y="54" width="150" height="90" rx="12"/><text class="dg-t" x="75" y="88" text-anchor="middle">browser</text><text class="dg-t s" x="75" y="110" text-anchor="middle">port-forward</text><text class="dg-t s" x="75" y="130" text-anchor="middle">:8097</text>
+      <rect class="dg-box" x="0" y="190" width="150" height="62" rx="12"/><text class="dg-t" x="75" y="218" text-anchor="middle">AI gateway</text><text class="dg-t s" x="75" y="240" text-anchor="middle">laptop :24000</text>
+      <rect class="dg-box" x="0" y="264" width="150" height="62" rx="12"/><text class="dg-t" x="75" y="292" text-anchor="middle">PubMed</text><text class="dg-t s" x="75" y="314" text-anchor="middle">E-utilities</text>
+      <rect class="dg-box host" x="180" y="1" width="678" height="442" rx="16"/>
+      <text class="dg-t a" x="200" y="34">namespace pharma</text>
+      <rect class="dg-box accent" x="200" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="295" y="80" text-anchor="middle">Deployment × 1</text><text class="dg-t" x="295" y="104" text-anchor="middle">frontend</text><text class="dg-t s" x="295" y="127" text-anchor="middle">nginx · svc :80</text>
+      <rect class="dg-box accent" x="425" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="520" y="80" text-anchor="middle">Deployment × 2</text><text class="dg-t" x="520" y="104" text-anchor="middle">backend</text><text class="dg-t s" x="520" y="127" text-anchor="middle">no model · svc :8000</text>
+      <rect class="dg-box accent" x="650" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="745" y="80" text-anchor="middle">StatefulSet × 1</text><text class="dg-t" x="745" y="104" text-anchor="middle">postgres</text><text class="dg-t s" x="745" y="127" text-anchor="middle">runs · cases</text>
+      <path class="dg-line a" d="M150,99 L196,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M390,99 L421,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line" d="M615,99 L646,99" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M803,144 L803,160"/>
+      <rect class="dg-box soft" x="766" y="160" width="74" height="32" rx="8"/><text class="dg-t s" x="803" y="181" text-anchor="middle">PVC</text>
+      <rect class="dg-box accent" x="425" y="216" width="190" height="84" rx="12" style="stroke-dasharray:7 5"/><text class="dg-t s a" x="520" y="240" text-anchor="middle">Job × n</text><text class="dg-t" x="520" y="263" text-anchor="middle">pv-check-…</text><text class="dg-t s" x="520" y="285" text-anchor="middle">no SA token</text>
+      <path class="dg-line" d="M490,144 L490,212" marker-end="url(#ah)"/><text class="dg-t s" x="482" y="184" text-anchor="end">creates</text>
+      <path class="dg-line ok" d="M560,216 L560,148" marker-end="url(#ah-ok)"/><text class="dg-t ok" x="568" y="176" style="font-size:14px">progress</text><text class="dg-t ok" x="568" y="196" style="font-size:14px">result</text>
+      <path class="dg-line a" d="M425,228 L154,222" marker-end="url(#ah-a)" stroke-dasharray="6 5"/>
+      <path class="dg-line" d="M425,290 L154,296" marker-end="url(#ah)" stroke-dasharray="6 5"/><text class="dg-t s" x="290" y="282" text-anchor="middle">papers</text>
+      <rect class="dg-box accent" x="650" y="216" width="190" height="84" rx="12" style="stroke-dasharray:7 5"/><text class="dg-t s a" x="745" y="240" text-anchor="middle">CronJob · Mon 06:00</text><text class="dg-t" x="745" y="263" text-anchor="middle">weekly-check</text><text class="dg-t s" x="745" y="285" text-anchor="middle">curl · a token</text>
+      <path class="dg-line ok" d="M760,216 L620,148" marker-end="url(#ah-ok)"/>
+      <text class="dg-t s" x="200" y="340">config · secrets · rights</text>
+      <rect class="dg-box" x="194" y="352" width="106" height="72" rx="10"/><text class="dg-t s a" x="247" y="374" text-anchor="middle">ConfigMap</text><text class="dg-t" x="247" y="395" text-anchor="middle" style="font-size:13px">agent-job</text><text class="dg-t s" x="247" y="414" text-anchor="middle" style="font-size:12px">→ backend</text>
+      <rect class="dg-box" x="304" y="352" width="106" height="72" rx="10"/><text class="dg-t s a" x="357" y="374" text-anchor="middle">ConfigMap</text><text class="dg-t" x="357" y="395" text-anchor="middle" style="font-size:13px">agent-settings</text><text class="dg-t s" x="357" y="414" text-anchor="middle" style="font-size:12px">→ Job</text>
+      <rect class="dg-box" x="414" y="352" width="106" height="72" rx="10"/><text class="dg-t s a" x="467" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="467" y="395" text-anchor="middle" style="font-size:13px">model-api-key</text><text class="dg-t s" x="467" y="414" text-anchor="middle" style="font-size:12px">→ Job only</text>
+      <rect class="dg-box" x="524" y="352" width="106" height="72" rx="10"/><text class="dg-t s a" x="577" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="577" y="395" text-anchor="middle" style="font-size:13px">cron-token</text><text class="dg-t s" x="577" y="414" text-anchor="middle" style="font-size:12px">→ cron + backend</text>
+      <rect class="dg-box" x="634" y="352" width="106" height="72" rx="10"/><text class="dg-t s a" x="687" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="687" y="395" text-anchor="middle" style="font-size:13px">postgres</text><text class="dg-t s" x="687" y="414" text-anchor="middle" style="font-size:12px">→ backend + db</text>
+      <rect class="dg-box" x="744" y="352" width="106" height="72" rx="10"/><text class="dg-t s a" x="797" y="374" text-anchor="middle">SA + Role</text><text class="dg-t" x="797" y="395" text-anchor="middle" style="font-size:13px">safety-team</text><text class="dg-t s" x="797" y="414" text-anchor="middle" style="font-size:12px">Jobs only</text>
+    </svg>
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>Comes from</th><th>Objects</th></tr></thead>
+        <tbody>
+          <tr><td><code>weekly-check.yaml</code></td><td>CronJob</td></tr>
+          <tr><td><code>frontend</code> · <code>backend.yaml</code></td><td>Deployment + Service, each</td></tr>
+          <tr><td><code>postgres.yaml</code></td><td>StatefulSet + Service → PVC</td></tr>
+          <tr><td><code>rbac.yaml</code></td><td>ServiceAccount · Role · RoleBinding</td></tr>
+          <tr><td><code>agent-job.yaml</code></td><td>ConfigMap: the Job template</td></tr>
+          <tr><td><code>secrets.yaml</code></td><td><b>3</b> Secrets, local defaults</td></tr>
+          <tr><td>the backend, per run</td><td>Job</td></tr>
+        </tbody>
+      </table>
+      <div class="callout f"><span class="lbl">One way in</span>The CronJob and the button in the UI both call the backend. Every run gets a record, a token and the same Job spec.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The legal shape again, with one more object: a CronJob. It does not run the agent. It is a curl image that POSTs to the backend with a token.</li>
+      <li>Why not run the agent in the CronJob? Then there are two ways to start a check, with two specs. Here there is one: the backend creates the Job — for Monday 06:00 and for the button alike. And the CronJob needs no Kubernetes rights.</li>
+      <li>The Job reaches two things outside: PubMed for the papers, and the gateway for the model. It has no ServiceAccount token — it does not need Kubernetes.</li>
+      <li>Three Secrets: the model key for the Job, the cron token for the CronJob and the backend, the Postgres password.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Pharma · deploy · the CronJob">
+  <header class="hd"><div class="eyebrow">05 · Pharma · deploy · every Monday</div><h2 class="title">Six lines decide <span class="hl">when, and how often</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">k8s/weekly-check.yaml</div>
+<pre class="code xs" data-lang="yaml" data-lines="1-2@1-1 3-4@2-2 5@3-3 6-12@4"><code>schedule: "0 6 * * 1"
+timeZone: Europe/Prague
+concurrencyPolicy: Forbid          # never two at once
+startingDeadlineSeconds: 3600      # down at 06:00? start until 07:00
+jobTemplate: {spec: {backoffLimit: 3}}   # the backend can be restarting
+containers:
+  - name: trigger
+    image: docker.io/curlimages/curl:8.17.0
+    args: ["--fail-with-body", "-sS", "-X", "POST",
+           "-H", "X-Cron-Token: $(CRON_TOKEN)",
+           "http://backend:8000/api/runs/weekly"]
+automountServiceAccountToken: false</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">Local time</div><p><code>timeZone</code>: 06:00 in Prague, also after the clock change.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">Never twice, never lost</div><p>No second check while one runs. If the cluster was down at 06:00, it still starts until 07:00.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">Retry the knock</div><p>3 more tries of the curl — not of the agent. The agent’s Job has its own limits.</p></div>
+      <div class="callout f" data-step="4"><span class="lbl">The audit trail</span><code>ttlSecondsAfterFinished: 86400</code> on the agent’s Job: the logs stay a day. A case decision is final: a second one gets <code>409</code>.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: without <code>timeZone</code>, a CronJob runs on the controller’s clock, usually UTC. The law says “weekly”; the team wants it before the Monday meeting.</li>
+      <li>Step 2: <code>Forbid</code> plus a start deadline. The week is never checked twice at the same time, and a short outage does not skip it.</li>
+      <li>Step 3: the retry is for the knock. If the backend is in a rollout, curl fails and Kubernetes tries again.</li>
+      <li>Step 4: pharmacovigilance is audited. “What ran on Monday?” — the Job’s logs answer for a day, the database for ever.</li>
+      <li>The k3d run from the CronJob: 2 of 2 cases, grader satisfied, 6 min 51 s.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 8 pharma deploy">
+  <header class="hd"><div class="eyebrow">Code stop 8 / 8 · 05 · Pharma · deploy</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>4_pharma_literature</code><span class="stop-meta"><span class="stop-chip">k3d · Podman</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">4_pharma_literature/</span>
+├── <span class="d">agent/</span>       <span class="c">code stop 7 · Dockerfile</span>
+├── <span class="d">backend/</span>
+│   ├── <span class="go">server.py</span>  <span class="c">runs · /weekly · the queue · 409</span>
+│   ├── jobs.py    <span class="c">a Job, or a local process</span>
+│   └── store.py   <span class="c">SQLite / Postgres</span>
+├── <span class="d">frontend/</span>    <span class="c">runs + grader rounds · doctor’s queue</span>
+└── <span class="d">k8s/</span>
+    ├── <span class="go">weekly-check.yaml</span> <span class="c">the CronJob</span>
+    ├── <span class="go">agent-job.yaml</span>    <span class="c">no token · ttl 1 day</span>
+    └── rbac · backend · postgres · deploy.sh</pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>backend/server.py</code> — <code>POST /api/runs/weekly</code>: the cron token, then the same start as the button.</li><li><code>POST /api/cases/{id}/decision</code> — the 409.</li><li><code>k8s/weekly-check.yaml</code> and <code>agent-job.yaml</code>.</li><li>Live: start Monday now. Then confirm a case in the UI.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/4_pharma_literature</span></div>
+<pre><span class="cmd">./k8s/deploy.sh</span><span class="out"><span class="c">images · apply -k · port-forward :8097</span></span><span class="cmd">kubectl -n pharma create job --from=cronjob/weekly-check now</span><span class="cmd">kubectl -n pharma get jobs,pods -w</span><span class="out"><span class="c">now (curl) Complete · pv-check-… Running → Complete</span>
+<span class="hi">k3d, 2026-10-25: 2 of 2 cases · grader satisfied · 6 min 51 s</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Before the session: <code>./k8s/deploy.sh</code> once.</li><li><code>create job --from=cronjob/…</code> is the standard way to run a CronJob now. You see two Jobs: <code>now</code>, the curl, done in a second — and <code>pv-check-…</code>, the agent, which the backend created.</li><li>In the UI: each run with the grader’s rounds, and the doctor’s queue. Confirm one case with a name and a note, then try again: 409.</li><li>Clean up: <code>kubectl delete namespace pharma</code>.</li></ul></aside>
+</section>
+
+<!-- ================================================================== 06 WRAP-UP -->
+
+<section class="slide divider" data-section="06 · Wrap-up" data-min="10" data-title="06 · Wrap-up">
+  <div class="num">06</div>
+  <h2>Wrap-up</h2>
+  <p class="sub">Four deep agents, four deployments — what the 26B model and the cluster taught us, and how to pick the right tool.</p>
+  <div class="meta"><span class="chip time">≈ 10 min</span><span class="chip">theory only · no code</span></div>
+  <aside class="notes"><p>Go back to the jobs the room named at the start: a person who reads a whole folder and writes two pages. Which part is a sub-agent, which a skill, which a check in code, which a person?</p></aside>
+</section>
+
+<section class="slide" data-title="Four agents × building blocks">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · the map</div><h2 class="title">Four deep agents × the building blocks</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>Building block</th><th class="c">1 · Legal</th><th class="c">2 · Energy</th><th class="c">3 · IT ops</th><th class="c">4 · Pharma</th></tr></thead>
+      <tbody>
+        <tr><td>Sub-agents with <code>response_format</code></td><td class="c yes">✓ per contract</td><td class="c"></td><td class="c"></td><td class="c yes">✓ per paper</td></tr>
+        <tr><td><code>CompositeBackend</code> + <code>permissions</code></td><td class="c yes">✓ disk · deny</td><td class="c yes">✓ sandbox</td><td class="c yes">✓ store · disk</td><td class="c yes">✓ 2 disks</td></tr>
+        <tr><td>A plan (<code>TodoListMiddleware</code>)</td><td class="c">— the index</td><td class="c yes">✓</td><td class="c"></td><td class="c"></td></tr>
+        <tr><td>Sandbox <code>execute</code></td><td class="c"></td><td class="c yes">✓ a Pod</td><td class="c"></td><td class="c"></td></tr>
+        <tr><td>Skills · memory</td><td class="c"></td><td class="c"></td><td class="c yes">✓ runbooks · ✓ 2 files</td><td class="c yes">✓ the SOP</td></tr>
+        <tr><td><code>interrupt_on</code> · <code>context_schema</code></td><td class="c"></td><td class="c"></td><td class="c yes">✓ ✓</td><td class="c"></td></tr>
+        <tr><td><code>RubricMiddleware</code></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c yes">✓ the grader</td></tr>
+        <tr><td>Own middleware</td><td class="c yes">retry</td><td class="c yes">retry · run it · limit</td><td class="c yes">retry · rules · no repeat · limits</td><td class="c yes">retry</td></tr>
+        <tr><td>Checks in code</td><td class="c yes">✓ quotes</td><td class="c yes">✓ every number</td><td class="c yes">✓ the cluster</td><td class="c yes">✓ quotes · triage</td></tr>
+        <tr><td>Runs in Kubernetes as</td><td class="c">Job</td><td class="c">Job + sandbox Pod</td><td class="c">Deployment</td><td class="c">CronJob → Job</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Read by row: “checks in code” and “own middleware” are in all four. The model proposes, code checks — and code also sits around every model call.</li>
+      <li><code>CompositeBackend</code> is in all four too. Files are how a deep agent works, and the routes and permissions decide what it may touch.</li>
+      <li>Read by column: no agent uses everything. Each use case shows one or two blocks that matter for its job.</li>
+      <li>The last row: three Jobs and one Deployment. A deep agent’s run ends — unless it waits for a person.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What the 26B model taught us">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · lessons learned</div><h2 class="title">Eight lessons — the fixes are <span class="hl">code</span>, not prompt</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th>What the model did</th><th>The fix</th><th class="c">#</th></tr></thead>
+      <tbody>
+        <tr><td>No plan — there was no <code>write_todos</code></td><td><code>TodoListMiddleware</code> where a plan is needed</td><td class="c">1 2</td></tr>
+        <tr><td>A reply looped until <code>max_tokens</code></td><td><code>retry_runaway</code>, a warmer second try</td><td class="c">all</td></tr>
+        <tr><td>Stopped at the first cause</td><td>code checks the causes add up, sends it back once</td><td class="c">2</td></tr>
+        <tr><td>Wrote code and did not run it</td><td>“now run it” in the tool result · one tool budget</td><td class="c">2</td></tr>
+        <tr><td>A −411 % loss with pandas alone</td><td>tested building blocks in the box</td><td class="c">2</td></tr>
+        <tr><td>Ignored a rule in its memory</td><td>a person’s rules in the system message</td><td class="c">3</td></tr>
+        <tr><td>The grader looped on a long transcript</td><td>a short view for the grader</td><td class="c">4</td></tr>
+        <tr><td>The lead copied every answer as a case</td><td>take results from the one who did the work</td><td class="c">4</td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:14px">
+      <div class="kicker">Real runs on Gemma 4 26B-A4B, this Mac</div>
+      <div class="hbar-wrap" style="gap:12px">
+        <div class="hbar" style="grid-template-columns:120px 1fr 100px"><div class="name">1 · Legal</div><div class="track"><div class="fillbar" style="--w:26%"></div></div><div class="val">123–217 s</div></div>
+        <div class="hbar" style="grid-template-columns:120px 1fr 100px"><div class="name">2 · Energy</div><div class="track"><div class="fillbar" style="--w:100%"></div></div><div class="val">289–844 s</div></div>
+        <div class="hbar" style="grid-template-columns:120px 1fr 100px"><div class="name">4 · Pharma</div><div class="track"><div class="fillbar" style="--w:51%"></div></div><div class="val">143–427 s</div></div>
+      </div>
+      <p class="small">The laptop, 2026-10-24/25. Legal = DR-1, 8 contracts · energy = the D4 question · pharma = 60 papers. IT ops counts tool calls: 7–12 per incident.</p>
+      <div class="callout f"><span class="lbl">So</span>A deep agent does more on its own. So more of the work around it is <b>code</b>: middleware, checks, one more turn.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>All eight are real, from building these four examples. Every one was found by running the code.</li>
+      <li>Not one of the fixes is “a better prompt”. Middleware, code checks, a schema change, a library in the box, a place for a person’s rule.</li>
+      <li>The one that surprised me most: the memory middleware. The library is right to frame the model’s notes as reference — and that is exactly why a person’s rule does not belong there.</li>
+      <li>The speed: minutes, not seconds. That is why three of four are Jobs that report while they work.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What the deployment taught us">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · lessons learned</div><h2 class="title">What the cluster taught us</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:18px 24px">
+    <div class="card tight f"><div class="kicker bad">A deleted pod worked on</div><p>The agent was PID 1 and ignored <code>SIGTERM</code>. A second memo overwrote the first. A handler with <code>os._exit</code> — and the backend keeps the first memo.</p></div>
+    <div class="card tight okb f"><div class="kicker ok">A sandbox never outlives its analysis</div><p>An <code>ownerReference</code> to the Job’s pod: delete the Job, Kubernetes deletes the box — in the same second.</p></div>
+    <div class="card tight okb f"><div class="kicker ok">A pause survived a deleted pod</div><p>The incident run waited in Postgres. The rejection came to a new pod, and the run went on.</p></div>
+    <div class="card tight f"><div class="kicker">A CronJob only knocks</div><p>One way in for the schedule and the button: every run gets a record, a token and the same Job spec.</p></div>
+  </div>
+  <div class="callout mt-m f" style="position:absolute;left:88px;right:88px;bottom:70px"><span class="lbl">The test to copy</span>Delete the pod <b>in the middle of the work</b>. Legal: a new pod did the data room again. Energy: the box went with it. IT ops: the decision reached a pod that did not exist when the alert came.</div>
+  <aside class="notes">
+    <ul>
+      <li>Four lessons from running the agents in the cluster, not on the laptop.</li>
+      <li>The first is a container fact every Python developer should know: PID 1 has no default signal handlers. <code>tini</code> or <code>docker run --init</code> is the other fix.</li>
+      <li>The second and third are Kubernetes doing the work for us: garbage collection by owner, and state outside the pod.</li>
+      <li><kbd>→</kbd> The test to copy is the same as in the LangGraph deck: kill the pod while the work runs. We did it in three of the four examples.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Your turn">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · exercises</div><h2 class="title">Your turn: one change per agent</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:18px 24px">
+    <div class="card accent-top f"><div class="kicker">1 · Legal</div><h3>20 contracts, and a grader</h3><p>Add a data room with 20 contracts: does the time grow with the count, or with the longest one? Then give the reviewer a <code>RubricMiddleware</code>: “every flag quotes the contract”. How many ⚑ are left?</p></div>
+    <div class="card accent-top f"><div class="kicker">2 · Energy</div><h3>The second question</h3><p>Ask “Did the cold week at the end of October raise the losses in every district?” Which <code>gridlib</code> function is missing for it?</p></div>
+    <div class="card accent-top f"><div class="kicker">3 · IT ops</div><h3>A fourth runbook</h3><p>Add a skill for <code>OOMKilled</code> and a <code>break.sh</code> case with a tiny memory limit. Does the agent read the new runbook without a prompt change?</p></div>
+    <div class="card accent-top f"><div class="kicker">4 · Any example</div><h3>Do not wait</h3><p>An <code>AsyncSubAgent</code> starts a sub-agent on a remote Agent Protocol server and does not wait. Which job gets faster with one — and what must run in the cluster for it?</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Exercises 1 and 4 are from the lesson README. 2 and 3 test what the examples teach: building blocks in the box, and progressive disclosure of skills.</li>
+      <li>Exercise 1: the reviewers run at the same time, so expect the longest contract — and the GPU — to decide.</li>
+      <li>Exercise 3: the prompt lists only the skills’ names and descriptions. A good description is all the new runbook needs.</li>
+      <li>Then run each one five times. A deep agent on a local model is not the same twice.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Three tools, three kinds of work">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · the three practicals</div><h2 class="title">Three tools, <span class="hl">three kinds of work</span></h2><div class="rule"></div></header>
+  <div class="body grid3">
+    <div class="card fast">
+      <div class="kicker fast">1_langchain</div>
+      <h3>One agent</h3>
+      <p>One job, a few tools, the model picks the order. A person at the risky step.</p>
+    </div>
+    <div class="card off">
+      <div class="kicker off">2_langgraph</div>
+      <h3>A process you can draw</h3>
+      <p>Parallel steps, one branch per item, agents as nodes, loops with a bound, a person in any node.</p>
+    </div>
+    <div class="card low">
+      <div class="kicker low">Today · 3_deepagents</div>
+      <h3>A long job you cannot draw</h3>
+      <p>A plan, files, helpers with their own context, a box for its code, a memory, a grader. Code and people around it.</p>
+    </div>
+  </div>
+  <div class="callout mt-m f" style="position:absolute;left:88px;right:88px;bottom:70px"><span class="lbl">Under the hood</span>A deep agent is <code>create_agent</code> with middleware, and that is a LangGraph graph. The checkpointer, <code>Command(resume=…)</code> and the deploy shapes are the same in all three.</div>
+  <aside class="notes">
+    <ul>
+      <li>Three tools for three kinds of work. Pick the smallest one that fits: one agent if the model may pick the order, a graph if you can draw the steps, a deep agent if the job is too big and too open.</li>
+      <li><kbd>→</kbd> They stack. Everything from the first two practicals worked today without change: the gateway, the checkpointer, the Jobs, the cluster.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="The end">
+  <blockquote>Give the agent a plan, files<br>and helpers — and keep the<br><em>checks</em> in code.</blockquote>
+  <p class="by">50_practical · 4 deep agents, 4 deployments · start with <code>README.md</code>, then <code>1_legal_due_diligence</code></p>
+  <aside class="notes">
+    <ul>
+      <li>That is the whole lesson in one line.</li>
+      <li>Questions. Then: pick one exercise.</li>
+      <li>After the session: <code>k3d cluster stop langchain-agents</code>. The namespaces stay for the next time. Each README has its clean-up command.</li>
+    </ul>
+  </aside>
+</section>
+
+</div>
+
+<script src="deck.js"></script>
+</body>
+</html>

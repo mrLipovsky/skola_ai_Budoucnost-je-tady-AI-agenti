@@ -1,0 +1,599 @@
+{
+  "name": "1.2 Build and run a workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "workflow_json"
+            },
+            {
+              "name": "input"
+            }
+          ]
+        }
+      },
+      "id": "8f6a4dcf-43a7-47e1-9398-1b3318a56947",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6fe019cb-88f7-47ed-b33e-192dbfe7bda8",
+              "name": "keep_workflow",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b0ee6edd-d526-4df8-ab77-24b5957347e4",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:5678/api/v1/credentials?limit=250",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "a8c73e52-de1c-4b9f-a553-6b1645fbca83",
+      "name": "List credentials",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "n8nApiKeyPlaceholder",
+          "name": "n8n API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// === Check the workflow ===\n// A model wrote this workflow. Treat it like user input: check it before n8n runs it.\n\n// Node types the model may use -> the typeVersion that this tool sets.\nconst ALLOWED = {\n  'n8n-nodes-base.executeWorkflowTrigger': 1.2,\n  '@n8n/n8n-nodes-langchain.chainLlm': 1.9,\n  '@n8n/n8n-nodes-langchain.lmChatOpenAi': 1.3,\n  '@n8n/n8n-nodes-langchain.agent': 3.1,\n  '@n8n/n8n-nodes-langchain.toolCalculator': 1,\n  'n8n-nodes-base.merge': 3.2,\n  'n8n-nodes-base.set': 3.5,\n};\nconst MAX_NODES = 15;\n\n// An n8n expression can run JavaScript, and this instance even allows $env.\n// So inside {{ }} only plain data paths are allowed:\n//   {{ $json.text }}    {{ $('Node name').item.json.text }}    (.first() and .last() too)\nconst SAFE_EXPRESSION =\n  /^\\s*\\$(?:json|\\('[^'\"`\\\\${}]+'\\)\\.(?:item|first\\(\\)|last\\(\\))\\.json)(?:\\.[A-Za-z_]\\w*|\\[\\d+\\])*\\s*$/;\n\nconst specError = (message) => [{ json: { ok: false, error: `SPEC ERROR: ${message}` } }];\n\nfunction findBadExpression(value) {\n  if (typeof value === 'string') {\n    if (!value.startsWith('=')) return null; // plain text: n8n does not evaluate it\n    const opens = (value.match(/\\{\\{/g) || []).length;\n    const closes = (value.match(/\\}\\}/g) || []).length;\n    if (opens !== closes) return value.slice(0, 80);\n    for (const match of value.matchAll(/\\{\\{([\\s\\S]*?)\\}\\}/g)) {\n      if (!SAFE_EXPRESSION.test(match[1])) return match[0];\n    }\n    return null;\n  }\n  if (value && typeof value === 'object') {\n    for (const inner of Object.values(value)) {\n      const bad = findBadExpression(inner);\n      if (bad) return bad;\n    }\n  }\n  return null;\n}\n\n// 1. Parse\nconst { workflow_json } = $('When Executed by Another Workflow').first().json;\nlet spec;\ntry {\n  spec = typeof workflow_json === 'string' ? JSON.parse(workflow_json) : workflow_json;\n} catch (error) {\n  return specError(`workflow_json is not valid JSON: ${error.message}`);\n}\nif (!spec || !Array.isArray(spec.nodes) || !spec.connections || typeof spec.connections !== 'object') {\n  return specError('workflow_json needs \"nodes\" (a list) and \"connections\" (an object)');\n}\nif (spec.nodes.length > MAX_NODES) return specError(`use at most ${MAX_NODES} nodes`);\n\n// 2. Nodes: allowed type, unique name, safe expressions\nconst names = new Set();\nfor (const node of spec.nodes) {\n  if (!(node.type in ALLOWED)) {\n    return specError(`node type \"${node.type}\" is not allowed. Allowed: ${Object.keys(ALLOWED).join(', ')}`);\n  }\n  if (typeof node.name !== 'string' || !node.name || names.has(node.name)) {\n    return specError(`every node needs its own name (problem: \"${node.name}\")`);\n  }\n  names.add(node.name);\n  const bad = findBadExpression(node.parameters ?? {});\n  if (bad) {\n    return specError(`node \"${node.name}\" uses ${bad}. Inside {{ }} use only $json.field or $('Node name').item.json.field`);\n  }\n}\nconst triggers = spec.nodes.filter((n) => n.type === 'n8n-nodes-base.executeWorkflowTrigger');\nif (triggers.length !== 1) {\n  return specError('the workflow needs exactly one n8n-nodes-base.executeWorkflowTrigger node');\n}\n\n// 3. Connections: only between known nodes\nfor (const [source, outputs] of Object.entries(spec.connections)) {\n  if (!names.has(source)) return specError(`\"connections\" uses the unknown node \"${source}\"`);\n  for (const groups of Object.values(outputs ?? {})) {\n    for (const group of groups ?? []) {\n      for (const target of group ?? []) {\n        if (!names.has(target?.node)) return specError(`\"connections\" uses the unknown node \"${target?.node}\"`);\n      }\n    }\n  }\n}\n\n// 4. The tool, not the model, picks the model and the credential\nconst openAi = $('List credentials').first().json.data\n  .find((c) => c.type === 'openAiApi' && c.name === 'OpenAI account');\nif (!openAi) {\n  return [{ json: { ok: false, error: 'SETUP ERROR: n8n has no openAiApi credential named \"OpenAI account\"' } }];\n}\n\nconst nodes = spec.nodes.map((node, i) => {\n  const clean = {\n    name: node.name,\n    type: node.type,\n    typeVersion: ALLOWED[node.type],\n    position: Array.isArray(node.position) ? node.position : [i * 240, 0],\n    parameters: node.parameters ?? {},\n  };\n  if (node.type === 'n8n-nodes-base.executeWorkflowTrigger') {\n    clean.parameters = { inputSource: 'passthrough' };\n  }\n  if (node.type === '@n8n/n8n-nodes-langchain.lmChatOpenAi') {\n    clean.parameters = {\n      model: { __rl: true, mode: 'list', value: 'gpt-6-luna', cachedResultName: 'gpt-6-luna' },\n      options: {},\n    };\n    clean.credentials = { openAiApi: { id: openAi.id, name: openAi.name } };\n  }\n  return clean;\n});\n\nreturn [{\n  json: {\n    ok: true,\n    workflow: {\n      name: `[generated] ${String(spec.name ?? 'workflow').slice(0, 100)}`,\n      nodes,\n      connections: spec.connections,\n      settings: { executionOrder: 'v1' },\n    },\n  },\n}];\n"
+      },
+      "id": "e81c5ee8-7b73-499d-b9bd-133676451ae3",
+      "name": "Check the workflow",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ba0a2d62-b97f-4a58-9ec5-dee6eb90accd",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4ae58809-28fe-4ed5-a352-eb5399586fea",
+      "name": "Is it OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2f9e5d1-1d07-41d3-a92b-7f7a5477ae7c",
+              "name": "result",
+              "value": "={{ $json.error }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c6eaa396-e7fe-4a11-b004-1a84b14ceae8",
+      "name": "Return the spec error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1100,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/api/v1/workflows",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.workflow) }}"
+      },
+      "id": "e3bbcf43-0fbd-4c9f-9c06-76e9ebfa4f98",
+      "name": "Create the workflow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1100,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "n8nApiKeyPlaceholder",
+          "name": "n8n API key"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n refused to save the workflow (for example a missing field). Tell the agent why.\nconst error = $json.error ?? $json;\nconst message = typeof error === 'string' ? error : error.message ?? JSON.stringify(error);\nreturn [{ json: { result: `SPEC ERROR: n8n refused the workflow: ${message}`.slice(0, 2000) } }];\n"
+      },
+      "id": "89a654d6-ed8a-4340-99f8-fa3c11daeb9c",
+      "name": "Return the refusal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://localhost:5678/api/v1/workflows/{{ $json.id }}/activate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "41b9c7b1-1c9c-4eff-82bd-587f49f093e5",
+      "name": "Publish it",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1320,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "n8nApiKeyPlaceholder",
+          "name": "n8n API key"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "id": "365902a6-73e4-4668-a5a3-78fdeb8f21c1",
+      "name": "Wait for the publish",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        200
+      ],
+      "webhookId": "07405c2b-fab1-4c01-b2c7-db937f9526a8"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a75c75c3-b15b-4ac2-8b96-3834fe05d26f",
+              "name": "input",
+              "value": "={{ $('When Executed by Another Workflow').first().json.input }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "87b51a06-bf58-488e-9864-90494a17d307",
+      "name": "Input for the new workflow",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1760,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "={{ $('Create the workflow').first().json.id }}",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "5be0e781-5fa3-48b9-afce-bea27ea2f134",
+      "name": "Run it",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// === Collect the result ===\n// \"Publish it\" and \"Run it\" continue on error, so the clean-up after this node always runs.\nconst items = $input.all();\nconst error = items[0]?.json?.error;\n\n// n8n API errors arrive as: 400 - \"{\\\"message\\\":\\\"Workflow cannot be activated because ...\\\"}\"\nconst clean = (e) => {\n  const text = typeof e === 'string' ? e : e.message ?? JSON.stringify(e);\n  const inner = text.replace(/\\\\\"/g, '\"').match(/\"message\":\"([^\"]+)\"/);\n  return inner ? inner[1] : text;\n};\n\nlet result;\nif (!error) {\n  result = JSON.stringify(items.map((item) => item.json));\n} else if ($('Run it').isExecuted) {\n  result = `RUN ERROR: ${clean(error)}`;\n} else {\n  // n8n checks the workflow when it publishes it, for example a chain without a model\n  result = `SPEC ERROR: n8n refused to publish the workflow: ${clean(error)}`;\n}\n\nreturn [{\n  json: {\n    result: result.slice(0, 6000),\n    workflow_id: $('Create the workflow').first().json.id,\n  },\n}];\n"
+      },
+      "id": "e6cbeecc-b1eb-45bf-a37a-18eeb9bf43a3",
+      "name": "Collect the result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d525d3da-346e-4a73-a188-ef1c33f883d2",
+              "leftValue": "={{ $('Settings').first().json.keep_workflow }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5381c477-e494-4bbf-8890-5442de364746",
+      "name": "Keep the workflow?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2420,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://localhost:5678/api/v1/workflows/{{ $('Collect the result').first().json.workflow_id }}/deactivate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "9ab64a7e-be54-45b6-bf46-6663d026921f",
+      "name": "Unpublish it",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2640,
+        360
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "n8nApiKeyPlaceholder",
+          "name": "n8n API key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=http://localhost:5678/api/v1/workflows/{{ $('Collect the result').first().json.workflow_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "77a9be44-10bd-4061-a3d6-f1c3f5129d2c",
+      "name": "Delete the workflow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2860,
+        360
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "n8nApiKeyPlaceholder",
+          "name": "n8n API key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dc989a4b-15a0-4d3c-9854-90245d1d17b0",
+              "name": "result",
+              "value": "={{ $('Collect the result').first().json.result }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40d6563f-6bba-4d1a-9e3b-c61ac8f373cc",
+      "name": "Return the result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3080,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Build & run a workflow (the agent's tool)\n\nInput: `workflow_json` (written by the agent) and `input` (the user's text).\n\n1. **Check** the JSON: only allowed node types, only safe expressions. The tool sets model + credential.\n2. **Create** it with the n8n REST API (`POST /api/v1/workflows`).\n3. **Run** it once (Execute Workflow node), with `input`.\n4. **Delete** it, unless **Settings → keep_workflow** is true.\n\nNeeds the credential **n8n API key** (Header Auth, `X-N8N-API-KEY`). See README.md.",
+        "width": 720,
+        "height": 300
+      },
+      "id": "9da4bd95-a1e6-44ff-9f83-4ebe34d282bf",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -160
+      ]
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "List credentials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List credentials": {
+      "main": [
+        [
+          {
+            "node": "Check the workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the workflow": {
+      "main": [
+        [
+          {
+            "node": "Is it OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it OK?": {
+      "main": [
+        [
+          {
+            "node": "Create the workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return the spec error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create the workflow": {
+      "main": [
+        [
+          {
+            "node": "Publish it",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return the refusal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish it": {
+      "main": [
+        [
+          {
+            "node": "Wait for the publish",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Collect the result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for the publish": {
+      "main": [
+        [
+          {
+            "node": "Input for the new workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input for the new workflow": {
+      "main": [
+        [
+          {
+            "node": "Run it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run it": {
+      "main": [
+        [
+          {
+            "node": "Collect the result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect the result": {
+      "main": [
+        [
+          {
+            "node": "Keep the workflow?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep the workflow?": {
+      "main": [
+        [
+          {
+            "node": "Return the result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unpublish it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unpublish it": {
+      "main": [
+        [
+          {
+            "node": "Delete the workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete the workflow": {
+      "main": [
+        [
+          {
+            "node": "Return the result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

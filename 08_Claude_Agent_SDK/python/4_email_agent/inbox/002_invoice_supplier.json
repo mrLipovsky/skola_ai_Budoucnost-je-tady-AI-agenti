@@ -1,0 +1,7 @@
+{
+  "from": "billing@hostingpro.example",
+  "to": "finance@acmecloud.example",
+  "date": "2026-11-09 16:40",
+  "subject": "Invoice INV-2026-1187 for October hosting",
+  "body": "Dear customer,\n\nplease find attached invoice INV-2026-1187 for October 2026.\n\nAmount: 2,340.00 EUR\nDue date: 2026-11-24\nIBAN: DE89 3704 0044 0532 0130 00\n\nThank you for your business.\nHostingPro Billing"
+}

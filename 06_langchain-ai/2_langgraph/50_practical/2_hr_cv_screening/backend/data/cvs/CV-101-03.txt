@@ -1,0 +1,21 @@
+Name: Lukas Prochazka
+Email: lukas.p@example.cz
+Phone: +420 603 555 103
+Born: 1999
+Nationality: Czech
+Marital status: single
+Photo: none
+
+SUMMARY
+Python and FastAPI developer, 3 years. I like clean async code.
+
+EXPERIENCE
+2023 - now   Python Developer, MealBox, Prague
+             FastAPI backend for a food delivery app, MongoDB, Docker, GitHub Actions.
+2022 - 2023  Intern, MealBox
+
+EDUCATION
+Czech Technical University, Bc. in Software Engineering (2022)
+
+LANGUAGES
+Czech (native), English (B2)

@@ -1,0 +1,69 @@
+{
+  "_note": "Snezka Mobile is a fictional operator. Every person and number here is invented.",
+  "customers": {
+    "C-1001": {
+      "name": "Jana Horakova",
+      "msisdn": "+420 731 000 101",
+      "postcode": "602 00",
+      "plan": "Snezka 10 GB",
+      "line": {"status": "active", "data_profile": "ok", "last_data_session": "2026-10-23 06:58"},
+      "invoices": {
+        "2026-09": [
+          {"item": "Snezka 10 GB, monthly fee", "eur": 15.00}
+        ],
+        "2026-10": [
+          {"item": "Snezka 10 GB, monthly fee", "eur": 15.00},
+          {"item": "Data roaming Switzerland, 1,210 MB x 0.04 EUR", "eur": 48.40}
+        ]
+      },
+      "usage_gb": {"2026-08": 9.1, "2026-09": 8.4, "2026-10": 9.6}
+    },
+    "C-1002": {
+      "name": "Pavel Ruzicka",
+      "msisdn": "+420 731 000 102",
+      "postcode": "110 00",
+      "plan": "Snezka Unlimited",
+      "line": {"status": "active", "data_profile": "ok", "last_data_session": "2026-10-23 08:12"},
+      "invoices": {
+        "2026-10": [
+          {"item": "Snezka Unlimited, monthly fee", "eur": 29.00}
+        ]
+      },
+      "usage_gb": {"2026-08": 2.1, "2026-09": 1.8, "2026-10": 2.5}
+    },
+    "C-1003": {
+      "name": "Eva Bartosova",
+      "msisdn": "+420 731 000 103",
+      "postcode": "301 00",
+      "plan": "Snezka 25 GB",
+      "line": {"status": "active", "data_profile": "corrupted", "last_data_session": "2026-10-22 17:41"},
+      "invoices": {
+        "2026-10": [
+          {"item": "Snezka 25 GB, monthly fee", "eur": 22.00}
+        ]
+      },
+      "usage_gb": {"2026-08": 18.0, "2026-09": 21.5, "2026-10": 11.2}
+    }
+  },
+  "outages": {
+    "602 00": {"area": "Brno - centre", "since": "2026-10-23 07:10", "until": "2026-10-23 18:00", "cause": "fibre cut to two cell towers"}
+  },
+  "plans": [
+    {"name": "Snezka 5 GB", "eur": 10.00, "data_gb": 5},
+    {"name": "Snezka 10 GB", "eur": 15.00, "data_gb": 10},
+    {"name": "Snezka 25 GB", "eur": 22.00, "data_gb": 25},
+    {"name": "Snezka Unlimited", "eur": 29.00, "data_gb": null}
+  ],
+  "roaming": {
+    "eu_eea": ["AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IS", "IT", "LI", "LT", "LU", "LV", "MT", "NL", "NO", "PL", "PT", "RO", "SE", "SI", "SK"],
+    "outside_eu_eea_eur_per_mb": 0.04,
+    "note": "Switzerland (CH), the UK (GB), Serbia (RS) and Turkey (TR) are NOT in the EU/EEA: data there is charged per MB."
+  },
+  "demo": [
+    "Why is my October bill 63 EUR? It is normally 15.",
+    "I did not know Switzerland is not in the EU. Can you do anything about it?",
+    "Also, since this morning I have no mobile data at home in Brno.",
+    "Is there a cheaper or better plan for me?",
+    "OK, thanks. I want to talk to a person about my contract."
+  ]
+}

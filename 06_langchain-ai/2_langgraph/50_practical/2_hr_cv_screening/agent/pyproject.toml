@@ -1,0 +1,12 @@
+[project]
+name = "lg50-2-cv-screener"
+version = "0.1.0"
+description = "Practical LangGraph: screen every CV of one opening (map-reduce with Send) - the program in each Kubernetes Job"
+readme = "../README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.1",
+    "langchain[openai]>=1.4.7",
+    "langgraph>=1.2.16",
+    "python-dotenv>=1.1.0",
+]

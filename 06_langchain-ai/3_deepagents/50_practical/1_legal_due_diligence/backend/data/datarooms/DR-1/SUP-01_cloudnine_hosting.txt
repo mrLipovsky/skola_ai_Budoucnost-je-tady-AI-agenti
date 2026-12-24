@@ -1,0 +1,42 @@
+HOSTING SERVICES AGREEMENT
+Contract no. SUP-01
+
+Between:
+CloudNine Hosting s.r.o., Technicka 5, Brno, Czech Republic ("CloudNine")
+and
+Pragosoft a.s., Na Florenci 15, Prague, Czech Republic ("Customer")
+
+Date: 1 June 2023
+
+1. Services
+1.1 CloudNine provides the Customer with dedicated servers, storage and network capacity in its Brno and Ostrava data centres, as described in Schedule 1.
+
+2. Service Levels
+2.1 CloudNine guarantees 99.9% network availability per month.
+
+3. Term
+3.1 This Agreement runs from 1 July 2023 until 31 December 2028.
+
+4. Commercial Terms
+4.1 During the term, the Customer shall host all of its production workloads exclusively with CloudNine.
+4.2 The monthly fees are set out in Schedule 2.
+4.3 The Customer commits to a minimum spend of EUR 400,000 per contract year. If the Customer's spend in a contract year is lower, the Customer shall pay the difference.
+4.4 If the Customer terminates this Agreement before 31 December 2028 for any reason other than CloudNine's material breach, the Customer shall pay the minimum spend under clause 4.3 for every remaining contract year.
+
+5. Security
+5.1 CloudNine maintains ISO/IEC 27001 certification for both data centres.
+
+6. Liability
+6.1 CloudNine's total liability per contract year is limited to 3 months of fees.
+
+7. Termination
+7.1 Either party may terminate this Agreement for material breach not cured within 45 days of notice.
+
+8. Assignment
+8.1 The Customer may assign this Agreement with CloudNine's consent, which shall not be unreasonably withheld.
+
+9. Governing Law
+9.1 This Agreement is governed by the laws of the Czech Republic.
+
+Signed for CloudNine: Tomas Prochazka, Managing Director
+Signed for the Customer: Jan Novak, CEO

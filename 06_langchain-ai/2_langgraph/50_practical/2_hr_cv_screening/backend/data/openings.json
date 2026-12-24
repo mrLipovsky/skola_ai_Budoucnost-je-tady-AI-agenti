@@ -1,0 +1,36 @@
+{
+  "_note": "Pilsen Robotics is a fictional company. Every person in data/cvs is invented.",
+  "openings": {
+    "OPN-101": {
+      "title": "Senior Python Engineer - robot fleet backend",
+      "location": "Pilsen, hybrid",
+      "must_have": {
+        "M1": "At least 5 years of professional Python development",
+        "M2": "Builds async web APIs (FastAPI, aiohttp, Tornado or similar)",
+        "M3": "Has used PostgreSQL in production",
+        "M4": "Works in English"
+      },
+      "nice_to_have": {
+        "N1": "Kubernetes",
+        "N2": "ROS or other robotics software",
+        "N3": "Speaks Czech"
+      },
+      "min_years": {"M1": 5}
+    },
+    "OPN-102": {
+      "title": "QA Automation Engineer",
+      "location": "Pilsen, on site",
+      "must_have": {
+        "M1": "At least 3 years of test automation",
+        "M2": "pytest or Playwright",
+        "M3": "Runs tests in CI pipelines (GitHub Actions, GitLab CI or Jenkins)",
+        "M4": "Works in English"
+      },
+      "nice_to_have": {
+        "N1": "Hardware-in-the-loop testing",
+        "N2": "Performance testing (k6, Locust or JMeter)"
+      },
+      "min_years": {"M1": 3}
+    }
+  }
+}

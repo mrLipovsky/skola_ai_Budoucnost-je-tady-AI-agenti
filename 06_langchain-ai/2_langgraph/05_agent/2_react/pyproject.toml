@@ -1,0 +1,12 @@
+[project]
+name = "1-one-node"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain[mcp,openai]>=1.4.7",
+    "langgraph>=1.2.8",
+    "pillow>=11.2.1",
+    "python-dotenv>=1.1.0",
+]

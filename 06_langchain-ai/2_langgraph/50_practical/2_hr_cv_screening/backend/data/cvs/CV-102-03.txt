@@ -1,0 +1,19 @@
+Name: Sofia Rossi
+Email: sofia.rossi@example.it
+Phone: +39 333 555 203
+Born: 1996
+Nationality: Italian
+Marital status: -
+Photo: attached
+
+SUMMARY
+Test automation engineer, 4 years, TypeScript and Python.
+
+EXPERIENCE
+2022 - now   SDET, Fintech Nova, Milan (remote)
+             Playwright tests in TypeScript for the web banking app, run in GitHub Actions.
+             k6 performance tests before every release.
+2021 - 2022  Junior QA, Fintech Nova
+
+LANGUAGES
+Italian (native), English (C1 - all work in English)

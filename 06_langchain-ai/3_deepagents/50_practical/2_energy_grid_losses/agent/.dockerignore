@@ -1,0 +1,4 @@
+# the image builds its own .venv - see Dockerfile
+.venv/
+__pycache__/
+.env

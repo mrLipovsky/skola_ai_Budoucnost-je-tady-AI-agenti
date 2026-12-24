@@ -1,0 +1,2012 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangGraph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- non-blocking: the deck renders at once offline; installed fonts are used when this cannot load -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-deck="LangGraph">
+
+<!-- shared arrow heads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker>
+    <marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B4FE0"/></marker>
+    <marker id="ah-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F0603C"/></marker>
+    <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1B8A4B"/></marker>
+    <marker id="ah-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C8352B"/></marker>
+  </defs>
+</svg>
+
+<div class="stage">
+
+<!-- ================================================================== INTRO -->
+
+<section class="slide cover" data-section="Intro" data-title="LangGraph">
+  <div>
+    <div class="eyebrow">AI Agents Course · Version 3 · 06 · LangGraph</div>
+    <h1 class="cover-title">LangGraph<span>Draw the steps</span></h1>
+    <p class="cover-sub">LangChain ended with <b>the limits of one agent</b>. LangGraph resolves them: <b>you draw the steps</b> — workflows, branches, a person in any step, and many agents in <b>one team</b>. Part 2 of 3.</p>
+    <div class="chips">
+      <span class="chip">langgraph 1.2.8 – 1.2.16</span>
+      <span class="chip">langchain 1.3 – 1.4</span>
+      <span class="chip">gpt-5.4-nano · gemma-4-e4b local</span>
+      <span class="chip">20 runnable examples</span>
+      <span class="chip">10 code stops</span>
+    </div>
+    <p class="hint">Press <kbd>→</kbd> to start · <kbd>P</kbd> presenter window · <kbd>?</kbd> all keys</p>
+  </div>
+  <svg viewBox="0 0 640 640" width="640" height="640" aria-label="A small graph: START, plan, two steps at the same time, answer, END, and a loop back to plan">
+    <path class="dg-line a flow" d="M320,54 L320,96"/>
+    <path class="dg-line a flow" d="M280,176 L210,258"/>
+    <path class="dg-line a flow" d="M360,176 L430,258"/>
+    <path class="dg-line a flow" d="M210,338 L280,420"/>
+    <path class="dg-line a flow" d="M430,338 L360,420"/>
+    <path class="dg-line a flow" d="M320,500 L320,552"/>
+    <path class="dg-line o" d="M430,462 C640,462 640,138 434,138" stroke-dasharray="7 7" marker-end="url(#ah-o)"/>
+    <circle r="5" class="dot-a"><animateMotion dur="2.4s" repeatCount="indefinite" path="M320,54 L320,96 L320,100"/></circle>
+    <circle r="5" class="dot-t"><animateMotion dur="2.4s" begin="-.6s" repeatCount="indefinite" path="M280,176 L210,258"/></circle>
+    <circle r="5" class="dot-t"><animateMotion dur="2.4s" begin="-.6s" repeatCount="indefinite" path="M360,176 L430,258"/></circle>
+    <circle r="5" class="dot-a"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M210,338 L280,420"/></circle>
+    <circle r="5" class="dot-a"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M430,338 L360,420"/></circle>
+    <circle r="5" class="dot-o"><animateMotion dur="3.2s" begin="-1.8s" repeatCount="indefinite" path="M430,462 C640,462 640,138 434,138"/></circle>
+    <rect class="dg-box dark" x="255" y="10" width="130" height="44" rx="22"/><text class="dg-t w" x="320" y="38" text-anchor="middle">START</text>
+    <rect class="dg-box accent" x="210" y="100" width="220" height="76" rx="14"/><text class="dg-t l" x="320" y="134" text-anchor="middle">plan</text><text class="dg-t s" x="320" y="158" text-anchor="middle">the model</text>
+    <rect class="dg-box" x="100" y="262" width="200" height="76" rx="14"/><text class="dg-t l" x="200" y="296" text-anchor="middle">search</text><text class="dg-t s" x="200" y="320" text-anchor="middle">code · web</text>
+    <rect class="dg-box" x="340" y="262" width="200" height="76" rx="14"/><text class="dg-t l" x="440" y="296" text-anchor="middle">rag</text><text class="dg-t s" x="440" y="320" text-anchor="middle">code · vector DB</text>
+    <rect class="dg-box accent" x="210" y="424" width="220" height="76" rx="14"/><text class="dg-t l" x="320" y="458" text-anchor="middle">answer</text><text class="dg-t s" x="320" y="482" text-anchor="middle">the model</text>
+    <rect class="dg-box dark" x="255" y="556" width="130" height="44" rx="22"/><text class="dg-t w" x="320" y="584" text-anchor="middle">END</text>
+    <text class="dg-t s" x="578" y="236" text-anchor="end" style="fill:#B9401F">not good? again</text>
+  </svg>
+  <aside class="notes">
+    <ul>
+      <li>Welcome to part 2 of 3. The LangChain deck ended with five limits of one agent: no fixed order, no parallel steps, no team of experts, no check in code, a person only before a tool.</li>
+      <li>Today we go one level down, to LangGraph. Here <b>you</b> draw the steps: nodes and edges. The model works only in the boxes where you put it. That resolves all five limits.</li>
+      <li>About <b>123 minutes</b>. First the five limits and their answers, then the lesson folders <code>00_basics</code> to <code>06_agents</code>, one by one. At the end: the limits of a graph, which the Deep Agents deck picks up. A dark “Now let’s look at the code” slide means: switch to the editor.</li>
+      <li>The practical lesson <code>50_practical</code> has its own deck. This deck is the generic part.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-section="Intro" data-title="Agenda">
+  <header class="hd"><div class="eyebrow">Agenda</div><h2 class="title">Eight sections, ten code stops</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="agenda-bar">
+      <div style="--m:18;--i:0">01</div><div style="--m:16;--i:1">02</div><div style="--m:26;--i:2">03</div><div style="--m:8;--i:3">04</div><div style="--m:14;--i:4">05</div><div style="--m:27;--i:5">06</div><div style="--m:6;--i:6">07</div><div style="--m:8;--i:7">08</div>
+    </div>
+    <div class="agenda-ticks abs"><span style="left:0">0:00</span><span style="left:24.39%">0:30</span><span style="left:48.78%">1:00</span><span style="left:73.17%">1:30</span><span class="end">2:03</span></div>
+    <div class="agenda-grid">
+      <div class="agenda-item anim" style="--d:.30s"><div class="n">01</div><div><div class="t">LangChain vs LangGraph</div><div class="s">five limits of one agent, five answers · who picks the next step</div></div><div class="m">18′</div></div>
+      <div class="agenda-item anim" style="--d:.35s"><div class="n">02</div><div><div class="t">The building blocks</div><div class="s">00_basics · state · nodes · edges · reducers · if · loop</div></div><div class="m">16′</div></div>
+      <div class="agenda-item anim" style="--d:.40s"><div class="n">03</div><div><div class="t">Anything in a node</div><div class="s">01_simple · LLM calls · a pipeline · RAG · a person · a subgraph</div></div><div class="m">26′</div></div>
+      <div class="agenda-item anim" style="--d:.45s"><div class="n">04</div><div><div class="t">Chat</div><div class="s">03_chat · messages are state · who keeps the history</div></div><div class="m">8′</div></div>
+      <div class="agenda-item anim" style="--d:.50s"><div class="n">05</div><div><div class="t">The agent loop</div><div class="s">05_agent · ReAct by hand · ToolNode · create_agent</div></div><div class="m">14′</div></div>
+      <div class="agenda-item anim" style="--d:.55s"><div class="n">06</div><div><div class="t">Many agents</div><div class="s">06_agents · collaboration · agent as a tool · supervisor · swarm</div></div><div class="m">27′</div></div>
+      <div class="agenda-item anim" style="--d:.60s"><div class="n">07</div><div><div class="t">Wrap-up</div><div class="s">the map · what bites · exercises</div></div><div class="m">6′</div></div>
+      <div class="agenda-item anim" style="--d:.65s"><div class="n">08</div><div><div class="t">The limits of a graph</div><div class="s">long tasks · what you still build by hand · the bridge to Deep Agents</div></div><div class="m">8′</div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Section 01 is theory only: it picks up the five limits from the LangChain deck and shows the LangGraph answer to each. After it, every section is one lesson folder.</li>
+      <li>Section 08 is the bridge to part 3: what a graph still does not give you on a long task.</li>
+      <li>The order goes from no model at all (02) to many agents (06). Each section adds one idea to the one before.</li>
+      <li>Section 03 is the longest: five small examples, four code stops.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 01 LANGCHAIN VS LANGGRAPH -->
+
+<section class="slide divider" data-section="01 · LangChain vs LangGraph" data-min="18" data-title="01 · LangChain vs LangGraph">
+  <div class="num">01</div>
+  <h2>LangChain vs LangGraph</h2>
+  <p class="sub">The LangChain deck ended with five limits of one agent. Here each one gets its answer — and the one question that tells the two levels apart: who picks the next step?</p>
+  <div class="meta"><span class="chip time">≈ 18 min</span><span class="chip">theory · picks up 1_langchain</span><span class="chip">no code stop</span></div>
+  <aside class="notes"><p>Ask the room first: “In the LangChain lessons, who decided which tool runs first?” The answer is the model. Keep that answer — this section is about what changes when you take that decision back.</p></aside>
+</section>
+
+<section class="slide" data-title="Where 1_langchain stopped">
+  <header class="hd"><div class="eyebrow">01 · LangChain vs LangGraph · where we stopped</div><h2 class="title">Where 1_langchain stopped: <span class="hl">five limits</span> of one agent</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid3" style="gap:16px 20px">
+      <div class="card tight anim" style="--d:.10s"><div class="kicker bad">1 · No fixed order</div><p>The model picks the order. Lesson 13 called <code>get_stock_price</code> again and again, up to the limit.</p></div>
+      <div class="card tight anim" style="--d:.15s"><div class="kicker bad">2 · One step at a time</div><p>One loop. Three independent pieces of work take three turns, one after another.</p></div>
+      <div class="card tight anim" style="--d:.20s"><div class="kicker bad">3 · No team</div><p>One prompt holds every tool. Picking 3 of 12 tools missed one in 1 of 5 runs (lesson 20).</p></div>
+      <div class="card tight anim" style="--d:.25s"><div class="kicker bad">4 · No check in code</div><p>The model decides when it is done. “Check again” 5 times, then a crash with no answer.</p></div>
+      <div class="card tight anim" style="--d:.30s"><div class="kicker bad">5 · A person only before a tool</div><p><code>interrupt_on</code> takes tool names. “Ask the manager after step 2” is not a tool.</p></div>
+      <div class="card tight anim" style="--d:.35s"><div class="kicker">The one cause</div><p><b>The model owns the control flow.</b> Middleware can brake it, not change its shape.</p></div>
+    </div>
+    <div class="callout mt-m f"><span class="lbl">And now</span>Yes — now we can resolve these limits. LangGraph lets you <b>draw the workflow</b>, and put many agents into <b>one team</b>.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>This is the last content slide of the LangChain deck, in short. Every limit came from a real run in the LangChain lessons.</li>
+      <li>Read the sixth card slowly: all five limits have one cause.</li>
+      <li><kbd>→</kbd> The promise of this chapter. LangGraph gives the control flow back to you: workflows you draw, and teams of agents inside them.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Five limits, five answers">
+  <header class="hd"><div class="eyebrow">01 · LangChain vs LangGraph · the answers</div><h2 class="title">Five limits, <span class="hl">five answers</span> — in this deck</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th>The limit</th><th>The LangGraph answer</th><th>Section</th></tr></thead>
+      <tbody>
+        <tr class="f"><td>1 · no fixed order</td><td>edges <b>you</b> draw · a pipeline</td><td>02 · 03</td></tr>
+        <tr class="f"><td>2 · one step at a time</td><td>parallel nodes + a reducer</td><td>02 · 03</td></tr>
+        <tr class="f"><td>3 · no team</td><td>agents as nodes · as tools · a supervisor · a swarm</td><td>06</td></tr>
+        <tr class="f"><td>4 · no check in code</td><td>a conditional edge · a loop with a bound</td><td>02 · 05</td></tr>
+        <tr class="f"><td>5 · a person only before a tool</td><td><code>interrupt()</code> in <b>any</b> node</td><td>03</td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:14px">
+      <div class="card f"><div class="kicker">You used it already</div><p><code>from langgraph.checkpoint.memory import InMemorySaver</code> — lesson 15. The checkpointer, the <code>thread_id</code>, the pause of lesson 21: <b>all LangGraph</b>.</p></div>
+      <div class="callout f"><span class="lbl">So</span>Not a new tool. The layer you stood on the whole time — now you hold the pen.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One row per limit. The right column says in which section of this deck the answer comes.</li>
+      <li>Row 3 is the “one team” of the chapter: section 06 shows four ways to join agents.</li>
+      <li><kbd>→</kbd> The good news: this is not a new framework. Lesson 15 already imported from <code>langgraph</code>.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="One stack, three levels">
+  <header class="hd"><div class="eyebrow">01 · LangChain vs LangGraph · the stack</div><h2 class="title">One stack, <span class="hl">three levels</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <div class="layer proto anim" style="--d:.10s"><div class="ln-t">Deep Agents<br><span class="small">create_deep_agent()</span></div><p>A planner, sub-agents, a file system for notes. For long tasks. <b>3_deepagents</b></p></div>
+      <div class="layer proto anim" style="--d:.20s"><div class="ln-t">LangChain<br><span class="small">create_agent()</span></div><p>A ready-made agent loop: model ⇄ tools, plus middleware. <b>1_langchain</b></p></div>
+      <div class="layer app anim" style="--d:.30s"><div class="ln-t">LangGraph<br><span style="font-size:18px;opacity:.8">StateGraph()</span></div><p>The runtime: state, nodes, edges, checkpoints, interrupts, streaming. <b>This chapter.</b></p></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="kicker">The docs say it this way</div>
+      <div class="card tight f"><p>“LangGraph is a low-level orchestration framework and runtime”</p></div>
+      <div class="card tight f"><p>LangChain: “Contains agent abstractions built on top of LangGraph.”</p></div>
+      <div class="card tight f"><p>“Deep Agents is built on LangChain agents, which run on LangGraph.”</p></div>
+      <div class="card tight f"><p>“you don't need to use LangChain to use LangGraph.”</p></div>
+      <div class="src">Source: <a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">docs.langchain.com/oss/python/langgraph/overview</a></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Three levels, from top to bottom. Each one is built on the one below it.</li>
+      <li>LangChain’s <code>create_agent</code> is a graph that LangChain draws for you. Deep Agents is a <code>create_agent</code> with more parts. Under both is LangGraph.</li>
+      <li><kbd>→</kbd> The four quotes are from the official LangGraph overview page. The link is on the slide — open it if somebody asks.</li>
+      <li>The last quote matters: LangGraph does not need LangChain. In section 02 our first graphs have no LangChain and no model at all.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Who picks the next step?">
+  <header class="hd"><div class="eyebrow">01 · LangChain vs LangGraph · the one difference</div><h2 class="title">Who picks the <span class="hl">next step</span>?</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:28px">
+    <div class="card">
+      <div class="kicker fast">LangChain · create_agent</div>
+      <svg viewBox="0 0 620 330" width="100%" aria-label="START, the model, tools in a loop, END">
+        <rect class="dg-box dark" x="245" y="0" width="130" height="40" rx="20"/><text class="dg-t w" x="310" y="26" text-anchor="middle">START</text>
+        <path class="dg-line" d="M310,40 L310,86" marker-end="url(#ah)"/>
+        <rect class="dg-box accent" x="220" y="90" width="180" height="80" rx="14"/><text class="dg-t l" x="310" y="124" text-anchor="middle">model</text><text class="dg-t s" x="310" y="148" text-anchor="middle">decides</text>
+        <rect class="dg-box" x="470" y="90" width="150" height="80" rx="14"/><text class="dg-t l" x="545" y="124" text-anchor="middle">tools</text><text class="dg-t s" x="545" y="148" text-anchor="middle">code</text>
+        <path class="dg-line a" d="M400,112 L466,112" stroke-dasharray="6 5" marker-end="url(#ah-a)"/>
+        <path class="dg-line" d="M470,150 L404,150" marker-end="url(#ah)"/>
+        <text class="dg-t s" x="435" y="80" text-anchor="middle">call a tool</text>
+        <text class="dg-t s" x="435" y="194" text-anchor="middle">results</text>
+        <path class="dg-line a" d="M310,170 L310,236" stroke-dasharray="6 5" marker-end="url(#ah-a)"/>
+        <text class="dg-t s" x="298" y="222" text-anchor="end">no tool call → answer</text>
+        <rect class="dg-box dark" x="245" y="240" width="130" height="40" rx="20"/><text class="dg-t w" x="310" y="266" text-anchor="middle">END</text>
+        <text class="dg-t s" x="0" y="318">dashed = the model’s answer picks the way</text>
+      </svg>
+      <p class="mt-s">You give a model, tools and a prompt. <b>The model picks the order</b> — every run can be different.</p>
+    </div>
+    <div class="card">
+      <div class="kicker off">LangGraph · StateGraph</div>
+      <svg viewBox="0 0 620 330" width="100%" aria-label="START, prepare, search, a route function, answer or try again, END">
+        <rect class="dg-box dark" x="30" y="0" width="110" height="34" rx="17"/><text class="dg-t w" x="85" y="23" text-anchor="middle">START</text>
+        <path class="dg-line" d="M85,34 L85,56" marker-end="url(#ah)"/>
+        <rect class="dg-box accent" x="0" y="60" width="170" height="70" rx="14"/><text class="dg-t" x="85" y="91" text-anchor="middle">prepare</text><text class="dg-t s" x="85" y="113" text-anchor="middle">model</text>
+        <path class="dg-line" d="M170,95 L221,95" marker-end="url(#ah)"/>
+        <rect class="dg-box" x="225" y="60" width="170" height="70" rx="14"/><text class="dg-t" x="310" y="91" text-anchor="middle">search</text><text class="dg-t s" x="310" y="113" text-anchor="middle">code</text>
+        <path class="dg-line" d="M310,130 L310,186" marker-end="url(#ah)"/>
+        <path class="dg-box" d="M310,190 L355,225 L310,260 L265,225 z"/><text class="dg-t s" x="310" y="230" text-anchor="middle" style="fill:#181919;font-weight:600">hits?</text>
+        <path class="dg-line" d="M355,225 L446,225" marker-end="url(#ah)"/><text class="dg-t s" x="400" y="214" text-anchor="middle">yes</text>
+        <rect class="dg-box accent" x="450" y="190" width="170" height="70" rx="14"/><text class="dg-t" x="535" y="221" text-anchor="middle">answer</text><text class="dg-t s" x="535" y="243" text-anchor="middle">model</text>
+        <path class="dg-line o" d="M265,225 L85,225 L85,134" stroke-dasharray="6 5" marker-end="url(#ah-o)"/><text class="dg-t s" x="175" y="250" text-anchor="middle" style="fill:#B9401F">no · try again</text>
+        <path class="dg-line" d="M535,260 L535,286" marker-end="url(#ah)"/>
+        <rect class="dg-box dark" x="480" y="290" width="110" height="34" rx="17"/><text class="dg-t w" x="535" y="313" text-anchor="middle">END</text>
+        <text class="dg-t s" x="0" y="318">◇ = a function you write</text>
+      </svg>
+      <p class="mt-s">You draw every box and every arrow. <b>The model picks only where you put a choice</b> — and only from the arrows you drew.</p>
+    </div>
+  </div>
+  <div class="callout f" style="position:absolute;left:88px;right:88px;bottom:70px"><span class="lbl">The docs</span>“An agent is a model calling tools in a loop until a given task is complete.” — <a href="https://docs.langchain.com/oss/python/langchain/agents" target="_blank" rel="noopener">docs.langchain.com/oss/python/langchain/agents</a>. A graph is anything you can draw — the loop is only one shape.</div>
+  <aside class="notes">
+    <ul>
+      <li>Left: the LangChain agent. Two boxes and a loop. The model decides at every turn: call a tool, or answer. You cannot see the order before the run.</li>
+      <li>Right: a LangGraph graph. Prepare, search, then a check. The check is a Python function. Only if there are no hits, we go back and try again.</li>
+      <li>Same parts — a model, a tool — but on the right <b>you</b> wrote the order down.</li>
+      <li><kbd>→</kbd> The definition from the LangChain docs. A loop is one graph shape. LangGraph can draw any shape: a line, parallel branches, a loop with a bound, a pause for a person.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="create_agent is a graph">
+  <header class="hd"><div class="eyebrow">01 · LangChain vs LangGraph · under the hood</div><h2 class="title"><code>create_agent</code> <span class="hl">is a graph</span></h2><div class="rule"></div></header>
+  <div class="body grid-4-6 vcenter">
+    <div class="card center">
+      <img src="../05_agent/2_react/graph.png" width="214" height="251" alt="The graph of create_agent: start, model, tools, end" style="display:block;margin:6px auto 14px">
+      <div class="src">05_agent/2_react/graph.png — LangGraph drew it<br>from the agent of <code>create_agent(...)</code></div>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="code-title">05_agent/2_react/main.py</div>
+<pre class="code sm" data-lang="py" data-lines="1-5@1-1 6@2"><code>agent = create_agent(
+    llm,
+    tools=tools,
+    system_prompt="You are a helpful assistant. Be concise and accurate.",
+)
+visualize(agent, "graph.png")   # agent.get_graph().draw_mermaid_png()</code></pre>
+      <div class="card tight f" data-step="2"><div class="kicker">Two nodes, two dotted edges</div><p><code>model</code> and <code>tools</code>. Dotted = a <b>conditional edge</b>: the model’s answer picks <code>tools</code> or <code>__end__</code>.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">The same API as every graph</div><p><code>invoke</code> · <code>ainvoke</code> · <code>stream</code> · <code>get_graph()</code> · <code>get_state()</code> · a checkpointer. You can add it <b>as a node</b> to your own graph — section 06.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>This picture is not from the docs. Our own lesson <code>05_agent/2_react</code> calls <code>visualize(agent, ...)</code>, and LangGraph draws the agent. You see it on the slide.</li>
+      <li>Step 1: five lines of LangChain. Step 2: what LangGraph sees — two nodes and a loop.</li>
+      <li><kbd>→</kbd> The dotted lines are conditional edges. We build exactly this graph by hand in section 05.</li>
+      <li><kbd>→</kbd> Because the agent is a compiled graph, it has every graph method. And a graph can be a node of a bigger graph. That is how the multi-agent examples work.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="The same agent, two ways">
+  <header class="hd"><div class="eyebrow">01 · LangChain vs LangGraph · the code</div><h2 class="title">The same agent, <span class="hl">two ways</span></h2><div class="rule"></div></header>
+  <div class="body grid-4-6">
+    <div class="col" style="gap:14px">
+      <div class="code-title">LangChain · 05_agent/2_react</div>
+<pre class="code sm" data-lang="py"><code>agent = create_agent(
+    llm,
+    tools=tools,
+    system_prompt="...",
+)
+result = await agent.ainvoke(
+    {"messages": [{"role": "user",
+                   "content": user_input}]})</code></pre>
+      <div class="kicker mt-s">Lines in main.py</div>
+      <div class="hbar-wrap" style="gap:10px">
+        <div class="hbar" style="grid-template-columns:150px 1fr 60px"><div class="name">2_react</div><div class="track"><div class="fillbar" style="--w:46%"></div></div><div class="val">91</div></div>
+        <div class="hbar" style="grid-template-columns:150px 1fr 60px"><div class="name">1_semi_manual</div><div class="track"><div class="fillbar" style="--w:87%"></div></div><div class="val">173</div></div>
+        <div class="hbar" style="grid-template-columns:150px 1fr 60px"><div class="name">0_manual</div><div class="track"><div class="fillbar" style="--w:100%"></div></div><div class="val">198</div></div>
+      </div>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="code-title">LangGraph · 05_agent/1_react_semi_manual · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-2@1-1 4-6@2-2 8-10@3-3 11-13@4-4 14-15@5"><code>class State(TypedDict):
+    messages: Annotated[list, add_messages]
+
+def chatbot(state: State):
+    llm_with_tools = llm.bind_tools(all_tools)
+    return {"messages": [llm_with_tools.invoke(state["messages"])]}
+
+graph_builder = StateGraph(State)
+graph_builder.add_node("chatbot", chatbot)
+graph_builder.add_node("tools", ToolNode(all_tools))
+graph_builder.add_conditional_edges("chatbot", route_tools,
+    {"tools": "tools", "__end__": "__end__"})
+graph_builder.add_edge("tools", "chatbot")
+graph_builder.set_entry_point("chatbot")
+graph = graph_builder.compile()</code></pre>
+      <div class="callout f" data-step="5"><span class="lbl">The trade</span>About <b>2× the code</b>. In return every box and every arrow is yours: you can add a check, a person, a second model.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: the LangChain way. One call. The loop is hidden inside.</li>
+      <li>Right, step by step: (1) the state — a list of messages; (2) the model node; (3) the two nodes; (4) the loop: a conditional edge out of the model, a normal edge back from the tools; (5) the start, and compile.</li>
+      <li>The bars count the lines of the three <code>main.py</code> files in <code>05_agent</code>. All three print the same agent. The manual one writes even the tools node itself.</li>
+      <li><kbd>→</kbd> More code is not the goal. The goal is control. When you need a step the loop does not have, you need the right side.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Side by side">
+  <header class="hd"><div class="eyebrow">01 · LangChain vs LangGraph · side by side</div><h2 class="title">Eight questions, two answers</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th style="width:22%"></th><th class="fast">LangChain · <code>create_agent</code></th><th class="off">LangGraph · <code>StateGraph</code></th></tr></thead>
+      <tbody>
+        <tr><td>You write</td><td>a model, tools, a prompt — and middleware</td><td>a state, nodes, edges</td></tr>
+        <tr class="f"><td>Who picks the next step</td><td>the model, at every turn of the loop</td><td>your edges; the model only at a conditional edge you drew</td></tr>
+        <tr class="f"><td>The state</td><td><code>messages</code> (+ your keys with <code>state_schema</code>)</td><td>any <code>TypedDict</code>, a <b>reducer</b> per key</td></tr>
+        <tr class="f"><td>Steps at the same time</td><td>the model can ask for several tools in one turn</td><td>parallel nodes · one branch per item</td></tr>
+        <tr class="f"><td>A person in the loop</td><td><code>HumanInTheLoopMiddleware</code> — before a tool call</td><td><code>interrupt()</code> in <b>any</b> node, with any data</td></tr>
+        <tr class="f"><td>Memory</td><td>a checkpointer + <code>thread_id</code></td><td>the <b>same</b> checkpointer + <code>thread_id</code></td></tr>
+        <tr class="f"><td>Many agents</td><td>an agent as a tool of another agent</td><td>agents as nodes · a supervisor · a swarm</td></tr>
+        <tr class="f"><td>Best for</td><td>open tasks — the order does not matter</td><td>a process you can draw before it starts</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Read the rows one by one. Each LangGraph cell is one section of today.</li>
+      <li>State and reducers: section 02. A person in any node: section 03. Messages: section 04. The loop: section 05. Many agents: section 06.</li>
+      <li>The memory row is the same on both sides on purpose — it is the same LangGraph checkpointer. What you learned in LangChain lesson 15 still holds.</li>
+      <li>The last row is the short answer to “which one?”. Next slides make it concrete.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="The one rule">
+  <blockquote>LangChain: the model picks<br>the next step. LangGraph: <em>you</em><br><em>draw</em> the steps.</blockquote>
+  <p class="by">The whole difference in one line — the rest of the chapter is how to draw</p>
+  <aside class="notes">
+    <ul>
+      <li>If students remember one sentence from section 01, it is this one.</li>
+      <li>“Draw” is literal: every example in this chapter writes its graph to <code>graph.png</code>. Open them during the code stops.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Which one when">
+  <header class="hd"><div class="eyebrow">01 · LangChain vs LangGraph · which one</div><h2 class="title">Start with an agent. <span class="hl">Draw</span> when you must.</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid3">
+      <div class="card fast anim" style="--d:.10s">
+        <div class="kicker fast">1 · create_agent</div>
+        <h3>The model may pick</h3>
+        <ul><li>one job, a few tools</li><li>the order does not matter</li><li>a pause only before a risky tool</li></ul>
+      </div>
+      <div class="card off anim" style="--d:.20s">
+        <div class="kicker off">2 · StateGraph</div>
+        <h3>You know the steps</h3>
+        <ul><li>a fixed order — RAG, compliance</li><li>steps at the same time</li><li>a loop with a bound</li><li>a person in the middle</li></ul>
+      </div>
+      <div class="card low anim" style="--d:.30s">
+        <div class="kicker low">3 · Both</div>
+        <h3>Agents inside a graph</h3>
+        <ul><li>the graph fixes the process</li><li>an agent fills one box</li><li>section 06 · <code>50_practical</code></li></ul>
+      </div>
+    </div>
+    <div class="callout mt-m f"><span class="lbl">The test</span>Can you <b>draw the steps</b> on a whiteboard before the first case arrives? Then draw them as a graph. If not, give the model the tools and let it pick.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Card 1: most agents. The LangChain lessons were all here.</li>
+      <li>Card 2: a RAG pipeline is a good example. Nobody wants the model to decide if it searches — it must search, every time.</li>
+      <li>Card 3: the usual case in real systems. The process is a graph; one or two boxes are agents. The telecom router in <code>50_practical</code> is exactly this.</li>
+      <li><kbd>→</kbd> The whiteboard test. Use it in the exercises too.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="The road through this chapter">
+  <header class="hd"><div class="eyebrow">01 · LangChain vs LangGraph · the road</div><h2 class="title">Five folders, from <span class="hl">no model</span> to many agents</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="tl mt-s">
+      <div class="tl-line"></div>
+      <div class="tl-item v2 anim" style="--d:.10s"><div class="tl-dot"></div><div class="tl-date">00_basics</div><ul><li>state · nodes · edges</li><li>parallel · if · loop</li><li>no model, no key</li></ul></div>
+      <div class="tl-item v2 anim" style="--d:.20s"><div class="tl-dot"></div><div class="tl-date">01_simple</div><ul><li>anything in a node</li><li>RAG · a person</li><li>a subgraph</li></ul></div>
+      <div class="tl-item v2 anim" style="--d:.30s"><div class="tl-dot"></div><div class="tl-date">03_chat</div><ul><li>messages as state</li><li>who keeps history</li></ul></div>
+      <div class="tl-item v2 anim" style="--d:.40s"><div class="tl-dot"></div><div class="tl-date">05_agent</div><ul><li>the ReAct loop</li><li>by hand → ToolNode → <code>create_agent</code></li></ul></div>
+      <div class="tl-item v2 anim" style="--d:.50s"><div class="tl-dot"></div><div class="tl-date">06_agents</div><ul><li>collaboration</li><li>agent as a tool</li><li>supervisor · swarm</li></ul></div>
+    </div>
+    <div class="grid2 mt-m" style="gap:24px;margin-top:40px">
+      <div class="card tight f"><div class="kicker">Node colours in every diagram</div><p><span class="sw" style="border:2.5px solid var(--accent);background:#fff"></span> the model &nbsp;·&nbsp; <span class="sw" style="border:1.5px solid var(--line);background:#fff"></span> plain code &nbsp;·&nbsp; <span class="sw" style="border:2px solid var(--c-low);background:#fff"></span> a person</p></div>
+      <div class="card tight f"><div class="kicker">After this deck</div><p><code>50_practical</code>: four real processes as graphs, deployed to Kubernetes — its own deck.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The folder numbers have gaps (02 and 04 do not exist). That is fine — the order is what matters.</li>
+      <li>Each folder adds one idea. In 00 there is no model at all, so every run is free and gives the same output — good for learning the mechanics.</li>
+      <li><kbd>→</kbd> The colours: the same as in the practical deck. Purple border = a model call. Grey = plain Python. Orange = a person.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 02 THE BUILDING BLOCKS -->
+
+<section class="slide divider" data-section="02 · The building blocks" data-min="16" data-title="02 · The building blocks">
+  <div class="num">02</div>
+  <h2>The building blocks</h2>
+  <p class="sub">State, nodes and edges — with no model at all. So every run is free, takes milliseconds and prints the same thing.</p>
+  <div class="meta"><span class="chip time">≈ 16 min</span><span class="chip">00_basics · 5 examples</span><span class="chip">1 code stop</span></div>
+  <aside class="notes"><p>Every node in this section returns a letter and a time stamp. That is on purpose: without a model you see only the mechanics — who runs when, and what ends up in the state.</p></aside>
+</section>
+
+<section class="slide" data-title="Four parts of every graph">
+  <header class="hd"><div class="eyebrow">02 · The building blocks · the parts</div><h2 class="title">Four parts of <span class="hl">every</span> graph</h2><div class="rule"></div></header>
+  <div class="body grid-5-5 vcenter">
+    <svg viewBox="0 0 640 400" width="640" height="400" aria-label="The state above; START, node a, END below; the node reads the state and returns a change">
+      <rect class="dg-box soft" x="0" y="0" width="520" height="86" rx="14"/><text class="dg-t l" x="260" y="36" text-anchor="middle">State</text><text class="dg-t s" x="260" y="64" text-anchor="middle">TypedDict · {"data": [...]}</text>
+      <rect class="dg-box dark" x="195" y="140" width="130" height="42" rx="21"/><text class="dg-t w" x="260" y="167" text-anchor="middle">START</text>
+      <path class="dg-line" d="M260,182 L260,221" marker-end="url(#ah)"/>
+      <rect class="dg-box" x="170" y="225" width="180" height="80" rx="14"/><text class="dg-t l" x="260" y="260" text-anchor="middle">a</text><text class="dg-t s" x="260" y="284" text-anchor="middle">node_A(state)</text>
+      <path class="dg-line" d="M260,305 L260,346" marker-end="url(#ah)"/>
+      <rect class="dg-box dark" x="195" y="350" width="130" height="42" rx="21"/><text class="dg-t w" x="260" y="377" text-anchor="middle">END</text>
+      <g class="svg-f" data-step="2">
+        <path class="dg-line a" d="M60,86 L60,265 L166,265" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><text class="dg-t s" x="70" y="180" style="fill:#5B4FE0">reads</text>
+        <path class="dg-line a" d="M350,265 L470,265 L470,90" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><text class="dg-t s" x="482" y="180" style="fill:#5B4FE0">returns a change</text>
+      </g>
+    </svg>
+    <div class="num-list">
+      <div class="f"><span><b>State</b> — a <code>TypedDict</code>. A shared notebook on the table: every node reads it.</span></div>
+      <div class="f"><span><b>Node</b> — a plain function. It gets the state and returns <b>only the keys it changes</b>.</span></div>
+      <div class="f"><span><b>Edge</b> — <code>add_edge("a", "b")</code>: after a, run b. <code>START</code> and <code>END</code> are fixed names.</span></div>
+      <div class="f"><span><b>compile → invoke</b> — <code>compile()</code> checks the drawing; <code>invoke(state)</code> runs it and returns the final state.</span></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Four words to remember: state, node, edge, compile.</li>
+      <li>Step 1: the state is a notebook on the table. Step 2: a node reads the notebook and writes a few lines into it. It never hands back the whole notebook — only its change.</li>
+      <li>Step 3: edges say who comes next. <code>START</code> and <code>END</code> are not nodes you write; they are the entry and the exit.</li>
+      <li>Step 4: <code>compile()</code> is where LangGraph checks the drawing — for example, an edge to a node that does not exist fails here, not at run time.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="One node, line by line">
+  <header class="hd"><div class="eyebrow">02 · The building blocks · 1_one_node</div><h2 class="title">One node, <span class="hl">line by line</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">00_basics/1_one_node/main.py · without comments</div>
+<pre class="code sm" data-lang="py" data-lines="1-2@1-1 4-5@2-2 7-8@3-3 9-10@4-4 12-14@5"><code>class State(TypedDict):
+    data: List[Any]
+
+def node_A(state: State):
+    return {"data": ["A"]}
+
+builder = StateGraph(State)
+builder.add_node("a", node_A)
+builder.add_edge(START, "a")
+builder.add_edge("a", END)
+
+graph = builder.compile()
+result = graph.invoke({"data": []})
+print(result)</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">1 · the state</div><p>One key, <code>data</code>. No reducer — so a write <b>replaces</b> the value.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">2 · the node</div><p>Returns a dict with the keys to change. Not the whole state.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">3 · the builder</div><p><code>StateGraph(State)</code> + a name for each node.</p></div>
+      <div class="card tight f" data-step="4"><div class="kicker">4 · the edges</div><p>The comments show the old way: <code>set_entry_point("a")</code> · <code>set_finish_point("a")</code>. Same graph.</p></div>
+      <div class="term f" data-step="5"><div class="term-bar"><i></i><i></i><i></i><span>00_basics/1_one_node · real run · 2026-10-30</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">{'data': ['A']}</span></pre></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The smallest graph there is. Walk it line by line with the arrow key.</li>
+      <li>Step 1: the state type. Step 2: the node — a plain Python function you can unit test.</li>
+      <li>Step 4: <code>START</code> → a → <code>END</code>. The two commented lines in the file do the same thing.</li>
+      <li>Step 5: a real run. We passed <code>{"data": []}</code> in; the node wrote <code>["A"]</code>. Next slide: why “wrote” means “replaced” here.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="A reducer joins the writes">
+  <header class="hd"><div class="eyebrow">02 · The building blocks · reducers</div><h2 class="title">A node returns a change — a <span class="hl">reducer</span> decides how it lands</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid2" style="gap:24px">
+      <div><div class="code-title">no reducer</div>
+<pre class="code sm" data-lang="py"><code>class State(TypedDict):
+    data: list</code></pre></div>
+      <div><div class="code-title">with a reducer · what 00_basics uses</div>
+<pre class="code sm" data-lang="py"><code>class State(TypedDict):
+    data: Annotated[list, operator.add]</code></pre></div>
+    </div>
+    <table class="t compact mt-m">
+      <thead><tr><th>The key</th><th>The graph</th><th>Real result · 2026-10-30</th></tr></thead>
+      <tbody>
+        <tr class="f"><td><code>data: list</code></td><td>a → b → c → d</td><td><code>{'data': ['D - 02.498112']}</code> — <b>the last write wins</b></td></tr>
+        <tr class="f"><td><code>Annotated[list, operator.add]</code></td><td>a → b → c → d</td><td><code>['A - 52.631119', 'B - …', 'C - …', 'D - …']</code> — <b>each write is added</b></td></tr>
+        <tr class="f bad-row"><td><code>data: list</code></td><td>a → (b ‖ c) → d</td><td><code>InvalidUpdateError: At key 'data': Can receive only one value per step. Use an Annotated key to handle multiple values.</code></td></tr>
+      </tbody>
+    </table>
+    <div class="callout mt-m f"><span class="lbl">So</span>A reducer is the rule for <b>joining writes</b> to one key. Two nodes that write the same key in the same step <b>need</b> one.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>All three rows are real runs of the <code>00_basics</code> files on 2026-10-30. For rows 1 and 3 we only changed the type of <code>data</code> — the comment in each file shows that line.</li>
+      <li><kbd>→</kbd> Row 1: four nodes write <code>data</code>. Without a reducer each write replaces the one before. Only D is left.</li>
+      <li><kbd>→</kbd> Row 2: <code>operator.add</code> joins two lists. So the writes add up.</li>
+      <li><kbd>→</kbd> Row 3: b and c run in the same step and both write <code>data</code>. LangGraph does not guess which one wins — it stops with an error that tells you the fix.</li>
+      <li>Later we meet a second reducer: <code>add_messages</code> in section 04.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Sequential and parallel">
+  <header class="hd"><div class="eyebrow">02 · The building blocks · 2_multiple_nodes</div><h2 class="title">Two edges out of one node = <span class="hl">the same step</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <svg viewBox="0 0 820 400" width="820" height="400" aria-label="Left: a, b, c, d in a line, four steps. Right: a, then b and c in the same step, then d.">
+      <text class="dg-t" x="130" y="20" text-anchor="middle">1_sequential</text>
+      <rect class="dg-box" x="70" y="40" width="120" height="56" rx="12"/><text class="dg-t l" x="130" y="76" text-anchor="middle">a</text>
+      <rect class="dg-box" x="70" y="130" width="120" height="56" rx="12"/><text class="dg-t l" x="130" y="166" text-anchor="middle">b</text>
+      <rect class="dg-box" x="70" y="220" width="120" height="56" rx="12"/><text class="dg-t l" x="130" y="256" text-anchor="middle">c</text>
+      <rect class="dg-box" x="70" y="310" width="120" height="56" rx="12"/><text class="dg-t l" x="130" y="346" text-anchor="middle">d</text>
+      <path class="dg-line" d="M130,96 L130,126" marker-end="url(#ah)"/><path class="dg-line" d="M130,186 L130,216" marker-end="url(#ah)"/><path class="dg-line" d="M130,276 L130,306" marker-end="url(#ah)"/>
+      <text class="dg-t s" x="204" y="73">step 1</text><text class="dg-t s" x="204" y="163">step 2</text><text class="dg-t s" x="204" y="253">step 3</text><text class="dg-t s" x="204" y="343">step 4</text>
+      <text class="dg-t" x="590" y="20" text-anchor="middle">2_parallel</text>
+      <rect class="dg-machine svg-f" data-step="1" x="410" y="165" width="360" height="76" rx="14"/>
+      <rect class="dg-box" x="530" y="40" width="120" height="56" rx="12"/><text class="dg-t l" x="590" y="76" text-anchor="middle">a</text>
+      <rect class="dg-box" x="420" y="175" width="120" height="56" rx="12"/><text class="dg-t l" x="480" y="211" text-anchor="middle">b</text>
+      <rect class="dg-box" x="640" y="175" width="120" height="56" rx="12"/><text class="dg-t l" x="700" y="211" text-anchor="middle">c</text>
+      <rect class="dg-box" x="530" y="310" width="120" height="56" rx="12"/><text class="dg-t l" x="590" y="346" text-anchor="middle">d</text>
+      <path class="dg-line a" d="M570,96 L500,171" marker-end="url(#ah-a)"/><path class="dg-line a" d="M610,96 L680,171" marker-end="url(#ah-a)"/>
+      <path class="dg-line" d="M500,231 L570,306" marker-end="url(#ah)"/><path class="dg-line" d="M680,231 L610,306" marker-end="url(#ah)"/>
+      <text class="dg-t s" x="664" y="73">step 1</text><text class="dg-t s" x="784" y="208">step 2</text><text class="dg-t s" x="664" y="343">step 3</text>
+    </svg>
+    <div class="col" style="gap:14px">
+      <div class="code-title">2_parallel/main.py · the edges</div>
+<pre class="code sm" data-lang="py" data-lines="2-3@1-1 4-5@2"><code>builder.add_edge(START, "a")
+builder.add_edge("a", "b")
+builder.add_edge("a", "c")
+builder.add_edge("b", "d")
+builder.add_edge("c", "d")</code></pre>
+      <div class="term f" data-step="2"><div class="term-bar"><i></i><i></i><i></i><span>2_parallel · node d prints its state · real run</span></div>
+<pre style="font-size:13px"><span class="out">D STATE:
+{'data': ['A - 53.596107', 'B - 53.596371', 'C - 53.596488']}</span></pre></div>
+      <div class="callout f" data-step="2"><span class="lbl">So</span>d runs <b>once</b>, after b <b>and</b> c. No threads, no <code>asyncio.gather</code> in your code.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: four nodes, four steps. Right: the same four nodes, but b and c both hang off a.</li>
+      <li>Step 1: LangGraph runs in <b>steps</b> (the docs call them super-steps). All nodes that are ready in one step run together. b and c are ready at the same time, so they share step 2.</li>
+      <li>Step 2: node d prints the state it gets. It sees A, B and C — so it waited for both branches. The time stamps show b and c 0.1 ms apart.</li>
+      <li>Both branches write <code>data</code> in the same step. That is exactly the case from the reducer slide: it works only because of <code>operator.add</code>.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="An if is a function">
+  <header class="hd"><div class="eyebrow">02 · The building blocks · 3_if</div><h2 class="title">An <code>if</code> is a <span class="hl">function</span> on an edge</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:14px">
+      <div class="code-title">00_basics/3_if/main.py</div>
+<pre class="code sm" data-lang="py" data-lines="1-5@1-1 7-8@2"><code>def route_b_or_c(state: State) -> Literal["b", "c"]:
+    if state["question"].startswith("What is"):
+        return ["b"]
+    else:
+        return ["c"]
+
+builder.add_edge(START, "a")
+builder.add_conditional_edges("a", route_b_or_c)
+builder.add_edge("b", "d")
+builder.add_edge("c", "d")</code></pre>
+      <div class="term f" data-step="3"><div class="term-bar"><i></i><i></i><i></i><span>3_if · real run · 2026-10-30</span></div>
+<pre style="font-size:13.5px"><span class="cmd">uv run main.py      # question = "Who is car?"</span><span class="out">{'question': 'Who is car?',
+ 'data': ['A - 54.347749', <span class="hi">'C - 54.347924'</span>, 'D - 54.348010']}</span></pre></div>
+    </div>
+    <div class="col" style="gap:14px">
+      <svg viewBox="0 0 600 330" width="600" height="330" aria-label="a, then b or c, then d">
+        <rect class="dg-box" x="240" y="0" width="120" height="56" rx="12"/><text class="dg-t l" x="300" y="36" text-anchor="middle">a</text>
+        <rect class="dg-box" x="60" y="140" width="120" height="56" rx="12"/><text class="dg-t l" x="120" y="176" text-anchor="middle">b</text>
+        <rect class="dg-box accent" x="420" y="140" width="120" height="56" rx="12"/><text class="dg-t l" x="480" y="176" text-anchor="middle">c</text>
+        <rect class="dg-box" x="240" y="270" width="120" height="56" rx="12"/><text class="dg-t l" x="300" y="306" text-anchor="middle">d</text>
+        <path class="dg-line" d="M270,56 L150,136" stroke-dasharray="6 5" marker-end="url(#ah)"/><text class="dg-t s" x="196" y="84" text-anchor="end">“What is …”</text>
+        <path class="dg-line a" d="M330,56 L450,136" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><text class="dg-t s" x="404" y="84">else</text>
+        <path class="dg-line" d="M150,196 L270,266" marker-end="url(#ah)"/><path class="dg-line a" d="M450,196 L330,266" marker-end="url(#ah-a)"/>
+      </svg>
+      <div class="card tight f" data-step="2"><div class="kicker">The rule</div><p>The function gets the state and returns the <b>name</b> of the next node. A list of names starts all of them.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">No model</div><p>The decision is plain Python. Later a model can write a key, and this function reads it.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the router. It looks at the state and returns where to go. The code returns a list with one name — that works too; a list with two names would start both.</li>
+      <li>Step 2: <code>add_conditional_edges</code> replaces the normal edge out of a. LangGraph draws it dotted in <code>graph.png</code>.</li>
+      <li>Step 3: a real run with “Who is car?”. It does not start with “What is”, so the run went a → c → d. Change the question in the code stop and watch b appear.</li>
+      <li>This is the pattern of every router you will see: a supervisor in section 06 is the same thing, only the key is written by a model.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="A loop is an edge back">
+  <header class="hd"><div class="eyebrow">02 · The building blocks · 4_loop</div><h2 class="title">A loop is an <span class="hl">edge back</span> — give it a bound</h2><div class="rule"></div></header>
+  <div class="body grid-4-6">
+    <svg viewBox="0 0 440 440" width="440" height="440" aria-label="a, b, c; from c back to b while the counter is below 3; else d">
+      <rect class="dg-box" x="60" y="0" width="160" height="60" rx="12"/><text class="dg-t l" x="140" y="38" text-anchor="middle">a</text>
+      <rect class="dg-box" x="60" y="110" width="160" height="60" rx="12"/><text class="dg-t l" x="140" y="148" text-anchor="middle">b</text>
+      <rect class="dg-box" x="60" y="220" width="160" height="70" rx="12"/><text class="dg-t l" x="140" y="252" text-anchor="middle">c</text><text class="dg-t s" x="140" y="276" text-anchor="middle">counter + 1</text>
+      <rect class="dg-box" x="60" y="360" width="160" height="60" rx="12"/><text class="dg-t l" x="140" y="398" text-anchor="middle">d</text>
+      <path class="dg-line" d="M140,60 L140,106" marker-end="url(#ah)"/><path class="dg-line" d="M140,170 L140,216" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M140,290 L140,356" stroke-dasharray="6 5" marker-end="url(#ah)"/><text class="dg-t s" x="152" y="330">counter ≥ 3</text>
+      <path class="dg-line o" d="M220,255 C330,255 330,140 224,140" stroke-dasharray="6 5" marker-end="url(#ah-o)"/><text class="dg-t s" x="318" y="202" style="fill:#B9401F">counter &lt; 3</text>
+    </svg>
+    <div class="col" style="gap:12px">
+      <div class="code-title">00_basics/4_loop/main.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-5@1-1 7-8@2"><code>def shouldContinue(state: State) -> Literal["b", "d"]:
+    if state["counter"] < 3:
+        return ["b"]
+    else:
+        return ["d"]
+
+builder.add_edge("b", "c")
+builder.add_conditional_edges("c", shouldContinue)</code></pre>
+      <div class="term f" data-step="2"><div class="term-bar"><i></i><i></i><i></i><span>4_loop · real run · node names from data</span></div>
+<pre style="font-size:14px"><span class="cmd">uv run main.py</span><span class="out">'counter': 3 · data: A B C <span class="hi">B C B C</span> D   <span class="c">8 steps</span></span></pre></div>
+      <div class="callout warn f" data-step="3"><span class="lbl">Careful</span>The default bound is <b>10,007 steps</b> (<code>DEFAULT_RECURSION_LIMIT</code>, langgraph 1.2.8). A loop with no exit runs a long time — set your own: <code>graph.invoke(state, {"recursion_limit": 25})</code></div>
+      <div class="term f" data-step="4"><div class="term-bar"><i></i><i></i><i></i><span>the same graph with {"recursion_limit": 5} · real run</span></div>
+<pre style="font-size:13px"><span class="err">GraphRecursionError: Recursion limit of 5 reached without
+hitting a stop condition.</span></pre></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the loop is not a <code>while</code> in Python. It is a conditional edge that points back to an earlier node.</li>
+      <li>Step 2: a real run. b and c ran three times, then d. Eight steps in total. The times are cut from the output — only the letters are shown.</li>
+      <li>Step 3: what stops a loop that never meets its exit? The recursion limit. In langgraph 1.2.8 the default is 10,007 steps — we read it from the installed package. With a model in the loop that is hours and real money.</li>
+      <li>Step 4: the same graph with a limit of 5. It needs 8 steps, so it stops with an error. Set the limit in every graph that has a loop.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 1 basics">
+  <header class="hd"><div class="eyebrow">Code stop 1 / 10 · 02 · The building blocks</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">2_langgraph/</span>00_basics</code><span class="stop-meta"><span class="stop-chip">no model · no key</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">00_basics/</span>
+├── <span class="go">1_one_node/main.py</span>      <span class="c">START → a → END</span>
+├── 2_multiple_nodes/
+│   ├── <span class="go">1_sequential/</span>       <span class="c">a → b → c → d</span>
+│   └── <span class="go">2_parallel/</span>         <span class="c">a → (b ‖ c) → d</span>
+├── <span class="go">3_if/</span>                   <span class="c">a conditional edge</span>
+└── <span class="go">4_loop/</span>                 <span class="c">an edge back + a counter</span>
+<span class="c">each folder: main.py · visualizer.py → graph.png</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>1_one_node</code> — run it, open <code>graph.png</code>.</li><li><code>1_sequential</code> — switch to the commented <code>data</code> line: only D is left.</li><li><code>2_parallel</code> — the same switch: <code>InvalidUpdateError</code>.</li><li><code>3_if</code> — change the question to <code>"What is car?"</code>: b runs, not c.</li><li><code>4_loop</code> — pass <code>{"recursion_limit": 5}</code>: <code>GraphRecursionError</code>.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>00_basics/2_multiple_nodes/1_sequential · 2026-10-30</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">{'data': ['A - 52.631119', 'B - 52.631344',
+          'C - 52.631487', 'D - 52.631596']}</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Every folder is its own uv project: <code>cd</code> into it, then <code>uv run main.py</code>. No <code>.env</code> is needed here.</li>
+      <li><code>visualizer.py</code> asks the mermaid.ink web service to draw <code>graph.png</code>. Offline it fails quietly and the run still works.</li>
+      <li>Steps 2 to 5 each change one line, and each one shows a rule from the slides. Undo the change after each one.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 03 ANYTHING IN A NODE -->
+
+<section class="slide divider" data-section="03 · Anything in a node" data-min="26" data-title="03 · Anything in a node">
+  <div class="num">03</div>
+  <h2>Anything in a node</h2>
+  <p class="sub">A node is just a function. It can call a model, a web search, a vector database — or stop and wait for a person.</p>
+  <div class="meta"><span class="chip time">≈ 26 min</span><span class="chip">01_simple · 5 examples</span><span class="chip">4 code stops</span></div>
+  <aside class="notes"><p>From here on the nodes do real work. Watch the colours: purple border = a model call, grey = plain code, orange = a person. In this section the model never picks the order — the edges do.</p></aside>
+</section>
+
+<section class="slide" data-title="A node is just a function">
+  <header class="hd"><div class="eyebrow">03 · Anything in a node · the idea</div><h2 class="title">A node is <span class="hl">just a function</span> — put anything inside</h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 380" width="1424" height="380" aria-label="START, seven nodes A to G, END. Each node calls something different: a function, an API, a database, a model, an agent, a whole graph, a person">
+      <!-- the main line -->
+      <path class="dg-line" d="M90,190 L120,190" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M196,190 L304,190" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M380,190 L488,190" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M564,190 L672,190" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M748,190 L856,190" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M932,190 L1040,190" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M1116,190 L1224,190" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M1300,190 L1330,190" marker-end="url(#ah)"/>
+      <circle r="6" class="dot-a"><animateMotion dur="7s" repeatCount="indefinite" path="M90,190 L1334,190"/></circle>
+      <rect class="dg-box dark" x="0" y="168" width="90" height="44" rx="22"/><text class="dg-t w" x="45" y="196" text-anchor="middle" style="font-size:14px">START</text>
+      <rect class="dg-box dark" x="1334" y="168" width="90" height="44" rx="22"/><text class="dg-t w" x="1379" y="196" text-anchor="middle" style="font-size:14px">END</text>
+      <circle class="dg-box" cx="160" cy="190" r="36"/><text class="dg-t l" x="160" y="197" text-anchor="middle">A</text>
+      <circle class="dg-box" cx="344" cy="190" r="36"/><text class="dg-t l" x="344" y="197" text-anchor="middle">B</text>
+      <circle class="dg-box" cx="528" cy="190" r="36"/><text class="dg-t l" x="528" y="197" text-anchor="middle">C</text>
+      <circle class="dg-box accent" cx="712" cy="190" r="36"/><text class="dg-t l" x="712" y="197" text-anchor="middle">D</text>
+      <circle class="dg-box accent" cx="896" cy="190" r="36"/><text class="dg-t l" x="896" y="197" text-anchor="middle">E</text>
+      <circle class="dg-box" cx="1080" cy="190" r="36"/><text class="dg-t l" x="1080" y="197" text-anchor="middle">F</text>
+      <circle class="dg-box" cx="1264" cy="190" r="36" style="stroke:#F0603C;stroke-width:2.5"/><text class="dg-t l" x="1264" y="197" text-anchor="middle">G</text>
+      <!-- A · a function -->
+      <g class="svg-f" data-step="1">
+        <path class="dg-line" d="M160,110 L160,154" stroke-dasharray="5 5"/>
+        <rect class="dg-box" x="0" y="0" width="320" height="110" rx="14"/>
+        <text class="dg-t" x="20" y="32">a function</text>
+        <text class="dg-t s" x="20" y="60" style="font-size:13px;fill:#181919">return {"data": ["A"]}</text>
+        <text class="dg-t s a" x="20" y="90">00_basics</text>
+        <text x="282" y="66" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:700;fill:#9AA3AD">f()</text>
+      </g>
+      <!-- B · an API -->
+      <g class="svg-f" data-step="2">
+        <path class="dg-line" d="M344,226 L344,270" stroke-dasharray="5 5"/>
+        <rect class="dg-box" x="184" y="270" width="320" height="110" rx="14"/>
+        <text class="dg-t" x="204" y="302">an API</text>
+        <text class="dg-t s" x="204" y="330" style="font-size:13px;fill:#181919">tavily_search.ainvoke(…)</text>
+        <text class="dg-t s a" x="204" y="360">01_simple/2_multiple</text>
+        <g fill="none" stroke="#6B7280" stroke-width="2"><circle cx="466" cy="325" r="21"/><ellipse cx="466" cy="325" rx="9" ry="21"/><path d="M445,325 L487,325 M449,313 L483,313 M449,337 L483,337"/></g>
+      </g>
+      <!-- C · a database -->
+      <g class="svg-f" data-step="3">
+        <path class="dg-line" d="M528,110 L528,154" stroke-dasharray="5 5"/>
+        <rect class="dg-box" x="368" y="0" width="320" height="110" rx="14"/>
+        <text class="dg-t" x="388" y="32">a database</text>
+        <text class="dg-t s" x="388" y="60" style="font-size:13px;fill:#181919">similarity_search(query)</text>
+        <text class="dg-t s a" x="388" y="90">01_simple/3_rag · Qdrant</text>
+        <g fill="none" stroke="#6B7280" stroke-width="2"><ellipse cx="650" cy="37" rx="20" ry="7"/><path d="M630,37 L630,73 A20,7 0 0 0 670,73 L670,37 M630,55 A20,7 0 0 0 670,55"/></g>
+      </g>
+      <!-- D · a model -->
+      <g class="svg-f" data-step="4">
+        <path class="dg-line a" d="M712,226 L712,270" stroke-dasharray="5 5"/>
+        <rect class="dg-box accent" x="552" y="270" width="320" height="110" rx="14"/>
+        <text class="dg-t" x="572" y="302">a model</text>
+        <text class="dg-t s" x="572" y="330" style="font-size:13px;fill:#181919">llm.invoke(messages)</text>
+        <text class="dg-t s a" x="572" y="360">01_simple/1_llm_call</text>
+        <path transform="translate(834,325)" d="M0,-24 C2,-8 8,-2 24,0 C8,2 2,8 0,24 C-2,8 -8,2 -24,0 C-8,-2 -2,-8 0,-24Z" fill="#EDEBFC" stroke="#5B4FE0" stroke-width="2"/>
+      </g>
+      <!-- E · an agent -->
+      <g class="svg-f" data-step="5">
+        <path class="dg-line a" d="M896,110 L896,154" stroke-dasharray="5 5"/>
+        <rect class="dg-box accent" x="736" y="0" width="320" height="110" rx="14"/>
+        <text class="dg-t" x="756" y="32">an agent</text>
+        <text class="dg-t s" x="756" y="60" style="font-size:13px;fill:#181919">agent.ainvoke(state)</text>
+        <text class="dg-t s a" x="756" y="90">06_agents/3_supervision</text>
+        <g stroke="#5B4FE0" stroke-width="2.5" stroke-linecap="round"><path d="M1018,27 L1018,35" fill="none"/><circle cx="1018" cy="24" r="3.5" fill="#5B4FE0"/><rect x="998" y="35" width="40" height="32" rx="8" fill="#EDEBFC"/><rect x="992" y="45" width="6" height="12" rx="2" fill="#5B4FE0"/><rect x="1038" y="45" width="6" height="12" rx="2" fill="#5B4FE0"/><circle cx="1010" cy="49" r="3.5" fill="#5B4FE0" stroke="none"/><circle cx="1026" cy="49" r="3.5" fill="#5B4FE0" stroke="none"/><path d="M1010,59 L1026,59" fill="none"/><rect x="1004" y="71" width="28" height="16" rx="5" fill="#EDEBFC"/></g>
+      </g>
+      <!-- F · a whole graph -->
+      <g class="svg-f" data-step="6">
+        <path class="dg-line" d="M1080,226 L1080,270" stroke-dasharray="5 5"/>
+        <rect class="dg-box" x="920" y="270" width="320" height="110" rx="14"/>
+        <text class="dg-t" x="940" y="302">a whole graph</text>
+        <text class="dg-t s" x="940" y="330" style="font-size:13px;fill:#181919">add_node("rag", my_subgraph)</text>
+        <text class="dg-t s a" x="940" y="360">01_simple/5_subgraph</text>
+        <g stroke="#6B7280" stroke-width="2"><path d="M1202,303 L1188,325 M1202,303 L1216,325 M1188,325 L1202,347 M1216,325 L1202,347" fill="none"/><circle cx="1202" cy="303" r="5" fill="#fff"/><circle cx="1188" cy="325" r="5" fill="#fff"/><circle cx="1216" cy="325" r="5" fill="#fff"/><circle cx="1202" cy="347" r="5" fill="#fff"/></g>
+      </g>
+      <!-- G · a person -->
+      <g class="svg-f" data-step="7">
+        <path class="dg-line o" d="M1264,110 L1264,154" stroke-dasharray="5 5"/>
+        <rect class="dg-box" x="1104" y="0" width="320" height="110" rx="14" style="stroke:#F0603C;stroke-width:2"/>
+        <text class="dg-t" x="1124" y="32">a person</text>
+        <text class="dg-t s" x="1124" y="60" style="font-size:13px;fill:#181919">interrupt({"question": …})</text>
+        <text class="dg-t s a" x="1124" y="90">01_simple/4_human</text>
+        <g fill="none" stroke="#F0603C" stroke-width="2.5" stroke-linecap="round"><circle cx="1386" cy="35" r="7"/><path d="M1386,42 L1386,62 M1373,50 L1399,50 M1386,62 L1376,78 M1386,62 L1396,78"/></g>
+      </g>
+    </svg>
+    <div class="grid-6-4 mt-m" style="align-items:start">
+      <div>
+        <div class="code-title">the only contract · every node in this chapter</div>
+<pre class="code xs" data-lang="py"><code>def AnyNode(state: State) -> dict:
+    question = state["question"]     # 1 · read the state
+    ...                              # 2 · do anything at all
+    return {"answer": result}        # 3 · return a partial update</code></pre>
+      </div>
+      <div class="callout f" data-step="8"><span class="lbl">So</span>LangGraph sees only <b>state in → a dict out</b>. It never looks inside. The edges decide the order; the node decides what happens.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Seven nodes in a row. For LangGraph they are all the same thing: a Python function that gets the state and returns a dict. What happens inside is your decision.</li>
+      <li>Step 1 — A: plain code. The nodes of <code>00_basics</code> only return a letter.</li>
+      <li>Step 2 — B: an API call. <code>2_multiple</code> calls the Tavily search from a node.</li>
+      <li>Step 3 — C: a database. <code>3_rag</code> runs a similarity search in Qdrant.</li>
+      <li>Step 4 — D: a model. <code>1_llm_call</code>. The model is one call in one box, not the boss of the graph.</li>
+      <li>Step 5 — E: a whole agent, with its own tools and loop. <code>06_agents</code> calls <code>researcher_agent.ainvoke(state)</code> inside a node.</li>
+      <li>Step 6 — F: a whole graph as one node. <code>5_subgraph</code> adds a compiled graph with <code>add_node("rag", my_subgraph)</code>.</li>
+      <li>Step 7 — G: a person. <code>interrupt()</code> stops the run until somebody answers.</li>
+      <li>Colours as everywhere: purple border = a model call, grey = plain code, orange = a person.</li>
+      <li>Step 8 — the point of the slide. The rest of this section shows B, C, D, F and G as real code; A is in section 02, E in section 06.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="A pipeline: the order is yours">
+  <header class="hd"><div class="eyebrow">03 · Anything in a node · 2_multiple</div><h2 class="title">A pipeline: <span class="hl">the order is yours</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 130" width="1424" height="130" aria-label="START, doSomething, prepareQuery, apicall, summarize, log, END">
+      <rect class="dg-box dark" x="0" y="45" width="80" height="44" rx="22"/><text class="dg-t w" x="40" y="73" text-anchor="middle" style="font-size:14px">START</text>
+      <rect class="dg-box" x="116" y="25" width="200" height="84" rx="14"/><text class="dg-t" x="216" y="62" text-anchor="middle">doSomething</text><text class="dg-t s" x="216" y="88" text-anchor="middle">code · now()</text>
+      <rect class="dg-box accent" x="356" y="25" width="200" height="84" rx="14"/><text class="dg-t" x="456" y="62" text-anchor="middle">prepareQuery</text><text class="dg-t s" x="456" y="88" text-anchor="middle">model · better query</text>
+      <rect class="dg-box" x="596" y="25" width="200" height="84" rx="14"/><text class="dg-t" x="696" y="62" text-anchor="middle">apicall</text><text class="dg-t s" x="696" y="88" text-anchor="middle">code · Tavily</text>
+      <rect class="dg-box accent" x="836" y="25" width="200" height="84" rx="14"/><text class="dg-t" x="936" y="62" text-anchor="middle">summarize</text><text class="dg-t s" x="936" y="88" text-anchor="middle">model</text>
+      <rect class="dg-box" x="1076" y="25" width="200" height="84" rx="14"/><text class="dg-t" x="1176" y="62" text-anchor="middle">log</text><text class="dg-t s" x="1176" y="88" text-anchor="middle">code · print</text>
+      <rect class="dg-box dark" x="1312" y="45" width="80" height="44" rx="22"/><text class="dg-t w" x="1352" y="73" text-anchor="middle" style="font-size:14px">END</text>
+      <path class="dg-line" d="M80,67 L112,67" marker-end="url(#ah)"/><path class="dg-line" d="M316,67 L352,67" marker-end="url(#ah)"/><path class="dg-line" d="M556,67 L592,67" marker-end="url(#ah)"/><path class="dg-line" d="M796,67 L832,67" marker-end="url(#ah)"/><path class="dg-line" d="M1036,67 L1072,67" marker-end="url(#ah)"/><path class="dg-line" d="M1276,67 L1308,67" marker-end="url(#ah)"/>
+    </svg>
+    <div class="grid2 mt-m" style="gap:24px">
+      <div class="card f"><div class="kicker fast">An agent with a search tool</div><ul><li>may search once, twice — or never</li><li>may write the query in any form</li><li>a different path on every run</li></ul></div>
+      <div class="card f"><div class="kicker off">This pipeline</div><ul><li>always: date → query → search → summary</li><li>the model only <b>writes text</b> — 2 of 5 nodes</li><li>the same path every run: easy to test and to price</li></ul></div>
+    </div>
+    <div class="callout mt-m f"><span class="lbl">State</span><code>question</code> → <code>current_date</code> → <code>query</code> → <code>search</code> → <code>summarization</code>. Each node reads what the one before it wrote.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The question: “What are the latest news in AI?”. Five nodes. Only two call the model.</li>
+      <li><kbd>→</kbd> Left: what the LangChain agent would do with the same tool. It is free to choose.</li>
+      <li><kbd>→</kbd> Right: the pipeline. The order is fixed in six <code>add_edge</code> lines. If the search costs money, you know the cost of one run before it starts.</li>
+      <li><kbd>→</kbd> The state works like a relay: each key is the baton for the next node.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 2 simple">
+  <header class="hd"><div class="eyebrow">Code stop 2 / 10 · 03 · Anything in a node</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">2_langgraph/</span>01_simple/1_llm_call · 2_multiple</code><span class="stop-meta"><span class="stop-chip">OpenAI + Tavily keys</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folders</div><pre class="stop-tree"><span class="d">01_simple/</span>
+├── <span class="d">1_llm_call/</span>
+│   ├── <span class="go">main.py</span>       <span class="c">joke → story → meme</span>
+│   └── .env          <span class="c">OPENAI_API_KEY · TAVILY_API_KEY</span>
+└── <span class="d">2_multiple/</span>
+    └── <span class="go">main.py</span>       <span class="c">date → query → search → summary</span>
+<span class="c">model: gpt-5.4-nano · search: Tavily MCP</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>1_llm_call/main.py</code> — the <code>State</code>, then <code>MemeNode</code>: the node calls the tool.</li><li><code>get_mcp_tools()</code> — why <code>async with mcp</code> can close at once (Tavily is stateless).</li><li>Run it; open <code>graph.png</code>.</li><li><code>2_multiple/main.py</code> — six <code>add_edge</code> lines; the prints show each node’s state.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>01_simple/1_llm_call · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">Initializing MCP connection to Tavily...
+JOKE:   <span class="c">&lt;a joke about space&gt;</span>
+STORY:  <span class="c">&lt;a story&gt;</span>
+MEME:   <span class="c">&lt;one meme from the search, with its link&gt;</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Both examples need <code>OPENAI_API_KEY</code> and <code>TAVILY_API_KEY</code> in the folder’s <code>.env</code>.</li>
+      <li>The terminal shows the shape of the output, not a recorded run: the text changes on every run.</li>
+      <li>In <code>2_multiple</code>, read the prints from top to bottom: each node prints the state it got. You see the state grow, key by key.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="RAG is a graph with no choices">
+  <header class="hd"><div class="eyebrow">03 · Anything in a node · 3_rag</div><h2 class="title">RAG is a graph with <span class="hl">no choices</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 240" width="1424" height="240" aria-label="START, prepareQuery, calldb with Qdrant below, formatAnswer, log, END">
+      <rect class="dg-box dark" x="0" y="43" width="90" height="44" rx="22"/><text class="dg-t w" x="45" y="71" text-anchor="middle">START</text>
+      <rect class="dg-box accent" x="130" y="23" width="270" height="84" rx="14"/><text class="dg-t l" x="265" y="60" text-anchor="middle">prepareQuery</text><text class="dg-t s" x="265" y="86" text-anchor="middle">model · a DB query</text>
+      <rect class="dg-box" x="440" y="23" width="250" height="84" rx="14"/><text class="dg-t l" x="565" y="60" text-anchor="middle">calldb</text><text class="dg-t s" x="565" y="86" text-anchor="middle">code · similarity_search</text>
+      <rect class="dg-box accent" x="730" y="23" width="290" height="84" rx="14"/><text class="dg-t l" x="875" y="60" text-anchor="middle">formatAnswer</text><text class="dg-t s" x="875" y="86" text-anchor="middle">model · ONLY the context</text>
+      <rect class="dg-box" x="1060" y="23" width="170" height="84" rx="14"/><text class="dg-t l" x="1145" y="60" text-anchor="middle">log</text><text class="dg-t s" x="1145" y="86" text-anchor="middle">code</text>
+      <rect class="dg-box dark" x="1270" y="43" width="90" height="44" rx="22"/><text class="dg-t w" x="1315" y="71" text-anchor="middle">END</text>
+      <path class="dg-line" d="M90,65 L126,65" marker-end="url(#ah)"/><path class="dg-line" d="M400,65 L436,65" marker-end="url(#ah)"/><path class="dg-line" d="M690,65 L726,65" marker-end="url(#ah)"/><path class="dg-line" d="M1020,65 L1056,65" marker-end="url(#ah)"/><path class="dg-line" d="M1230,65 L1266,65" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M565,107 L565,160" stroke-dasharray="4 5"/>
+      <rect class="dg-box host" x="440" y="160" width="250" height="70" rx="14"/><text class="dg-t" x="565" y="190" text-anchor="middle">Qdrant · embedded</text><text class="dg-t s" x="565" y="214" text-anchor="middle">qdrant_db/ · helix_kb</text>
+      <path class="dg-line" d="M265,107 L265,160" stroke-dasharray="4 5"/><path class="dg-line" d="M875,107 L875,160" stroke-dasharray="4 5"/>
+      <rect class="dg-box host" x="130" y="160" width="270" height="70" rx="14"/><text class="dg-t" x="265" y="190" text-anchor="middle">LM Studio :1234</text><text class="dg-t s" x="265" y="214" text-anchor="middle">google/gemma-4-e4b</text>
+      <rect class="dg-box host" x="730" y="160" width="290" height="70" rx="14"/><text class="dg-t" x="875" y="190" text-anchor="middle">LM Studio :1234</text><text class="dg-t s" x="875" y="214" text-anchor="middle">google/gemma-4-e4b</text>
+    </svg>
+    <div class="grid3 mt-m">
+      <div class="card tight f"><div class="kicker">All local</div><p>Chat and embeddings (<code>nomic-embed-text-v1.5</code>) in LM Studio. Qdrant runs <b>inside the process</b> — a folder, no server.</p></div>
+      <div class="card tight f"><div class="kicker">Fictional docs</div><p>“Helix Robotics”: 5 Markdown files. The model cannot know them, so the answer <b>must</b> come from retrieval.</p></div>
+      <div class="card tight f"><div class="kicker">The question</div><p>“What is the flight range and maximum payload of the Helix K-7 drone?” The doc says <b>42 km</b> and <b>6.2 kg</b>.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The classic RAG pipeline as four nodes. Two call the model, one calls the database, one prints.</li>
+      <li>There is no decision in this graph. RAG that always retrieves is a pipeline — a graph is the natural shape for it. An agent would sometimes skip the search.</li>
+      <li><kbd>→</kbd> Everything runs on this laptop. The <code>qdrant_db/</code> folder is committed, so the example runs without <code>ingest.py</code>.</li>
+      <li><kbd>→</kbd> The company is invented on purpose. If the answer says 42 km, it came from our documents.</li>
+      <li><kbd>→</kbd> The system prompt says “use ONLY the provided context … say you don’t know”. That is the guard against made-up numbers.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 3 RAG">
+  <header class="hd"><div class="eyebrow">Code stop 3 / 10 · 03 · Anything in a node · RAG</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">2_langgraph/</span>01_simple/3_rag</code><span class="stop-meta"><span class="stop-chip">LM Studio · local</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">3_rag/</span>
+├── <span class="go">main.py</span>        <span class="c">4 nodes · LM Studio · Qdrant</span>
+├── <span class="go">ingest.py</span>      <span class="c">documents/ → qdrant_db/</span>
+├── documents/     <span class="c">5 .md · Helix Robotics</span>
+├── qdrant_db/     <span class="c">committed · collection helix_kb</span>
+└── README.md</pre>
+        <div class="callout warn mt-s"><span class="lbl">Careful</span>Local Qdrant locks <code>qdrant_db/</code>. Do not run <code>ingest.py</code> and <code>main.py</code> at the same time.</div></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li>LM Studio: <code>google/gemma-4-e4b</code> and <code>text-embedding-nomic-embed-text-v1.5</code> loaded, server on <code>:1234</code>.</li><li><code>main.py</code> — <code>check_embedding_ctx_length=False</code>: send text, not token ids.</li><li><code>GetDataFromDBNode</code> — a database call is just a node.</li><li>Run it. Then ask about something that is <b>not</b> in the docs.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>01_simple/3_rag</span></div>
+<pre><span class="cmd">uv run ingest.py   # only after you change documents/</span><span class="cmd">uv run main.py</span><span class="out">--------- Result ---------
+<span class="c">&lt;the K-7 range and payload, from product-k7-drone.md&gt;</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>This example needs no API key: everything is on the laptop.</li>
+      <li>Step 2: LM Studio’s embedding endpoint wants raw strings. <code>OpenAIEmbeddings</code> sends token ids by default — the flag turns that off.</li>
+      <li>Step 4: the unknown question is the real test. A good answer is “I don’t know”.</li>
+      <li>At the end, <code>vector_store.client.close()</code> releases the file lock cleanly.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="A person in a node">
+  <header class="hd"><div class="eyebrow">03 · Anything in a node · 4_human</div><h2 class="title">A person is <span class="hl">a node</span> too</h2><div class="rule"></div></header>
+  <div class="body grid-4-6">
+    <svg viewBox="0 0 520 470" width="520" height="470" aria-label="START, joke, human, story, END; human goes back to joke on no">
+      <rect class="dg-box dark" x="275" y="0" width="130" height="40" rx="20"/><text class="dg-t w" x="340" y="26" text-anchor="middle">START</text>
+      <path class="dg-line" d="M340,40 L340,76" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="240" y="80" width="200" height="76" rx="14"/><text class="dg-t l" x="340" y="114" text-anchor="middle">joke</text><text class="dg-t s" x="340" y="138" text-anchor="middle">model</text>
+      <path class="dg-line" d="M340,156 L340,196" marker-end="url(#ah)"/>
+      <rect class="dg-box" x="240" y="200" width="200" height="76" rx="14" style="stroke:#F0603C;stroke-width:2.5"/><text class="dg-t l" x="340" y="234" text-anchor="middle">human</text><text class="dg-t s" x="340" y="258" text-anchor="middle" style="fill:#B9401F">a person · interrupt()</text>
+      <path class="dg-line" d="M340,276 L340,316" stroke-dasharray="6 5" marker-end="url(#ah)"/><text class="dg-t s" x="352" y="302">yes</text>
+      <rect class="dg-box accent" x="240" y="320" width="200" height="76" rx="14"/><text class="dg-t l" x="340" y="354" text-anchor="middle">story</text><text class="dg-t s" x="340" y="378" text-anchor="middle">model</text>
+      <path class="dg-line" d="M340,396 L340,426" marker-end="url(#ah)"/>
+      <rect class="dg-box dark" x="275" y="430" width="130" height="40" rx="20"/><text class="dg-t w" x="340" y="456" text-anchor="middle">END</text>
+      <path class="dg-line o" d="M240,238 C150,238 150,118 236,118" stroke-dasharray="6 5" marker-end="url(#ah-o)"/><text class="dg-t s" x="150" y="172" text-anchor="end" style="fill:#B9401F">no</text><text class="dg-t s" x="150" y="192" text-anchor="end" style="fill:#B9401F">a new joke</text>
+    </svg>
+    <div class="col" style="gap:12px">
+      <div class="code-title">01_simple/4_human/main.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-4@1-1 5@2-2 7-9@3-3 10@4"><code>def HumanNode(state: State) -> Command[Literal["joke", "story"]]:
+    answer = interrupt({
+        "question": "Here is a joke, do you like it?",
+        "joke": state["jokeText"].content})
+    return Command(goto="story" if answer == "yes" else "joke")
+
+builder.add_edge(START, "joke")
+builder.add_edge("joke", "human")
+builder.add_edge("story", END)          # no edge out of "human"
+graph = builder.compile(checkpointer=InMemorySaver())</code></pre>
+      <div class="card tight f" data-step="1"><div class="kicker">interrupt(payload)</div><p>Stops the run here. The payload is what the person sees — any data you like.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">Command(goto=…)</div><p>The node itself picks the next node. That is why <code>human</code> has no edge out.</p></div>
+      <div class="card tight f" data-step="4"><div class="kicker">A checkpointer is a must</div><p>The pause is <b>saved</b> state. Without a checkpointer there is nothing to come back to.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The model writes a joke. A person says yes or no. On yes, the model writes a story. On no, a new joke.</li>
+      <li>Step 1: <code>interrupt()</code> takes any JSON-like value. Here: the question and the joke.</li>
+      <li>Step 2: the return type <code>Command[Literal["joke", "story"]]</code> tells LangGraph where this node can go, so <code>graph.png</code> still draws both arrows.</li>
+      <li>Step 3: look at the edges. There is no <code>add_edge("human", ...)</code>. The <code>Command</code> does the routing.</li>
+      <li>Step 4: <code>InMemorySaver</code> keeps the paused run in RAM. In production it is SQLite or Postgres — the same class family as LangChain lesson 15.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="A pause is a saved checkpoint">
+  <header class="hd"><div class="eyebrow">03 · Anything in a node · 4_human · the run</div><h2 class="title">A pause is a <span class="hl">saved checkpoint</span>, not a waiting process</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">01_simple/4_human/main.py · the run · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-2@1-1 4@2-2 5-8@3-3 10@4"><code>config = {"configurable": {"thread_id": "1"}}  # one run = one thread
+payload = {"theme": "space"}
+while True:
+    graph.invoke(payload, config)
+    state = graph.get_state(config)
+    if not state.interrupts:
+        break
+    request = state.interrupts[0].value
+    print(request["question"], request["joke"])
+    payload = Command(resume=input("Answer: "))
+
+print(state.values["storyText"].content)</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="num-list">
+        <div class="f" data-step="1"><span>A <b>thread_id</b> names the run. The checkpointer saves the state under it after every step.</span></div>
+        <div class="f" data-step="2"><span><code>invoke</code> runs joke → human. At <code>interrupt()</code> the state is saved and <b>the call returns</b>.</span></div>
+        <div class="f" data-step="3"><span><code>get_state(config).interrupts</code> holds the payload: the question and the joke.</span></div>
+        <div class="f" data-step="4"><span><code>Command(resume="yes")</code> loads the thread. <code>human</code> runs <b>again from its first line</b>; now <code>interrupt()</code> returns <code>"yes"</code>.</span></div>
+      </div>
+      <div class="callout warn f" data-step="4"><span class="lbl">Careful</span>Code <b>before</b> <code>interrupt()</code> runs twice. Keep side effects — an email, a DB write — after it, or in another node.</div>
+      <div class="callout f" data-step="5"><span class="lbl">vs LangChain</span><code>HumanInTheLoopMiddleware(interrupt_on={...})</code> pauses <b>before a tool call</b>. <code>interrupt()</code> pauses in <b>any</b> node, with any data. Same checkpointer under both.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>This loop is the client side. In a web app, the loop is gone: one HTTP request starts the run, a second request — maybe days later — sends the resume.</li>
+      <li>Step 2: nothing waits. The Python call ends. The run exists only as saved state. That is why a server restart does not lose it, if the checkpointer is a database.</li>
+      <li>Step 4: the key rule. The node is replayed from the top; <code>interrupt()</code> returns the answer the second time. Anything before it happens twice.</li>
+      <li>Step 5: the comparison with LangChain lesson 21. The middleware is built on this same <code>interrupt()</code> — it just puts it before tool calls for you.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 4 human">
+  <header class="hd"><div class="eyebrow">Code stop 4 / 10 · 03 · Anything in a node · a person</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">2_langgraph/</span>01_simple/4_human</code><span class="stop-meta"><span class="stop-chip">OpenAI key</span><span class="stop-chip">≈ 5 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">4_human/</span>
+├── <span class="go">main.py</span>      <span class="c">joke → human → story | joke</span>
+├── visualizer.py
+├── graph.png
+└── .env         <span class="c">OPENAI_API_KEY</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>HumanNode</code> — <code>interrupt()</code>, then <code>Command(goto=…)</code>.</li><li>The edges: no edge out of <code>human</code>. Open <code>graph.png</code>: both arrows are there.</li><li><code>compile(checkpointer=InMemorySaver())</code> and the <code>thread_id</code>.</li><li>Run it. Answer <code>no</code> once — a new joke. Then <code>yes</code> — the story.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>01_simple/4_human · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">Here is a joke, do you like it?
+--------------------------------
+<span class="c">&lt;joke 1&gt;</span>
+Answer: <span class="hi">no</span>          <span class="c">→ joke runs again</span>
+Answer: <span class="hi">yes</span>         <span class="c">→ story, then the end</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Try one more thing live: put a <code>print("human starts")</code> as the first line of <code>HumanNode</code>. It prints twice per joke — once before the pause, once on the resume.</li>
+      <li>Then ask: what if this print were “send an email”?</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="A graph inside a graph">
+  <header class="hd"><div class="eyebrow">03 · Anything in a node · 5_subgraph</div><h2 class="title">A graph inside a graph: <span class="hl">a subgraph</span> is a node</h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 420" width="1424" height="420" aria-label="START, prepareQuery, then apicall and the rag subgraph at the same time, then summarize, log, END">
+      <rect class="dg-box dark" x="0" y="190" width="80" height="44" rx="22"/><text class="dg-t w" x="40" y="218" text-anchor="middle" style="font-size:14px">START</text>
+      <rect class="dg-box accent" x="120" y="172" width="210" height="80" rx="14"/><text class="dg-t" x="225" y="206" text-anchor="middle">prepareQuery</text><text class="dg-t s" x="225" y="230" text-anchor="middle">model · ≤ 12 words</text>
+      <rect class="dg-box" x="400" y="30" width="240" height="80" rx="14"/><text class="dg-t" x="520" y="64" text-anchor="middle">apicall</text><text class="dg-t s" x="520" y="88" text-anchor="middle">code · Tavily web search</text>
+      <rect class="dg-box host" x="380" y="180" width="520" height="190" rx="18"/>
+      <text class="dg-t" x="640" y="214" text-anchor="middle">rag = my_subgraph</text><text class="dg-t s" x="640" y="238" text-anchor="middle">its own StateGraph · the parent’s State</text>
+      <rect class="dg-box accent" x="396" y="272" width="112" height="56" rx="10"/><text class="dg-t" x="452" y="305" text-anchor="middle" style="font-size:13px">prepareQuery</text>
+      <rect class="dg-box" x="524" y="272" width="112" height="56" rx="10"/><text class="dg-t" x="580" y="305" text-anchor="middle" style="font-size:13px">calldb</text>
+      <rect class="dg-box accent" x="652" y="272" width="112" height="56" rx="10"/><text class="dg-t" x="708" y="305" text-anchor="middle" style="font-size:13px">formatAnswer</text>
+      <rect class="dg-box" x="780" y="272" width="112" height="56" rx="10"/><text class="dg-t" x="836" y="305" text-anchor="middle" style="font-size:13px">log</text>
+      <path class="dg-line" d="M508,300 L520,300" marker-end="url(#ah)"/><path class="dg-line" d="M636,300 L648,300" marker-end="url(#ah)"/><path class="dg-line" d="M764,300 L776,300" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="950" y="172" width="200" height="80" rx="14"/><text class="dg-t" x="1050" y="206" text-anchor="middle">summarize</text><text class="dg-t s" x="1050" y="230" text-anchor="middle">model · web + RAG</text>
+      <rect class="dg-box" x="1180" y="172" width="120" height="80" rx="14"/><text class="dg-t" x="1240" y="216" text-anchor="middle">log</text>
+      <rect class="dg-box dark" x="1330" y="190" width="80" height="44" rx="22"/><text class="dg-t w" x="1370" y="218" text-anchor="middle" style="font-size:14px">END</text>
+      <path class="dg-line" d="M80,212 L116,212" marker-end="url(#ah)"/>
+      <path class="dg-line a" d="M330,196 L396,104" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M330,228 L376,262" marker-end="url(#ah-a)"/>
+      <path class="dg-line" d="M640,70 L800,70 L946,196" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M900,290 L946,236" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M1150,212 L1176,212" marker-end="url(#ah)"/><path class="dg-line" d="M1300,212 L1326,212" marker-end="url(#ah)"/>
+      <text class="dg-t s" x="420" y="150">at the same time</text>
+    </svg>
+    <div class="grid3">
+      <div class="card tight f"><div class="kicker">A compiled graph is a node</div><p><code>builder.add_node("rag", my_subgraph)</code> — the same four nodes as <code>3_rag</code>.</p></div>
+      <div class="card tight f"><div class="kicker">Shared state</div><p>Both use <code>state.py</code>. <code>question</code> goes in, <code>answer</code> comes out — no mapping code.</p></div>
+      <div class="card tight f"><div class="kicker">Inside + outside</div><p>“How does the K-7’s range compare to typical consumer drones?” RAG gives <b>42 km</b>; the web gives the rest.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The parent graph fans out after <code>prepareQuery</code>: one branch searches the web, the other runs the whole RAG graph from the last example.</li>
+      <li><kbd>→</kbd> The RAG graph is compiled in <code>subgraph/main_subgraph.py</code> and added like any node. Inside, it has its own four nodes.</li>
+      <li><kbd>→</kbd> Shared state is the easy case: same keys, so values flow in and out by name. If the subgraph had different keys, you would wrap it in a node function that maps them.</li>
+      <li><kbd>→</kbd> The question needs both: an internal number (42 km, from our fictional docs) and public numbers (from the web). <code>summarize</code> waits for both branches.</li>
+      <li>Note: <code>prepareQuery</code> here asks for at most 12 words — Tavily rejects queries over 400 characters, and the code also cuts at 400 as a safety net.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 5 subgraph">
+  <header class="hd"><div class="eyebrow">Code stop 5 / 10 · 03 · Anything in a node · a subgraph</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">2_langgraph/</span>01_simple/5_subgraph</code><span class="stop-meta"><span class="stop-chip">LM Studio + Tavily key</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">5_subgraph/</span>
+├── <span class="go">main.py</span>              <span class="c">the parent graph</span>
+├── <span class="go">state.py</span>             <span class="c">one State for both graphs</span>
+├── graph.png · subgraph.png
+└── <span class="d">subgraph/</span>
+    ├── <span class="go">main_subgraph.py</span> <span class="c">my_subgraph = the RAG graph</span>
+    ├── ingest.py
+    ├── documents/       <span class="c">the same 5 Helix docs</span>
+    └── qdrant_db/</pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>state.py</code> — six keys, used by both graphs.</li><li><code>subgraph/main_subgraph.py</code> — a normal graph, compiled as <code>my_subgraph</code>.</li><li><code>main.py</code> — <code>add_node("rag", my_subgraph)</code> and the fan-out from <code>prepareQuery</code>.</li><li>Open <code>graph.png</code> and <code>subgraph.png</code> side by side. Run it.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>01_simple/5_subgraph · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">PrepareQueryNode
+ApiCallNode            <span class="c">← these two start together</span>
+PrepareQueryNode       <span class="c">← inside the subgraph</span>
+...
+SummarizeNode          <span class="c">← after both branches</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Needs LM Studio (the same two models as <code>3_rag</code>) and <code>TAVILY_API_KEY</code>.</li>
+      <li>The print order of the two branches can change between runs — they run in the same step.</li>
+      <li>Ask the room: what must change if the subgraph used the key <code>rag_answer</code> instead of <code>answer</code>?</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 04 CHAT -->
+
+<section class="slide divider" data-section="04 · Chat" data-min="8" data-title="04 · Chat">
+  <div class="num">04</div>
+  <h2>Chat: messages are state</h2>
+  <p class="sub">A chat is one key with a special reducer. The real question is who keeps the history between two turns.</p>
+  <div class="meta"><span class="chip time">≈ 8 min</span><span class="chip">03_chat · 2 examples</span><span class="chip">1 code stop</span></div>
+  <aside class="notes"><p>Short section. It sets up the agent loop of section 05: an agent is a chat graph with tools.</p></aside>
+</section>
+
+<section class="slide" data-title="Messages are a list with a reducer">
+  <header class="hd"><div class="eyebrow">04 · Chat · add_messages</div><h2 class="title">Messages are a list with <span class="hl">a reducer</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">03_chat/0_basics/graph.py</div>
+<pre class="code sm" data-lang="py" data-lines="1-2@1-1 4-6@2-2 8-10@3"><code>class State(TypedDict):
+    messages: Annotated[list, add_messages]
+
+def chatbot(state: State):
+    response = llm.invoke(state["messages"])
+    return {"messages": [response]}
+
+graph_builder.add_node("chatbot", chatbot)
+graph_builder.add_edge(START, "chatbot")
+graph_builder.add_edge("chatbot", END)</code></pre>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="card tight f" data-step="1"><div class="kicker">add_messages</div><p>Adds new messages to the list. A message with the <b>same id</b> replaces the old one. Tuples like <code>("user", "hi")</code> become message objects.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">The node returns one message</div><p>The model’s answer. The reducer appends it — the node never copies the list.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">The same key as create_agent</div><p><code>{"messages": [...]}</code> in, <code>{"messages": [...]}</code> out. That is why an agent can be a node in a chat graph.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One node, one key. The graph is START → chatbot → END.</li>
+      <li>Step 1: <code>add_messages</code> is a smarter <code>operator.add</code>. It also turns tuples and dicts into message objects, and it can replace a message by id.</li>
+      <li>Step 3: <code>create_agent</code> uses the same state key. That is the bridge to sections 05 and 06.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Who remembers the conversation?">
+  <header class="hd"><div class="eyebrow">04 · Chat · history</div><h2 class="title">Who <span class="hl">remembers</span> the conversation?</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>Version</th><th>Who keeps the history</th><th>What goes into <code>stream()</code></th><th>The result</th></tr></thead>
+      <tbody>
+        <tr class="f bad-row"><td><code>0_basics</code></td><td>nobody</td><td>only the new message</td><td>every turn starts empty — it forgets your name</td></tr>
+        <tr class="f"><td><code>0_basics_with_history</code></td><td>the UI — a Python list</td><td>the whole list, every turn</td><td>it remembers; the <b>app</b> owns the memory</td></tr>
+        <tr class="f"><td>a checkpointer</td><td>the graph, per <code>thread_id</code></td><td>only the new message</td><td>it remembers; with SQLite or Postgres it survives a restart</td></tr>
+      </tbody>
+    </table>
+    <div class="grid2 mt-m" style="gap:24px">
+      <div class="callout f"><span class="lbl">Seen already</span><code>4_human</code> used row 3: <code>compile(checkpointer=InMemorySaver())</code> + <code>thread_id</code>. LangChain lesson 15 did the same for <code>create_agent</code>.</div>
+      <div class="callout warn f"><span class="lbl">Careful</span>Row 2 sends the whole list every turn. The bill and the context grow with each message — the app must cut or summarize.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Row 1: <code>0_basics/ui-terminal.py</code> sends only the new line. The graph state starts empty each time. Tell it your name, then ask for it: it does not know.</li>
+      <li>Row 2: <code>0_basics_with_history/ui-terminal.py</code> keeps a list in the UI and appends the user and assistant messages. Same graph — the memory moved to the app.</li>
+      <li>Row 3: the right way in LangGraph. Not used in <code>03_chat</code> — it is your exercise at the end.</li>
+      <li>The warning: LangChain lesson 15 had a summarize example for exactly this.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 6 chat">
+  <header class="hd"><div class="eyebrow">Code stop 6 / 10 · 04 · Chat</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">2_langgraph/</span>03_chat</code><span class="stop-meta"><span class="stop-chip">OpenAI key</span><span class="stop-chip">≈ 4 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folders</div><pre class="stop-tree"><span class="d">03_chat/</span>
+├── <span class="d">0_basics/</span>
+│   ├── <span class="go">graph.py</span>         <span class="c">START → chatbot → END</span>
+│   ├── <span class="go">ui-terminal.py</span>   <span class="c">sends only the new line</span>
+│   └── ui-pyqt6.py      <span class="c">the same, in a window</span>
+└── <span class="d">0_basics_with_history/</span>
+    ├── graph.py         <span class="c">the same graph</span>
+    ├── <span class="go">ui-terminal.py</span>   <span class="c">keeps messages = [...]</span>
+    └── ui-pyqt6.py</pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li>Diff the two <code>graph.py</code> files: the graph is the same.</li><li><code>0_basics/ui-terminal.py</code> — say your name, then ask for it.</li><li><code>0_basics_with_history/ui-terminal.py</code> — the same two lines. Now it knows.</li><li>Optional: <code>uv run ui-pyqt6.py</code> — a small desktop window.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>03_chat/0_basics_with_history</span></div>
+<pre><span class="cmd">uv run ui-terminal.py</span><span class="out">User: <span class="hi">My name is Lukas.</span>
+Assistant: <span class="c">&lt;…&gt;</span>
+User: <span class="hi">What is my name?</span>
+Assistant: <span class="c">&lt;it answers with the name&gt;</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Type <code>q</code>, <code>quit</code> or <code>exit</code> to leave the terminal chat.</li>
+      <li>Point at the arrows in <code>0_basics_with_history/ui-terminal.py</code>: the two <code>messages.append</code> lines are the whole memory.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 05 THE AGENT LOOP -->
+
+<section class="slide divider" data-section="05 · The agent loop" data-min="14" data-title="05 · The agent loop">
+  <div class="num">05</div>
+  <h2>The agent loop</h2>
+  <p class="sub">ReAct by hand, then half by hand, then one call. The same two nodes every time — this is what <code>create_agent</code> builds for you.</p>
+  <div class="meta"><span class="chip time">≈ 14 min</span><span class="chip">05_agent · 3 versions</span><span class="chip">1 code stop</span></div>
+  <aside class="notes"><p>This section closes the circle with section 01: we build the LangChain agent from LangGraph parts, and see that it is the same graph.</p></aside>
+</section>
+
+<section class="slide" data-title="ReAct = two nodes and a loop">
+  <header class="hd"><div class="eyebrow">05 · The agent loop · ReAct</div><h2 class="title">ReAct = <span class="hl">two nodes</span> and a loop</h2><div class="rule"></div></header>
+  <div class="body grid-4-6">
+    <svg viewBox="0 0 520 420" width="520" height="420" aria-label="START, chatbot, tools in a loop; chatbot to END when there is no tool call">
+      <rect class="dg-box dark" x="95" y="0" width="130" height="40" rx="20"/><text class="dg-t w" x="160" y="26" text-anchor="middle">START</text>
+      <path class="dg-line" d="M160,40 L160,96" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="60" y="100" width="200" height="86" rx="14"/><text class="dg-t l" x="160" y="136" text-anchor="middle">chatbot</text><text class="dg-t s" x="160" y="162" text-anchor="middle">model · bind_tools</text>
+      <rect class="dg-box" x="320" y="100" width="200" height="86" rx="14"/><text class="dg-t l" x="420" y="136" text-anchor="middle">tools</text><text class="dg-t s" x="420" y="162" text-anchor="middle">code · runs tool_calls</text>
+      <path class="dg-line a" d="M260,124 L316,124" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><text class="dg-t s" x="288" y="92" text-anchor="middle" style="fill:#5B4FE0">"tools"</text>
+      <path class="dg-line" d="M320,164 L264,164" marker-end="url(#ah)"/><text class="dg-t s" x="292" y="210" text-anchor="middle">ToolMessages</text>
+      <path class="dg-line a" d="M160,186 L160,316" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><text class="dg-t s" x="172" y="256" style="fill:#5B4FE0">"__end__" · no tool call</text>
+      <rect class="dg-box dark" x="95" y="320" width="130" height="40" rx="20"/><text class="dg-t w" x="160" y="346" text-anchor="middle">END</text>
+      <text class="dg-t s" x="0" y="410">tools: Tavily (MCP) + get_food → 🍝</text>
+    </svg>
+    <div class="col" style="gap:12px">
+      <div class="code-title">05_agent/0_react_manual/main.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-5@1-1 7-8@2-2 9@3"><code>def route_tools(state: State) -> Literal["tools", "__end__"]:
+    ai_message = state["messages"][-1]
+    if hasattr(ai_message, "tool_calls") and len(ai_message.tool_calls) > 0:
+        return "tools"
+    return "__end__"
+
+graph_builder.add_conditional_edges("chatbot", route_tools,
+    {"tools": "tools", "__end__": "__end__"})
+graph_builder.add_edge("tools", "chatbot")   # always back to the model</code></pre>
+      <div class="card tight f" data-step="1"><div class="kicker">The router reads the model</div><p>The model does not “go” anywhere. It writes <code>tool_calls</code> into its message; <b>your</b> function reads them.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">The loop</div><p>After the tools, always back to the model. It stops when the model answers with no tool call.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>ReAct: reason, then act. The model thinks and asks for a tool; the tool runs; the model sees the result and thinks again.</li>
+      <li>In graph words: a conditional edge out of the model, a normal edge back from the tools. Two nodes, two edges.</li>
+      <li>Step 1: even here the model never controls the flow directly. It writes data — <code>tool_calls</code> — and a Python function routes on it. Same pattern as <code>3_if</code>.</li>
+      <li>The tools: the Tavily web search from MCP and a joke tool, <code>get_food</code>. Ask “what is new in AI, and I am hungry” — the model calls both.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Three ways to build it">
+  <header class="hd"><div class="eyebrow">05 · The agent loop · 0 → 1 → 2</div><h2 class="title">Three ways to build <span class="hl">the same loop</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>Folder</th><th>The tools node</th><th>The router</th><th class="c">Lines</th></tr></thead>
+        <tbody>
+          <tr><td><code>0_react_manual</code></td><td><code>BasicToolNode</code> — our class</td><td>ours</td><td class="c">198</td></tr>
+          <tr class="f"><td><code>1_react_semi_manual</code></td><td><code>ToolNode</code> — prebuilt</td><td>ours</td><td class="c">173</td></tr>
+          <tr class="f"><td><code>2_react</code></td><td colspan="2">both inside <code>create_agent</code></td><td class="c">91</td></tr>
+        </tbody>
+      </table>
+      <div class="callout f"><span class="lbl">Same graph</span>All three draw <code>graph.png</code> with two nodes and a loop. Only the names change: <code>chatbot</code> → <code>model</code>.</div>
+      <div class="callout warn f"><span class="lbl">No memory</span>All three send one new message per turn and have no checkpointer. The file says it: “EACH USER INPUT IS A NEW STATE”.</div>
+    </div>
+    <div>
+      <div class="code-title">0_react_manual · what ToolNode does for you</div>
+<pre class="code xs" data-lang="py"><code>class BasicToolNode:
+    def __init__(self, tools: list) -> None:
+        self.tools_by_name = {tool.name: tool for tool in tools}
+
+    async def __call__(self, inputs: dict):
+        message = inputs["messages"][-1]
+        outputs = []
+        for tool_call in message.tool_calls:
+            tool_result = await self.tools_by_name[
+                tool_call["name"]].ainvoke(tool_call["args"])
+            outputs.append(ToolMessage(
+                content=json.dumps(tool_result),
+                name=tool_call["name"],
+                tool_call_id=tool_call["id"]))
+        return {"messages": outputs}</code></pre>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Row 1: we write everything. The tools node is twelve lines: find the tool by name, call it with the model’s arguments, wrap the result in a <code>ToolMessage</code> with the right <code>tool_call_id</code>.</li>
+      <li><kbd>→</kbd> Row 2: <code>ToolNode</code> from <code>langgraph.prebuilt</code> does the same, plus error handling. We still write the router.</li>
+      <li><kbd>→</kbd> Row 3: <code>create_agent</code> — the LangChain lesson 10 call. The whole graph in one line.</li>
+      <li><kbd>→</kbd> The memory warning connects to section 04: add a checkpointer and a <code>thread_id</code> to get history.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Back to LangChain">
+  <header class="hd"><div class="eyebrow">05 · The agent loop · back to LangChain</div><h2 class="title">Same loop — so <span class="hl">when</span> do you write it yourself?</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:24px">
+    <div class="card fast">
+      <div class="kicker fast">create_agent adds to the loop</div>
+      <ul>
+        <li>middleware: hooks before and after the model, around each tool call — <code>20_middleware</code></li>
+        <li>structured output: <code>response_format</code> — lesson 13</li>
+        <li>runtime context, memory, a store — lessons 14–16</li>
+        <li>a pause before a tool: <code>HumanInTheLoopMiddleware</code> — lesson 21</li>
+      </ul>
+    </div>
+    <div class="card off">
+      <div class="kicker off">Write the graph when you need</div>
+      <ul>
+        <li>a step that is <b>not</b> model or tools: a check, a router, a rule</li>
+        <li>a fixed order the model must not change</li>
+        <li>steps at the same time</li>
+        <li>a pause that is not before a tool call</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout f" style="position:absolute;left:88px;right:88px;bottom:70px"><span class="lbl">Most real systems</span><code>create_agent</code> inside, <code>StateGraph</code> outside: the graph fixes the process, an agent fills one box. That is section 06.</div>
+  <aside class="notes">
+    <ul>
+      <li>Left: everything from the LangChain chapter is still there. You lose none of it by learning LangGraph.</li>
+      <li>Right: the four reasons to drop one level. They are the same four as on the “which one” slide of section 01 — now you know how each one looks in code.</li>
+      <li><kbd>→</kbd> The practical deck shows this in production: the telecom router in <code>50_practical</code> has three <code>create_agent</code> nodes and a plain-code check node after them.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 7 agent">
+  <header class="hd"><div class="eyebrow">Code stop 7 / 10 · 05 · The agent loop</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">2_langgraph/</span>05_agent</code><span class="stop-meta"><span class="stop-chip">OpenAI + Tavily keys</span><span class="stop-chip">≈ 7 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">05_agent/</span>
+├── <span class="go">0_react_manual/main.py</span>      <span class="c">BasicToolNode + route_tools</span>
+├── <span class="go">1_react_semi_manual/main.py</span> <span class="c">ToolNode + route_tools</span>
+└── <span class="go">2_react/main.py</span>             <span class="c">create_agent</span>
+<span class="c">each: graph.png · .env (OPENAI_API_KEY, TAVILY_API_KEY)</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>0_react_manual</code> — <code>BasicToolNode.__call__</code>, then <code>route_tools</code>.</li><li>Run it. Ask: <i>“What is new in AI today? Also, I am hungry.”</i> Watch <code>Routing to tools</code>.</li><li><code>1_react_semi_manual</code> — the class is gone: <code>ToolNode(all_tools)</code>.</li><li><code>2_react</code> — <code>create_agent</code>. Open the three <code>graph.png</code> files side by side.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>05_agent/0_react_manual · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">Loaded <span class="c">&lt;n&gt;</span> tools from Tavily MCP
+User: <span class="hi">What is new in AI today? Also, I am hungry.</span>
+Routing to tools
+Tool calls found: <span class="c">[{'name': 'tavily_search', ...}, {'name': 'get_food', ...}]</span>
+Assistant: <span class="c">&lt;news + 🍝&gt;</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The model may call both tools in one turn — then <code>BasicToolNode</code> loops over two <code>tool_calls</code> in one step.</li>
+      <li>Then ask a follow-up that needs the first answer. It fails: no memory. Remind them of section 04.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 06 MANY AGENTS -->
+
+<section class="slide divider" data-section="06 · Many agents" data-min="27" data-title="06 · Many agents">
+  <div class="num">06</div>
+  <h2>Many agents</h2>
+  <p class="sub">Four ways to connect agents: take turns, call one like a tool, let a boss pick — or hand the conversation over.</p>
+  <div class="meta"><span class="chip time">≈ 27 min</span><span class="chip">06_agents · 4 patterns · 5 folders</span><span class="chip">3 code stops</span></div>
+  <aside class="notes"><p>Every agent in this section is a <code>create_agent</code>. What changes is the graph around them — and that decides who picks the next agent, and what each agent can see.</p></aside>
+</section>
+
+<section class="slide" data-title="Four patterns">
+  <header class="hd"><div class="eyebrow">06 · Many agents · the map</div><h2 class="title">Four ways to make agents <span class="hl">work together</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid4" style="gap:20px">
+      <div class="card tight anim" style="--d:.10s"><div class="kicker">1 · collaboration</div>
+        <svg viewBox="0 0 300 170" width="100%" aria-label="researcher, coder and reviewer pass the work to each other">
+          <rect class="dg-box accent" x="85" y="0" width="130" height="50" rx="12"/><text class="dg-t" x="150" y="31" text-anchor="middle" style="font-size:15px">researcher</text>
+          <rect class="dg-box accent" x="0" y="115" width="130" height="50" rx="12"/><text class="dg-t" x="65" y="146" text-anchor="middle" style="font-size:15px">coder</text>
+          <rect class="dg-box accent" x="170" y="115" width="130" height="50" rx="12"/><text class="dg-t" x="235" y="146" text-anchor="middle" style="font-size:15px">reviewer</text>
+          <path class="dg-line a" d="M120,50 L80,111" stroke-dasharray="6 5" marker-start="url(#ah-a)" marker-end="url(#ah-a)"/><path class="dg-line a" d="M180,50 L220,111" stroke-dasharray="6 5" marker-start="url(#ah-a)" marker-end="url(#ah-a)"/>
+          <path class="dg-line a" d="M134,140 L166,140" stroke-dasharray="6 5" marker-start="url(#ah-a)" marker-end="url(#ah-a)"/>
+        </svg>
+        <p>Each agent <b>names the next</b>, on one message list.</p></div>
+      <div class="card tight anim" style="--d:.18s"><div class="kicker">2 · agent as a tool</div>
+        <svg viewBox="0 0 300 170" width="100%" aria-label="a controller calls two agents as tools">
+          <rect class="dg-box accent" x="85" y="0" width="130" height="50" rx="12"/><text class="dg-t" x="150" y="31" text-anchor="middle" style="font-size:15px">controller</text>
+          <rect class="dg-box" x="0" y="115" width="130" height="50" rx="12"/><text class="dg-t" x="65" y="146" text-anchor="middle" style="font-size:15px">research</text>
+          <rect class="dg-box" x="170" y="115" width="130" height="50" rx="12"/><text class="dg-t" x="235" y="146" text-anchor="middle" style="font-size:15px">math</text>
+          <path class="dg-line" d="M120,50 L80,111" stroke-dasharray="5 4" marker-start="url(#ah)" marker-end="url(#ah)"/><path class="dg-line" d="M180,50 L220,111" stroke-dasharray="5 4" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        </svg>
+        <p>One agent calls others <b>like functions</b>.</p></div>
+      <div class="card tight anim" style="--d:.26s"><div class="kicker">3 · supervisor</div>
+        <svg viewBox="0 0 300 170" width="100%" aria-label="a supervisor picks a worker, the worker reports back">
+          <rect class="dg-box accent" x="85" y="0" width="130" height="50" rx="12"/><text class="dg-t" x="150" y="31" text-anchor="middle" style="font-size:15px">supervisor</text>
+          <rect class="dg-box accent" x="0" y="115" width="130" height="50" rx="12"/><text class="dg-t" x="65" y="146" text-anchor="middle" style="font-size:15px">researcher</text>
+          <rect class="dg-box accent" x="170" y="115" width="130" height="50" rx="12"/><text class="dg-t" x="235" y="146" text-anchor="middle" style="font-size:15px">coder</text>
+          <path class="dg-line a" d="M120,50 L80,111" marker-start="url(#ah-a)" marker-end="url(#ah-a)"/><path class="dg-line a" d="M180,50 L220,111" marker-start="url(#ah-a)" marker-end="url(#ah-a)"/>
+        </svg>
+        <p>One boss picks <b>who works next</b>.</p></div>
+      <div class="card tight anim" style="--d:.34s"><div class="kicker">4 · swarm</div>
+        <svg viewBox="0 0 300 170" width="100%" aria-label="triage, billing and technical: each one can hand off to each other one">
+          <rect class="dg-box accent" x="0" y="0" width="120" height="50" rx="12"/><text class="dg-t" x="60" y="31" text-anchor="middle" style="font-size:15px">triage</text>
+          <rect class="dg-box accent" x="180" y="0" width="120" height="50" rx="12"/><text class="dg-t" x="240" y="31" text-anchor="middle" style="font-size:15px">billing</text>
+          <rect class="dg-box accent" x="90" y="115" width="120" height="50" rx="12"/><text class="dg-t" x="150" y="146" text-anchor="middle" style="font-size:15px">technical</text>
+          <path class="dg-line o" d="M124,25 L176,25" marker-start="url(#ah-o)" marker-end="url(#ah-o)"/><path class="dg-line o" d="M64,54 L116,111" marker-start="url(#ah-o)" marker-end="url(#ah-o)"/><path class="dg-line o" d="M236,54 L184,111" marker-start="url(#ah-o)" marker-end="url(#ah-o)"/>
+        </svg>
+        <p>Each agent can <b>hand off</b> to each other one.</p></div>
+    </div>
+    <div class="callout mt-m f"><span class="lbl">The two questions</span>Who picks the next agent — code, a boss, or the agent itself? And what does the next agent <b>see</b>: the whole conversation, or one question?</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Four folders, four shapes. Read the arrows: in 1 and 3 control comes back; in 2 the call returns like a function; in 4 control moves on — every agent can hand the chat to every other agent, in both directions. No boss.</li>
+      <li>Pattern 2 is the odd one: it needs no <code>StateGraph</code> at all. Plain LangChain is enough.</li>
+      <li><kbd>→</kbd> Keep the two questions in mind for every pattern. We fill a table with them at the end of the section.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Collaboration">
+  <header class="hd"><div class="eyebrow">06 · Many agents · 1_collaboration</div><h2 class="title">Collaboration: three agents, <span class="hl">one message list</span></h2><div class="rule"></div></header>
+  <div class="body grid-4-6">
+    <div class="col" style="gap:12px">
+    <svg viewBox="0 0 560 400" width="560" height="400" aria-label="START, then researcher, coder and reviewer send the work to each other; only the reviewer reaches END, on the final answer marker">
+      <rect class="dg-box dark" x="215" y="0" width="130" height="40" rx="20"/><text class="dg-t w" x="280" y="26" text-anchor="middle">START</text>
+      <path class="dg-line" d="M280,40 L280,66" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="165" y="70" width="230" height="76" rx="14"/><text class="dg-t" x="280" y="102" text-anchor="middle">researcher</text><text class="dg-t s" x="280" y="126" text-anchor="middle">Tavily + arXiv (MCP)</text>
+      <rect class="dg-box accent" x="10" y="200" width="230" height="76" rx="14"/><text class="dg-t" x="125" y="232" text-anchor="middle">coder</text><text class="dg-t s" x="125" y="256" text-anchor="middle">Python MCP :8056</text>
+      <rect class="dg-box accent" x="320" y="200" width="230" height="76" rx="14"/><text class="dg-t" x="435" y="232" text-anchor="middle">reviewer</text><text class="dg-t s" x="435" y="256" text-anchor="middle">no tools · reads the list</text>
+      <path class="dg-line a" d="M195,146 L140,196" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><path class="dg-line a" d="M165,200 L220,150" stroke-dasharray="6 5" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M365,146 L420,196" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><path class="dg-line a" d="M395,200 L340,150" stroke-dasharray="6 5" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M240,225 L316,225" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><path class="dg-line a" d="M320,252 L244,252" stroke-dasharray="6 5" marker-end="url(#ah-a)"/>
+      <path class="dg-line" d="M435,276 L435,326" stroke-dasharray="6 5" marker-end="url(#ah)"/>
+      <rect class="dg-box dark" x="370" y="330" width="130" height="40" rx="20"/><text class="dg-t w" x="435" y="356" text-anchor="middle">END</text>
+      <text class="dg-t s" x="425" y="306" text-anchor="end">“[[[[FINAL ANSWER]]]]”</text>
+      <text class="dg-t s" x="225" y="392" text-anchor="middle">each box is a create_agent — a graph as a node</text>
+    </svg>
+      <div class="card tight f" data-step="2"><div class="kicker">The agent picks, code follows</div><p>Every prompt lists the team. Every reply ends with one line: <code>NEXT: coder</code>. One router reads it for all three.</p></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="code-title">06_agents/1_collaboration/main.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@1-1 7@1-1 9-14@2-2 17-19@3"><code>builder.add_node("researcher", researcher_agent)  # create_agent(..., name="researcher")
+builder.add_node("coder", coder_agent)
+builder.add_node("reviewer", reviewer_agent)
+
+def decide_next_agent(state: State) -> Literal[...]:
+    last_message = state["messages"][-1]
+    speaker = last_message.name             # set by create_agent(name=...)
+    text = last_message.text
+    if speaker == "reviewer" and FINAL_ANSWER in text:
+        return END
+    picks = re.findall(r"NEXT:\s*\**\s*(researcher|coder|reviewer)", text, re.I)
+    if picks and picks[-1].lower() != speaker:
+        return picks[-1].lower()
+    return default_next[speaker]            # no NEXT line: the usual order
+
+builder.add_edge(START, "researcher")
+builder.add_conditional_edges("researcher", decide_next_agent, ["coder", "reviewer"])
+builder.add_conditional_edges("coder", decide_next_agent, ["researcher", "reviewer"])
+builder.add_conditional_edges("reviewer", decide_next_agent, ["researcher", "coder", END])</code></pre>
+      <div class="callout warn f" data-step="3"><span class="lbl">Careful</span>Only the reviewer has an edge to <code>END</code>. Three agents loop easily — coder ↔ reviewer — so <code>main.py</code> sets <code>recursion_limit: 30</code>.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The task: find a recent arXiv paper on reinforcement learning, summarize it, and write a Python script for its main algorithm. Research, code, review.</li>
+      <li>Step 1: three <code>create_agent</code> agents added as nodes — the same trick as the subgraph in section 03. <code>name=</code> puts the agent’s name on every message it writes: teammates see who said what, and the router knows whose turn just ended.</li>
+      <li>Step 2: who picks the next agent? With two agents there is one answer — the other one. With three, the agent must pick. Code only reads the word the model wrote. No <code>NEXT:</code> line, or the agent’s own name → the usual order: researcher → coder → reviewer → coder.</li>
+      <li>Step 3: the list in <code>add_conditional_edges</code> is every place an agent can send the work, and it draws <code>graph.png</code>. The limit of 30 counts the team turns, and each agent’s own model and tool steps.</li>
+      <li>Real runs, 2026-10-30: most went straight, researcher → coder → reviewer → END. One went coder → researcher → reviewer. In one early run the coder “ran” only <code>print('skipping')</code> and the reviewer approved it — so the reviewer prompt now says: trust the tool output, not the coder.</li>
+      <li>The run streams with <code>subgraphs=True</code>: each line carries the agent’s name, and the team graph prints <code>🔁 coder is done → next: reviewer</code>.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Agent as a tool">
+  <header class="hd"><div class="eyebrow">06 · Many agents · 2_agent_as_tool</div><h2 class="title">An agent as a tool: <span class="hl">no graph</span> needed</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div>
+      <div class="code-title">06_agents/2_agent_as_tool/main.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-5@1-1 6@2-2 7-9@3-3 10@4-4 12-15@5"><code>@tool(
+    "research_assistant",
+    description="Use this tool when you need to search for current "
+    "information on the web, look up facts, find recent news ...",
+)
+async def call_research_agent(query: str) -> str:
+    result = await research_agent.ainvoke(
+        {"messages": [{"role": "user", "content": query}]}
+    )
+    return result["messages"][-1].content
+
+controller = create_agent(
+    llm,
+    tools=[call_research_agent, call_calculator_agent],
+    system_prompt="You are an intelligent assistant that coordinates ...")</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">1 · name + description</div><p>What the controller knows about the sub-agent — so, <b>when</b> it calls it.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">2 · the input</div><p>One string. The sub-agent does <b>not</b> see the conversation.</p></div>
+      <div class="card tight f" data-step="4"><div class="kicker">3 · the output</div><p>Only the last message. The sub-agent’s tool calls stay inside it.</p></div>
+      <div class="callout f" data-step="5"><span class="lbl">Plain LangChain</span><code>StateGraph</code> appears <b>0 times</b> in this file. The graphs are inside each <code>create_agent</code>.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The controller has two tools. Each tool is a small function that runs a whole agent: a research agent with Tavily, and a calculator agent with a safe <code>calculate</code> tool.</li>
+      <li>The README names four places to control: the name, the description, the input, the output. Steps 1 to 4 show each one.</li>
+      <li>Step 2: a clean context is a feature. The research agent gets one clear question, not a long chat.</li>
+      <li>Step 5: this pattern needs only LangChain. It is here because it is the simplest multi-agent shape — compare it with the three graph patterns.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 8 collaboration + agent as tool">
+  <header class="hd"><div class="eyebrow">Code stop 8 / 10 · 06 · Many agents · collaboration · agent as a tool</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">2_langgraph/</span>06_agents/1_collaboration · 2_agent_as_tool</code><span class="stop-meta"><span class="stop-chip">OpenAI + Tavily · Python MCP</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folders</div><pre class="stop-tree"><span class="d">06_agents/</span>
+├── <span class="d">1_collaboration/</span>
+│   └── <span class="go">main.py</span>    <span class="c">3 agents as nodes · one router · subgraphs=True</span>
+└── <span class="d">2_agent_as_tool/</span>
+    ├── <span class="go">main.py</span>    <span class="c">controller + 2 sub-agents as tools</span>
+    └── README.md  <span class="c">the pattern · 4 control points</span></pre>
+        <div class="callout warn mt-s"><span class="lbl">Before</span><code>1_collaboration</code> needs a Python code-interpreter MCP server on <code>:8056</code> — <code>Version_2/2_MCP/10_MY_Code_interpreter/2_local/http</code>.</div></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>1_collaboration</code> — <code>get_research_mcp_tools()</code>: two MCP servers in one <code>ClientGroup</code>.</li><li>The shared <code>TEAM</code> text with its <code>NEXT:</code> line, then the one router <code>decide_next_agent</code>.</li><li>Run it; read the stream: <code>🔁 coder is done → next: reviewer</code> …</li><li><code>2_agent_as_tool</code> — the two <code>@tool</code> wrappers, then the three demos in <code>main()</code>.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>06_agents/1_collaboration · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">🔷 [researcher] 🔧 arxiv_search_papers  <span class="c">&lt;args&gt;</span>
+🔁 researcher is done → next: coder
+🔷 [coder] 🔧 execute_python  <span class="c">&lt;code&gt;</span>
+🔁 coder is done → next: reviewer
+🔁 reviewer is done → next: __end__
+<span class="hi">🏁 FINAL ANSWER ...</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The code interpreter server is not in Version_3. Start the Version_2 server first, in its own terminal.</li>
+      <li>The tool names in the stream depend on the arXiv MCP server version. With two or more servers in one config, fastmcp names each tool <code>{server}_{tool}</code> — so the stream shows <code>arxiv_search_papers</code>.</li>
+      <li><code>2_agent_as_tool</code> needs only OpenAI and Tavily keys.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Supervisor">
+  <header class="hd"><div class="eyebrow">06 · Many agents · 3_supervision</div><h2 class="title">A supervisor <span class="hl">must</span> pick — even “finish”</h2><div class="rule"></div></header>
+  <div class="body grid-4-6">
+    <svg viewBox="0 0 560 420" width="560" height="420" aria-label="START, supervisor; supervisor picks researcher or coder, they report back; finish ends">
+      <rect class="dg-box dark" x="155" y="0" width="130" height="40" rx="20"/><text class="dg-t w" x="220" y="26" text-anchor="middle">START</text>
+      <path class="dg-line" d="M220,40 L220,86" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="100" y="90" width="240" height="80" rx="14"/><text class="dg-t l" x="220" y="124" text-anchor="middle">supervisor</text><text class="dg-t s" x="220" y="148" text-anchor="middle">model · a forced tool call</text>
+      <path class="dg-line a" d="M340,130 L416,130" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><rect class="dg-box dark" x="420" y="110" width="110" height="40" rx="20"/><text class="dg-t w" x="475" y="136" text-anchor="middle">END</text><text class="dg-t s" x="378" y="118" text-anchor="middle" style="fill:#5B4FE0">finish</text>
+      <rect class="dg-box accent" x="0" y="290" width="220" height="80" rx="14"/><text class="dg-t l" x="110" y="324" text-anchor="middle">researcher</text><text class="dg-t s" x="110" y="348" text-anchor="middle">Tavily · arXiv</text>
+      <rect class="dg-box accent" x="250" y="290" width="220" height="80" rx="14"/><text class="dg-t l" x="360" y="324" text-anchor="middle">coder</text><text class="dg-t s" x="360" y="348" text-anchor="middle">Python MCP</text>
+      <path class="dg-line a" d="M170,170 L95,286" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><path class="dg-line" d="M135,290 L205,174" marker-end="url(#ah)"/>
+      <path class="dg-line a" d="M270,170 L345,286" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><path class="dg-line" d="M305,290 L240,174" marker-end="url(#ah)"/>
+      <text class="dg-t s" x="0" y="408">dashed = the supervisor picks · solid = back to the supervisor</text>
+    </svg>
+    <div class="col" style="gap:12px">
+      <div class="code-title">supervisor.py + graph.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@1-1 4-5@2-2 7-12@3"><code>tools = [transfer_to_researcher,  # @tool: "Ask the researcher for help."
+         transfer_to_coder,       # @tool: "Ask the coder for help."
+         finish]                  # @tool: "The user's request is fully done."
+# tool_choice="required" forces a tool call - so "we are done" must be a tool too
+llm_with_tools = llm.bind_tools(tools, tool_choice="required")
+
+def SupervisorNode(state: MyState):
+    all_messages = [system_message] + state["messages"] + [routing_question]
+    result = llm_with_tools.invoke(all_messages)
+    tool_name = result.tool_calls[0]["name"]
+    ...                                   # transfer_to_coder → "coder"
+    return {"next": next_agent}           # a key, not a message</code></pre>
+      <div class="card tight f" data-step="3"><div class="kicker">Tools as a menu</div><p>The model “answers” by picking a tool. The node turns the pick into <code>state["next"]</code>; the router reads it — like <code>3_if</code>.</p></div>
+      <div class="card tight f" data-step="4"><div class="kicker">Workers report back</div><p>A worker adds only its <b>last message</b> to the shared list. The supervisor sees results, not tool noise.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The supervisor is a model with three tools that do nothing. The tools are only a menu: researcher, coder, finish.</li>
+      <li>Step 2: <code>tool_choice="required"</code> makes the pick reliable — the model cannot answer in free text. But then it can never stop on its own, so “finish” must be on the menu. The comment in the code says exactly that.</li>
+      <li>Step 3: the routing question goes <b>after</b> the conversation — “Given the conversation above, who should act next?”. The order of messages matters to the model.</li>
+      <li>Step 4: <code>ResearcherNode</code> runs the agent on the whole state, but returns only the last message. That keeps the supervisor’s context small.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Supervisor vs agent as a tool">
+  <header class="hd"><div class="eyebrow">06 · Many agents · 3_supervision vs 2_agent_as_tool</div><h2 class="title">A supervisor routes. A controller <span class="hl">delegates</span>.</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th style="width:26%"></th><th>3 · supervisor</th><th>2 · agent as a tool</th></tr></thead>
+      <tbody>
+        <tr class="f"><td>The boss decides</td><td><b>who</b> works next</td><td><b>who</b> works — and <b>on what</b></td></tr>
+        <tr class="f"><td>The worker sees</td><td>the user request + every earlier worker’s reply</td><td>one string: the <code>query</code></td></tr>
+        <tr class="f"><td>Workers per turn</td><td>one: <code>result.tool_calls[0]</code></td><td>many tool calls, at the same time</td></tr>
+        <tr class="f"><td>The routing lives in</td><td>your code — a model inside it is your choice</td><td>the model — nothing else</td></tr>
+        <tr class="f"><td>Force an order or a check</td><td>yes: an edge, a rule, a person</td><td>no: only prompts and tool descriptions</td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:12px">
+      <div class="code-title">3_supervision · the boss’s call</div>
+<pre class="code xs" data-lang="py"><code>transfer_to_coder()        # no arguments
+# → {"next": "coder"}: a name, no task</code></pre>
+      <div class="code-title">2_agent_as_tool · the boss’s call</div>
+<pre class="code xs" data-lang="py"><code>research_assistant(
+    query="current price of Bitcoin")
+# → the model writes the task</code></pre>
+      <div class="callout f"><span class="lbl">So</span>No task text means the worker must read the <b>whole list</b> to find its part. Rows 1 and 2 belong together.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Two patterns, one boss each. The difference is <b>what</b> the boss decides.</li>
+      <li>Step 1: look at the menu in <code>supervisor.py</code>. <code>transfer_to_researcher()</code> takes no arguments. The supervisor can say <b>who</b>, never <b>what</b>. The controller fills <code>query</code> — a tool argument, so the model writes the task.</li>
+      <li>Step 2: because the supervisor gives no task, the worker gets the shared list and finds its part there: <code>researcher_agent.ainvoke(state)</code>. It sees the user request and the last message of each earlier worker. It does not see the routing calls: <code>SupervisorNode</code> writes only <code>next</code>. The controller’s worker starts on a clean list with one message.</li>
+      <li>Step 3: <code>SupervisorNode</code> reads <code>result.tool_calls[0]</code>. If the model picks two workers, only the first counts. A graph can run nodes in parallel (section 02), but you must draw it. The controller can call both tools in one turn, and the tool node runs them at the same time.</li>
+      <li>Step 4: the supervisor is a node you wrote. Here it asks a model. It can also be rules, a model plus a rule (“the coder only after the researcher”), or a person with <code>interrupt()</code>. In agent as a tool, the model is the router — you steer it only with words.</li>
+      <li><kbd>→</kbd> Remember pattern 2. The Deep Agents <code>task</code> tool is this pattern — not a supervisor.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 9 supervisor">
+  <header class="hd"><div class="eyebrow">Code stop 9 / 10 · 06 · Many agents · supervisor</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">2_langgraph/</span>06_agents/3_supervision</code><span class="stop-meta"><span class="stop-chip">OpenAI + Tavily · Python MCP</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">3_supervision/</span>
+├── <span class="go">supervisor.py</span>       <span class="c">3 menu tools · tool_choice="required"</span>
+├── <span class="go">graph.py</span>            <span class="c">MyState · 3 nodes · the router</span>
+├── agent_researcher.py <span class="c">create_agent · Tavily + arXiv</span>
+├── agent_coder.py      <span class="c">create_agent · Python MCP :8056</span>
+└── <span class="go">main.py</span>             <span class="c">the edges · the run</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>supervisor.py</code> — the menu, the forced choice, the routing question.</li><li><code>graph.py</code> — <code>SupervisorNode</code> writes <code>next</code>; workers return their last message.</li><li><code>main.py</code> — every worker has an edge back to the supervisor.</li><li>Run it. Count how often the supervisor runs before <code>finish</code>.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>06_agents/3_supervision · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">----- Supervisor Node -----
+----- Supervisor Router 2 -----
+<span class="hi">'researcher'</span>
+----- Researcher Node -----
+----- Supervisor Node -----   <span class="c">… until 'finish' → '__end__'</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Same prerequisites as code stop 8: the Python MCP server on <code>:8056</code> for the coder.</li>
+      <li>The worker agents are created again on each visit (<code>await create_researcher_agent()</code> inside the node). Ask: what does that cost, and where would you create them once?</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Swarm">
+  <header class="hd"><div class="eyebrow">06 · Many agents · 4a_swarm · 4b_swarm</div><h2 class="title">A swarm: the handoff is a tool that returns <span class="hl">Command</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:12px">
+      <div class="code-title">4b_swarm/handoff.py · by hand</div>
+<pre class="code xs" data-lang="py" data-lines="1-5@1-1 6-7@2-2 8-10@3-3 11-12@4"><code>@tool
+def transfer_to_coder(
+    state: Annotated[AgentState, InjectedState],
+    tool_call_id: Annotated[str, InjectedToolCallId],
+) -> Command:
+    tool_message = ToolMessage(content="Transferred to coder",
+                               tool_call_id=tool_call_id)
+    return Command(
+        goto="coder",
+        graph=Command.PARENT,
+        update={"messages": [*state["messages"], tool_message],
+                "active_agent": "coder"})</code></pre>
+      <div class="code-title">4a_swarm · the same with langgraph-swarm</div>
+<pre class="code xs" data-lang="py"><code>transfer_to_billing = create_handoff_tool(agent_name="billing_agent", description="...")
+workflow = create_swarm([triage_agent, billing_agent, technical_agent],
+                        default_active_agent="triage_agent")
+app = workflow.compile(checkpointer=MemorySaver())</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <svg viewBox="0 0 520 320" width="100%" aria-label="START routes to the active agent; researcher and coder hand off to summarizer and back">
+        <rect class="dg-box accent" x="0" y="0" width="200" height="70" rx="14"/><text class="dg-t" x="100" y="41" text-anchor="middle">researcher</text>
+        <rect class="dg-box accent" x="320" y="0" width="200" height="70" rx="14"/><text class="dg-t" x="420" y="41" text-anchor="middle">coder</text>
+        <rect class="dg-box accent" x="160" y="240" width="200" height="70" rx="14"/><text class="dg-t" x="260" y="281" text-anchor="middle">summarizer</text>
+        <rect class="dg-box dark" x="205" y="120" width="110" height="40" rx="20"/><text class="dg-t w" x="260" y="146" text-anchor="middle">START</text>
+        <path class="dg-line" d="M225,120 L164,74" stroke-dasharray="4 5" marker-end="url(#ah)"/><path class="dg-line" d="M295,120 L356,74" stroke-dasharray="4 5" marker-end="url(#ah)"/><path class="dg-line" d="M260,160 L260,236" stroke-dasharray="4 5" marker-end="url(#ah)"/>
+        <path class="dg-line o" d="M80,70 L186,236" marker-end="url(#ah-o)"/><path class="dg-line o" d="M170,240 L50,74" marker-end="url(#ah-o)"/>
+        <path class="dg-line o" d="M440,70 L334,236" marker-end="url(#ah-o)"/><path class="dg-line o" d="M350,240 L470,74" marker-end="url(#ah-o)"/>
+      </svg>
+      <div class="small"><span style="color:var(--c-low);font-weight:700">orange</span> = a handoff tool · dashed = START → <code>active_agent</code></div>
+      <div class="card tight f" data-step="2"><div class="kicker">goto + PARENT</div><p>The tool runs <b>inside</b> the agent’s graph, but jumps in the <b>parent</b> graph.</p></div>
+      <div class="card tight f" data-step="4"><div class="kicker">active_agent</div><p>Saved in the state. With a checkpointer, the next message goes straight to that agent.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>A swarm has no boss. Each agent has handoff tools. The model picks one when the topic belongs to someone else.</li>
+      <li>Step 1: <code>InjectedState</code> and <code>InjectedToolCallId</code> are hidden from the model. LangGraph fills them in.</li>
+      <li>Step 2: the tool returns a <code>Command</code>, not a string. <code>graph=Command.PARENT</code> means: do not jump inside the agent — jump in the graph that holds the agents.</li>
+      <li>Step 3: the update copies the messages and adds the <code>ToolMessage</code>, so the tool call is answered and the next agent sees the whole chat.</li>
+      <li>Step 4: <code>active_agent</code> is the memory of who has the customer. The START router reads it.</li>
+      <li>4a does all this in three calls with the <code>langgraph-swarm</code> package. 4b shows what those calls build.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Six swarms">
+  <header class="hd"><div class="eyebrow">06 · Many agents · 4a_swarm</div><h2 class="title">Six swarms, <span class="hl">six shapes</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>File</th><th>The shape</th><th>Agents</th></tr></thead>
+      <tbody>
+        <tr><td><code>01_customer_support_triage.py</code></td><td>full mesh</td><td>Triage ⇄ Billing ⇄ Technical ⇄ Triage · each to each</td></tr>
+        <tr><td><code>02_travel_planning.py</code></td><td>peer to peer</td><td>Flight ⇄ Hotel · no hub</td></tr>
+        <tr><td><code>03_content_pipeline.py</code></td><td>a pipeline</td><td>Researcher → Writer → Editor</td></tr>
+        <tr><td><code>04_personal_finance.py</code></td><td>a pair of specialists</td><td>Budget ⇄ Investment · own tools each</td></tr>
+        <tr><td><code>05_quiz_game.py</code></td><td>shared custom state</td><td>QuizMaster ⇄ ScoreKeeper · <code>score</code>, <code>questions_asked</code></td></tr>
+        <tr><td><code>06_code_review.py</code></td><td>feedback loops</td><td>Coder → Reviewer → Tester · back on a fail</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn mt-m f"><span class="lbl">05 · a reducer trap</span>“No adding reducer here: an agent returns its WHOLE state to the swarm, so a reducer that adds would count every point twice.” — the comment in <code>05_quiz_game.py</code>. Section 02, in real life.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>All six use the same two calls: <code>create_handoff_tool</code> and <code>create_swarm</code>. Only the handoff tools each agent gets change the shape.</li>
+      <li>03 shows that a swarm can be a pipeline too — but then a <code>StateGraph</code> with fixed edges is cheaper: no model has to decide to hand off.</li>
+      <li><kbd>→</kbd> 05 is the one to read slowly. The tools read the state through <code>runtime: ToolRuntime</code> and write it with <code>Command(update=…)</code>. The reducer comment connects back to section 02.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 10 swarm">
+  <header class="hd"><div class="eyebrow">Code stop 10 / 10 · 06 · Many agents · swarm</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">2_langgraph/</span>06_agents/4a_swarm · 4b_swarm</code><span class="stop-meta"><span class="stop-chip">OpenAI key · 4b also Tavily + :8056</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folders</div><pre class="stop-tree"><span class="d">06_agents/</span>
+├── <span class="d">4a_swarm/</span>               <span class="c">langgraph-swarm</span>
+│   ├── <span class="go">01_customer_support_triage.py</span>
+│   ├── 02 … 04
+│   ├── <span class="go">05_quiz_game.py</span>     <span class="c">custom state</span>
+│   └── 06_code_review.py
+└── <span class="d">4b_swarm/</span>               <span class="c">the same, by hand</span>
+    ├── <span class="go">handoff.py</span>          <span class="c">3 Command tools</span>
+    ├── <span class="go">graph.py</span>            <span class="c">SwarmState · START router</span>
+    └── main.py · agent_*.py</pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>4a/01</code> — three handoff tools, <code>create_swarm</code>, a checkpointer.</li><li>Run it: ask about an invoice, then about a bug. Watch the active agent change.</li><li><code>4b/handoff.py</code> + <code>graph.py</code> — what <code>create_swarm</code> builds.</li><li><code>4a/05_quiz_game.py</code> — <code>QuizState</code>, <code>ToolRuntime</code>, the reducer comment.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>06_agents/4a_swarm</span></div>
+<pre><span class="cmd">uv run 01_customer_support_triage.py</span><span class="cmd">uv run 05_quiz_game.py</span><span class="out"><span class="c">each script streams its own scripted conversation</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li><code>4a_swarm</code> needs only the OpenAI key. Its README still says “TBD” — the slide and the docstrings at the top of each file are the explanation for now.</li>
+      <li><code>4b_swarm</code> uses the same researcher and coder as the supervisor example, so it needs Tavily and the Python MCP server on <code>:8056</code>.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Which pattern?">
+  <header class="hd"><div class="eyebrow">06 · Many agents · compare</div><h2 class="title">Which pattern? <span class="hl">Two questions</span> decide</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th style="width:20%"></th><th>1 · collaboration</th><th>2 · agent as a tool</th><th>3 · supervisor</th><th>4 · swarm</th></tr></thead>
+      <tbody>
+        <tr><td>Who picks the next agent</td><td>the agent, in a <code>NEXT:</code> line — code reads it</td><td>the controller model</td><td>your supervisor node — here a model, with a forced tool call</td><td>the active agent — a handoff tool</td></tr>
+        <tr class="f"><td>What the next agent sees</td><td>the whole message list</td><td>one query string</td><td>the whole list; workers add only their result</td><td>the whole list</td></tr>
+        <tr class="f"><td>Who answers the user</td><td>the reviewer</td><td>the controller</td><td>the last worker</td><td>the active agent</td></tr>
+        <tr class="f"><td>Needs a <code>StateGraph</code></td><td>yes</td><td><b>no</b></td><td>yes</td><td>yes — or <code>create_swarm</code></td></tr>
+        <tr class="f"><td>Good for</td><td>a few peers that check each other</td><td>clear sub-tasks, small context</td><td>many workers, one plan</td><td>a chat that moves between teams</td></tr>
+      </tbody>
+    </table>
+    <div class="callout mt-m f"><span class="lbl">Start simple</span>Try <b>agent as a tool</b> first — it is plain LangChain. Move to a graph when a model must not own the routing, or when the user must stay with one agent.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Row 1 is about control. Row 2 is about context — and context is cost and quality.</li>
+      <li>The supervisor sees the whole list, but the workers keep it short: they add only their final message.</li>
+      <li><kbd>→</kbd> The same advice as section 01, one level up: start with the simple LangChain shape; draw a graph when you need control.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 07 WRAP-UP -->
+
+<section class="slide divider" data-section="07 · Wrap-up" data-min="6" data-title="07 · Wrap-up">
+  <div class="num">07</div>
+  <h2>Wrap-up</h2>
+  <p class="sub">Every building block and where it lives, the things that bite, and one exercise per section.</p>
+  <div class="meta"><span class="chip time">≈ 6 min</span><span class="chip">theory only · no code</span></div>
+  <aside class="notes"><p>Go back to the question from the start: who picks the next step? Ask the room to answer it for each folder.</p></aside>
+</section>
+
+<section class="slide" data-title="The building blocks, folder by folder">
+  <header class="hd"><div class="eyebrow">07 · Wrap-up · the map</div><h2 class="title">Ten building blocks, <span class="hl">folder by folder</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>Building block</th><th>The call</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td>State + a reducer</td><td><code>Annotated[list, operator.add]</code> · <code>add_messages</code></td><td>00_basics · 03_chat</td></tr>
+        <tr><td>Parallel nodes</td><td>two <code>add_edge</code> out of one node</td><td>00/2_parallel · 01/5_subgraph</td></tr>
+        <tr><td>A conditional edge</td><td><code>add_conditional_edges(node, fn)</code></td><td>00/3_if · 05_agent · 06_agents</td></tr>
+        <tr><td>A loop with a bound</td><td>an edge back + <code>recursion_limit</code></td><td>00/4_loop · 05_agent</td></tr>
+        <tr><td>A model, a tool, a DB in a node</td><td>a node is a function</td><td>01/1_llm_call · 2_multiple · 3_rag</td></tr>
+        <tr><td>A person</td><td><code>interrupt()</code> + <code>Command(resume=…)</code> + a checkpointer</td><td>01/4_human</td></tr>
+        <tr><td>The node picks the next node</td><td><code>Command(goto=…)</code> · <code>graph=Command.PARENT</code></td><td>01/4_human · 06/4b_swarm</td></tr>
+        <tr><td>A graph as a node</td><td><code>add_node("rag", my_subgraph)</code> · an agent as a node</td><td>01/5_subgraph · 06_agents</td></tr>
+        <tr><td>The agent loop</td><td><code>ToolNode</code> · <code>create_agent</code></td><td>05_agent</td></tr>
+        <tr><td>Many agents</td><td>as nodes · as tools · a supervisor · handoffs</td><td>06_agents</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One row per idea. The right column says where to look again.</li>
+      <li>Read the “call” column out loud: it is almost the whole LangGraph API that you need day to day.</li>
+      <li>The practical lesson adds two more: <code>Send</code> for one branch per item, and <code>RetryPolicy</code>.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What bites">
+  <header class="hd"><div class="eyebrow">07 · Wrap-up · lessons learned</div><h2 class="title">Eight things that <span class="hl">bite</span></h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:14px 24px">
+    <div class="card tight f"><div class="kicker bad">1 · Two writes, one step</div><p>Parallel nodes write one key with no reducer → <code>InvalidUpdateError</code>. <span class="tag grey">real run</span></p></div>
+    <div class="card tight f"><div class="kicker bad">2 · The last write wins</div><p>No reducer: four nodes wrote <code>data</code>, only <code>D</code> was left. <span class="tag grey">real run</span></p></div>
+    <div class="card tight f"><div class="kicker bad">3 · A loop with no exit</div><p>Runs up to <b>10,007</b> steps by default (langgraph 1.2.8). Set <code>recursion_limit</code>. <span class="tag grey">real run</span></p></div>
+    <div class="card tight f"><div class="kicker bad">4 · The resume replays the node</div><p>Code before <code>interrupt()</code> runs twice. Side effects go after it.</p></div>
+    <div class="card tight f"><div class="kicker warn">5 · A forced choice needs “finish”</div><p><code>tool_choice="required"</code> → add a <code>finish</code> tool, or the supervisor never stops.</p></div>
+    <div class="card tight f"><div class="kicker warn">6 · A text marker as a stop sign</div><p>If the reviewer never writes <code>[[[[FINAL ANSWER]]]]</code>, the agents talk to the limit.</p></div>
+    <div class="card tight f"><div class="kicker warn">7 · MCP tools are async</div><p>An <code>async</code> node and <code>await graph.ainvoke(...)</code>.</p></div>
+    <div class="card tight f"><div class="kicker warn">8 · No checkpointer, no memory</div><p>Every <code>invoke</code> starts empty. Add a checkpointer + <code>thread_id</code>.</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Red: the four mechanics of LangGraph itself. The first three are real runs of <code>00_basics</code> from 2026-10-30. The fourth is the rule from <code>4_human</code>.</li>
+      <li>Orange: four from the examples with models. Each one is a comment or a design choice in the lesson code.</li>
+      <li>None of them needs a prompt fix. They are all graph fixes: a reducer, a limit, a node, an edge, a checkpointer.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Your turn">
+  <header class="hd"><div class="eyebrow">07 · Wrap-up · exercises</div><h2 class="title">Your turn: <span class="hl">one change</span> per section</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid3" style="gap:18px 24px">
+      <div class="card accent-top f"><div class="kicker">02 · 00_basics</div><h3>A third branch</h3><p>Add node <code>e</code> next to b and c in <code>2_parallel</code>. Say what d prints <b>before</b> you run it.</p></div>
+      <div class="card accent-top f"><div class="kicker">03 · 01_simple/3_rag</div><h3>A check without a model</h3><p>After <code>calldb</code>: no documents → answer “I don’t know” with a conditional edge, skip the model.</p></div>
+      <div class="card accent-top f"><div class="kicker">04 · 03_chat</div><h3>Memory in the graph</h3><p>Give <code>0_basics</code> an <code>InMemorySaver</code> + <code>thread_id</code>. The UI sends only the new line.</p></div>
+    </div>
+    <div class="grid2 mt-m" style="gap:18px 24px">
+      <div class="card accent-top f"><div class="kicker">05 · 05_agent</div><h3>A bound and a tool</h3><p>Add <code>recursion_limit</code> and a third tool to <code>0_react_manual</code>. Which lines change?</p></div>
+      <div class="card accent-top f"><div class="kicker">06 · 06_agents/3_supervision</div><h3>A third worker</h3><p>Add a <code>summarizer</code>. Count the places you touch: menu tool, node, edge back, router map.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Each exercise is small: one node, one edge, or one setting.</li>
+      <li>Exercise 1: predicting first is the point. If the prediction is wrong, the reducer slide was not clear yet.</li>
+      <li>Exercise 3 is the row 3 of the chat table — the right way to keep history.</li>
+      <li>Exercise 5: the answer is four places. That is the price of a supervisor: every new worker touches the menu and the map.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 08 THE LIMITS OF A GRAPH -->
+
+<section class="slide divider" data-section="08 · The limits of a graph" data-min="8" data-title="08 · The limits of a graph">
+  <div class="num">08</div>
+  <h2>The limits of a graph</h2>
+  <p class="sub">A graph gives the control flow back to you. On a long, open task that is also the problem: every plan, note and helper is yours to build. Here the next deck starts.</p>
+  <div class="meta"><span class="chip time">≈ 8 min</span><span class="chip">theory · the bridge to Deep Agents</span><span class="chip">no code stop</span></div>
+  <aside class="notes"><p>Same pattern as the end of the LangChain deck: the limits come from our own lesson code, and the next deck starts by answering them.</p></aside>
+</section>
+
+<section class="slide" data-title="The runtime is ready, the harness is not">
+  <header class="hd"><div class="eyebrow">08 · The limits · long tasks</div><h2 class="title">The runtime is ready for long runs — <span class="hl">the harness is not</span></h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:28px">
+    <div class="card fast">
+      <div class="kicker fast">LangGraph gives you · the runtime</div>
+      <ul><li>checkpoints: stop, crash, resume days later</li><li><code>interrupt()</code>: a person in any step</li><li>streaming, a thread per conversation</li></ul>
+      <div class="src mt-s">“for building, managing, and deploying long-running, stateful agents.” — <a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">langgraph/overview</a></div>
+    </div>
+    <div class="card low f">
+      <div class="kicker low">A long, open task also needs · the harness</div>
+      <ul><li>a <b>plan</b> the agent writes and ticks off</li><li>a place for <b>notes and big results</b>, outside the messages</li><li><b>helpers</b> with their own context, that <b>share the files</b></li><li><b>instructions on demand</b>, not all in one prompt</li><li>a <b>summary</b> when the history gets too long</li></ul>
+      <div class="src mt-s">In LangGraph you build each one by hand: a state key, a node, an edge.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Be fair to LangGraph: long runs are its strength. The docs call it a runtime for “long-running, stateful agents”, and the checkpoints from section 03 prove it.</li>
+      <li><kbd>→</kbd> The gap is not the runtime. It is the “harness” — the word from the LangChain docs: everything around the loop. A long task with unknown steps needs these five parts, and a graph gives you none of them ready-made.</li>
+      <li>Example: “research MCP and write a report with sources”. You cannot draw these steps on a whiteboard before you start.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Five limits of a graph">
+  <header class="hd"><div class="eyebrow">08 · The limits · evidence</div><h2 class="title">Five limits on a long task — <span class="hl">seen in our code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>A long task needs</th><th>A graph gives you</th><th>Seen in this chapter</th></tr></thead>
+      <tbody>
+        <tr class="f"><td>1 · steps nobody knows yet</td><td>the steps you drew</td><td>the whiteboard test (section 01) fails → back to one agent loop</td></tr>
+        <tr class="f"><td>2 · a plan</td><td>no plan in the state</td><td>the supervisor decides from the whole history, every turn</td></tr>
+        <tr class="f"><td>3 · a small context</td><td>every message stays</td><td><code>[system_message] + state["messages"] + [routing_question]</code> · <code>3_supervision/graph.py</code></td></tr>
+        <tr class="f"><td>4 · instructions on demand</td><td>every rule in the prompt, on every turn</td><td><code>system_prompt="""You are a research specialist … 1. … 2. … 3. …"""</code> — fixed, sent with every call · <code>2_agent_as_tool</code></td></tr>
+        <tr class="f"><td>5 · helpers with a harness</td><td>a bare <code>create_agent</code> · one string back</td><td>no file tools, no summary · <code>return result["messages"][-1].content</code> · one <code>@tool</code> wrapper per helper · <code>2_agent_as_tool</code></td></tr>
+      </tbody>
+    </table>
+    <div class="callout mt-m f"><span class="lbl">One reason</span>In a graph <b>you own the control flow — and every piece of plumbing</b>. Good for a process you know. Heavy for a task you do not.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Row 1: a graph is only as good as your drawing. An open research task has no drawing.</li>
+      <li>Row 2: nothing in our graphs says “3 of 5 steps are done”. The supervisor re-reads everything and guesses.</li>
+      <li>Row 3: the exact line from <code>3_supervision/graph.py</code>. The supervisor prompt grows with every turn. A long task fills the context window.</li>
+      <li>Row 4: a long task needs many how-tos — a report format, a citation rule, a database guide. In our code each one sits in a fixed <code>system_prompt</code>, so every turn pays for every rule, even when the step does not need it. <code>dynamic_prompt</code> from LangChain lesson 14 can swap parts — but you write that logic by hand.</li>
+      <li>Row 5 uses the best pattern for helpers, <code>2_agent_as_tool</code> — not the supervisor. It already gives each helper its own context: a fresh list with one message.</li>
+      <li>Row 5, what it lacks: the helper is a plain <code>create_agent</code>. No file tools for notes, no summary when its own list grows. The only way back is one string, so a long report lands in the controller’s messages, and row 3 gets worse. And you write one <code>@tool</code> wrapper per helper.</li>
+      <li>The supervisor is weaker here: the worker gets the whole history, and a new worker costs four edits — exercise 5.</li>
+      <li><kbd>→</kbd> The common reason, the mirror of the LangChain deck: there the model owned the flow, here you own all of it.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="Bring the harness">
+  <blockquote>A graph: you own the control flow<br>— and all the plumbing. Next chapter:<br><em>a harness for long tasks.</em></blockquote>
+  <p class="by">The bridge from 2_langgraph to 3_deepagents</p>
+  <aside class="notes">
+    <ul>
+      <li>Pause here. LangChain: the model owned the flow. LangGraph: you own it. Deep Agents: the model plans the flow again — but inside a harness that keeps it on track.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Next: Deep Agents">
+  <header class="hd"><div class="eyebrow">08 · The limits · next</div><h2 class="title">Next: <span class="hl">Deep Agents</span> answers each limit</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th>Limit</th><th>The Deep Agents answer</th><th>Lesson</th></tr></thead>
+      <tbody>
+        <tr class="f"><td>1 · unknown steps</td><td>the agent writes its own plan: <code>write_todos</code></td><td>01_basics</td></tr>
+        <tr class="f"><td>2 · a plan</td><td>the to-do list lives in the state: <code>result["todos"]</code></td><td>01_basics</td></tr>
+        <tr class="f"><td>3 · a small context</td><td>files for notes · big tool results go to files · a summary</td><td>04_backends</td></tr>
+        <tr class="f"><td>4 · instructions on demand</td><td>skills: one line per skill in the prompt · <code>SKILL.md</code> is read only when needed</td><td>05_skills</td></tr>
+        <tr class="f"><td>5 · a bare helper</td><td>file tools and a summary in every sub-agent · shared files: <code>/report.md</code>, not one long string · a new one is a dict</td><td>07_subagents · 04_backends</td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:14px">
+      <div class="card f"><div class="kicker">Built on today</div><p><code>create_deep_agent(...)</code> ends with <code>return create_agent(...)</code> — a LangGraph graph. Checkpoints, <code>interrupt</code>, streaming: all still here.</p><div class="src mt-s">deepagents 0.7.34 · <code>deepagents/graph.py</code></div></div>
+      <div class="callout f"><span class="lbl">The docs</span>“Deep Agents is the agent harness for complex, multi-step work.” — <a href="https://docs.langchain.com/oss/python/deepagents/overview" target="_blank" rel="noopener">deepagents/overview</a></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One row per limit. The right column names the Deep Agents lesson where the answer is shown.</li>
+      <li>Rows 3 and 5 work together: files keep the context small — also for what a sub-agent sends back.</li>
+      <li>Row 4 keeps the prompt small: a skill costs one line until the model needs it.</li>
+      <li><kbd>→</kbd> Deep Agents is not a new runtime. It is <code>create_agent</code> with a set of middlewares — so LangChain on top of LangGraph, the whole stack from this chapter.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What is next">
+  <header class="hd"><div class="eyebrow">08 · The limits · what is next</div><h2 class="title">One agent → a graph → <span class="hl">a harness</span></h2><div class="rule"></div></header>
+  <div class="body grid3">
+    <div class="card fast">
+      <div class="kicker fast">Done · 1_langchain</div>
+      <h3>One agent</h3>
+      <p>The model picks the order. Middleware, memory, a pause before a tool.</p>
+    </div>
+    <div class="card off">
+      <div class="kicker off">Today · 2_langgraph 00–06</div>
+      <h3>The building blocks</h3>
+      <p>State, edges, branches, loops, a person in any node, agents in one team.</p>
+    </div>
+    <div class="card low">
+      <div class="kicker low">Next · 50_practical → 3_deepagents</div>
+      <h3>Real processes, then long tasks</h3>
+      <p>Four industries as graphs, deployed to Kubernetes — its own deck. Then Deep Agents: a plan, files, sub-agents, skills.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Three steps of the same stack. The first two are behind us.</li>
+      <li><code>50_practical</code>: insurance claims, CV screening, a telecom support router, logistics exceptions. Each one uses blocks from today — parallel nodes, <code>interrupt()</code>, agents as nodes, a loop with a bound — and adds <code>Send</code>.</li>
+      <li>Then the Deep Agents deck. Its first slides pick up the five limits from this section.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="The end">
+  <blockquote>Start with an agent. When you<br>can <em>draw</em> the steps, draw them —<br>and let the model fill the rest.</blockquote>
+  <p class="by">2_langgraph · 00_basics → 06_agents · next deck: <code>3_deepagents/presentation</code></p>
+  <aside class="notes">
+    <ul>
+      <li>The whole chapter in one line.</li>
+      <li>Questions. Then pick one exercise. Then open the Deep Agents deck.</li>
+    </ul>
+  </aside>
+</section>
+
+</div>
+
+<script src="deck.js"></script>
+</body>
+</html>

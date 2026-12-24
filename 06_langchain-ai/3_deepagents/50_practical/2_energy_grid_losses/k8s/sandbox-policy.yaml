@@ -1,0 +1,12 @@
+# No traffic for a sandbox, in or out: no internet, no gateway, no Postgres, no DNS.
+# A policy that selects a pod and lists no rule denies all. `kubectl exec` still works:
+# it goes from the API server through the kubelet, not through the pod network.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sandbox-no-network
+spec:
+  podSelector:
+    matchLabels:
+      app: grid-sandbox
+  policyTypes: ["Ingress", "Egress"]

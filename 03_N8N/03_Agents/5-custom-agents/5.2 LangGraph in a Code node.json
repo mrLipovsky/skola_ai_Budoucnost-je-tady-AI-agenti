@@ -1,0 +1,66 @@
+{
+  "name": "5.2 LangGraph in a Code node",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "415d5460-dc53-42f9-88e9-1b09ea1e4d20",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a8aa659b-cd64-47e0-aefe-7680591405fe"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Your own LangGraph StateGraph inside a normal Code node (5.1 uses createAgent).\n// The same graph as LangFlow 03-Agents/4-custom-agents/4.2 and as\n// 06_langchain-ai/2_langgraph/05_agent/0_react_manual:\n//\n//   START -> chatbot -> (tool calls?) -> tools -> chatbot -> ... -> END\n//\n// Needs in docker-compose.yml (see README.md):\n//   NODE_FUNCTION_ALLOW_EXTERNAL=...,langchain,@langchain/openai,@langchain/langgraph,zod\n//   OPENAI_API_KEY + N8N_BLOCK_ENV_ACCESS_IN_NODE=false  (so $env can read the key)\n//   N8N_RUNNERS_INSECURE_MODE=true  (LangGraph writes Error.stackTraceLimit)\n\nconst { tool, ToolMessage } = require('langchain');\nconst { ChatOpenAI } = require('@langchain/openai');\nconst { StateGraph, MessagesAnnotation, START, END } = require('@langchain/langgraph');\nconst { z } = require('zod');\n\nconst SYSTEM_PROMPT = 'You are a calendar assistant. Always use the tools for dates and date math. Answer short.';\n\n// 1. The model. A Code node has no model input, so LangChain creates the client itself.\nconst model = new ChatOpenAI({\n  model: 'gpt-6-luna',\n  apiKey: $env.OPENAI_API_KEY,\n  // gpt-6-luna takes tools + reasoning only on the Responses API (not /v1/chat/completions)\n  useResponsesApi: true,\n});\n\n// 2. Tools: a name, a description and a zod schema.\nconst getToday = tool(async () => new Date().toISOString().slice(0, 10), {\n  name: 'get_today',\n  description: \"Return today's date as YYYY-MM-DD.\",\n  schema: z.object({}),\n});\n\nconst getWeekday = tool(\n  async ({ date }) => new Date(date).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }),\n  {\n    name: 'get_weekday',\n    description: 'Return the weekday of a date. Input: a date as YYYY-MM-DD.',\n    schema: z.object({ date: z.string() }),\n  },\n);\n\nconst daysBetween = tool(\n  async ({ start, end }) => String(Math.round((new Date(end) - new Date(start)) / 86400000)),\n  {\n    name: 'days_between',\n    description: 'Return the number of days between two dates (YYYY-MM-DD).',\n    schema: z.object({ start: z.string(), end: z.string() }),\n  },\n);\n\n// A Code node has no tool inputs, so Wikipedia is a tool here too.\n// The sandbox has no fetch(): n8n's own HTTP helper does the request\n// (in the task runner it is the global `helpers`, not `this.helpers`).\nconst searchWikipedia = tool(\n  async ({ query }) => {\n    const data = await helpers.httpRequest({\n      url: 'https://en.wikipedia.org/w/api.php',\n      qs: {\n        action: 'query', format: 'json', generator: 'search', gsrsearch: query, gsrlimit: 3,\n        prop: 'extracts', exintro: 1, explaintext: 1,\n      },\n      headers: { 'User-Agent': 'ai-agents-course/1.0 (n8n lesson 5.2)' },\n      json: true,\n    });\n    const pages = Object.values(data.query?.pages ?? {}).sort((a, b) => a.index - b.index);\n    return pages.map((p) => `# ${p.title}\\n${p.extract.slice(0, 1500)}`).join('\\n\\n') || 'No results.';\n  },\n  {\n    name: 'search_wikipedia',\n    description: 'Search English Wikipedia. Returns the intro of the top 3 articles.',\n    schema: z.object({ query: z.string() }),\n  },\n);\n\nconst tools = [getToday, getWeekday, daysBetween, searchWikipedia];\nconst toolsByName = Object.fromEntries(tools.map((t) => [t.name, t]));\nconst llmWithTools = model.bindTools(tools);\n\n// 3. Node 1: the model answers or asks for tools\nasync function chatbot(state) {\n  return { messages: [await llmWithTools.invoke(state.messages)] };\n}\n\n// Node 2: run every tool the model asked for\nasync function runTools(state) {\n  const results = [];\n  for (const call of state.messages.at(-1).tool_calls) {\n    const output = await toolsByName[call.name].invoke(call.args);\n    results.push(new ToolMessage({ content: String(output), name: call.name, tool_call_id: call.id }));\n  }\n  return { messages: results };\n}\n\n// Conditional edge: tool calls -> tools, else -> END\nfunction route(state) {\n  return state.messages.at(-1).tool_calls?.length ? 'tools' : END;\n}\n\n// 4. The graph. MessagesAnnotation = { messages } with a reducer that APPENDS\n// new messages to the list instead of replacing it.\nconst graph = new StateGraph(MessagesAnnotation)\n  .addNode('chatbot', chatbot)\n  .addNode('tools', runTools)\n  .addEdge(START, 'chatbot')\n  .addConditionalEdges('chatbot', route, ['tools', END])\n  .addEdge('tools', 'chatbot') // after the tools, back to the model\n  .compile();\n\n// 5. Run it. streamMode 'updates' = one event per node that ran, in order.\nconst state = {\n  messages: [\n    { role: 'system', content: SYSTEM_PROMPT },\n    { role: 'user', content: $input.first().json.chatInput },\n  ],\n};\n\nconst path = [];\nconst toolCalls = [];\nlet last;\nfor await (const update of await graph.stream(state, { streamMode: 'updates', recursionLimit: 25 })) {\n  for (const [node, value] of Object.entries(update)) {\n    path.push(node);\n    last = value.messages.at(-1);\n    for (const t of last.tool_calls ?? []) toolCalls.push(`${t.name}(${JSON.stringify(t.args)})`);\n  }\n}\n\n// 6. The answer + the path through the graph. `mermaid` is the graph as a Mermaid\n// diagram: paste it into https://mermaid.live to see it.\nconst graphPath = `START -> ${path.join(' -> ')} -> END`;\nreturn [{\n  json: {\n    output: `${last.text}\\n\\n---\\nGraph path: ${graphPath}`,\n    graphPath,\n    toolCalls,\n    mermaid: (await graph.getGraphAsync()).drawMermaid(),\n  },\n}];\n"
+      },
+      "id": "25674004-0911-4d56-a11b-79ebfe94e92d",
+      "name": "LangGraph StateGraph (Code node)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Prompts\n\nWhat weekday was 1989-11-17, how many days ago was that, and what happened in Prague on that day?\n\nHow many days are there from 2026-01-01 to 2026-12-24, and what weekday is Christmas Eve 2026?\n\n## How it works\n\nYour own LangGraph **StateGraph** in a normal **Code** node: a `chatbot` node, a `tools` node and a conditional edge between them. 5.1 builds the same loop with `createAgent()`.\n\nThe answer ends with the path through the graph, for example:\n\n`Graph path: START -> chatbot -> tools -> chatbot -> END`\n\nThe node output also has `mermaid`: the graph as a Mermaid diagram.\n\nNeeds the docker-compose settings from README.md.",
+        "height": 520,
+        "width": 480
+      },
+      "id": "3aaad3d3-ed3f-4c87-bfa8-ea1629f8a334",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -60
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "LangGraph StateGraph (Code node)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

@@ -1,0 +1,66 @@
+{
+  "P0420": {
+    "meaning": "Catalyst system efficiency below threshold (bank 1)",
+    "severity": "medium",
+    "safe_to_drive": true,
+    "typical_job": "Check exhaust leaks and the rear O2 sensor first, then the catalytic converter",
+    "labor_hours": 1.5,
+    "cost_eur": [140, 1450]
+  },
+  "P0300": {
+    "meaning": "Random or multiple cylinder misfire detected",
+    "severity": "high",
+    "safe_to_drive": false,
+    "typical_job": "Check spark plugs, ignition coils and injectors",
+    "labor_hours": 2.0,
+    "cost_eur": [180, 650]
+  },
+  "P0301": {
+    "meaning": "Cylinder 1 misfire detected",
+    "severity": "high",
+    "safe_to_drive": false,
+    "typical_job": "Swap the cylinder 1 coil to another cylinder, replace the faulty coil or plug",
+    "labor_hours": 1.0,
+    "cost_eur": [90, 320]
+  },
+  "P0171": {
+    "meaning": "System too lean (bank 1)",
+    "severity": "medium",
+    "safe_to_drive": true,
+    "typical_job": "Smoke test for vacuum leaks, check the MAF sensor and fuel pressure",
+    "labor_hours": 1.5,
+    "cost_eur": [120, 480]
+  },
+  "P0455": {
+    "meaning": "Evaporative emission system, large leak detected",
+    "severity": "low",
+    "safe_to_drive": true,
+    "typical_job": "Check the fuel cap seal, then smoke test the EVAP lines",
+    "labor_hours": 1.0,
+    "cost_eur": [20, 300]
+  },
+  "P0128": {
+    "meaning": "Coolant temperature below thermostat regulating temperature",
+    "severity": "low",
+    "safe_to_drive": true,
+    "typical_job": "Replace the thermostat and refill coolant",
+    "labor_hours": 2.0,
+    "cost_eur": [220, 420]
+  },
+  "P0562": {
+    "meaning": "System voltage low",
+    "severity": "medium",
+    "safe_to_drive": true,
+    "typical_job": "Test the battery and the alternator output",
+    "labor_hours": 0.5,
+    "cost_eur": [40, 650]
+  },
+  "C0035": {
+    "meaning": "Left front wheel speed sensor circuit",
+    "severity": "medium",
+    "safe_to_drive": true,
+    "typical_job": "Inspect the wiring, replace the wheel speed sensor. ABS and ESC can be off until fixed",
+    "labor_hours": 1.0,
+    "cost_eur": [110, 260]
+  }
+}

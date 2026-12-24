@@ -1,0 +1,12 @@
+[project]
+name = "document-intake-agent"
+version = "0.1.0"
+description = "Real-world lesson 3 - batch invoice intake with validation and approval routing"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain[openai]>=1.3.14",
+    "langgraph>=1.2.10",
+    "python-dotenv>=1.1.0",
+    "pillow>=11.2.1",
+]

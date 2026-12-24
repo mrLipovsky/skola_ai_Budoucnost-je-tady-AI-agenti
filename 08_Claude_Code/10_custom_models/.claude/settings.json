@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "companyAnnouncements": ["We are in 10_custom_models"],
+  "permissions": {
+    "allow": [
+      "Agent",
+      "Artifact",
+      "Bash",
+      "Cd",
+      "Edit",
+      "EnterWorktree",
+      "ExitPlanMode",
+      "Glob",
+      "Grep",
+      "KillShell",
+      "LSP",
+      "Monitor",
+      "MultiEdit",
+      "NotebookEdit",
+      "PowerShell",
+      "Read",
+      "ShareOnboardingGuide",
+      "Skill",
+      "TaskCreate",
+      "TaskGet",
+      "TaskList",
+      "TaskOutput",
+      "TaskStop",
+      "TaskUpdate",
+      "TodoWrite",
+      "ToolSearch",
+      "Workflow",
+      "Write",
+
+      "mcp__tavily"
+    ],
+    "ask": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)"
+    ],
+    "deny": [
+      "WebSearch",
+      "WebFetch",
+
+      "Bash(rm -rf /)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~)",
+      "Bash(rm -rf ~/*)",
+      "Bash(sudo rm -rf:*)",
+
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)"
+    ]
+  },
+  "deniedMcpServers": [
+    {"serverName": "github"},
+    {"serverName": "playwright"}
+  ],
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:24000",
+    "ANTHROPIC_API_KEY": "sk-litellm-master",
+    "ANTHROPIC_AUTH_TOKEN": "sk-litellm-master",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "unsloth-gemma-4-26b-qat",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "unsloth-gemma-4-26b-qat",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "unsloth-gemma-4-26b-qat",
+    "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": "1",
+    "CLAUDE_CODE_ATTRIBUTION_HEADER": "0"
+  }
+}

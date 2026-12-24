@@ -1,0 +1,6 @@
+{
+  "_what": "The causes planted in the data (backend/data/generate.py) for the question about D4 in October 2026. Only the terminal uses it.",
+  "concentrator T4-2 down from 2026-10-24": {"kind": "missing_readings", "transformer": "T4-2",
+    "meters": ["M4-11", "M4-12", "M4-13", "M4-14", "M4-15", "M4-16", "M4-17", "M4-18", "M4-19", "M4-20"]},
+  "bakery meter M4-27 reports 15 % from 2026-10-14": {"kind": "suspected_tampering", "meters": ["M4-27"]}
+}

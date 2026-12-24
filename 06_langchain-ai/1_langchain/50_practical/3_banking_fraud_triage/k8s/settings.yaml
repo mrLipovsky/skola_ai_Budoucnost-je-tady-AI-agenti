@@ -1,0 +1,14 @@
+# The settings that the night run AND the fraud queue share. No secrets here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+data:
+  # the AI gateway (ai-gateway repo, litellm/) on this Mac, seen from k3d on Podman.
+  # Docker Desktop: http://host.docker.internal:24000/v1 · a real cluster: your gateway's Service
+  LITELLM_BASE_URL: http://host.containers.internal:24000/v1
+  # an alias of the gateway - the gateway decides which engine answers
+  MODEL_NAME: unsloth-gemma4-e4b
+  # both pods use the same checkpoint store: the CronJob writes the runs, the queue resumes them.
+  # No password in the URL - psycopg reads it from PGPASSWORD (from the Secret).
+  CHECKPOINT_URL: postgresql://fraud@postgres:5432/fraud

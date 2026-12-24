@@ -1,0 +1,61 @@
+# The app that breaks: checkout, in its own namespace. The agent investigates
+# it with a ServiceAccount from the namespace sre (rbac.yaml).
+#
+# A rolling update keeps the old pods until new ones are Ready. So a bad
+# release does not take the shop down at once: the new pod crashes, the
+# rollout stops, and the alert says "a pod is not healthy". That is the
+# moment to find the cause - before the old pods are gone too.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: sre-demo
+  labels:
+    app: checkout
+  annotations:
+    kubernetes.io/change-cause: "deploy #101 by ci: first release"
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5        # the old ReplicaSets ARE the rollout history - a rollback needs them
+  selector:
+    matchLabels:
+      app: checkout
+  template:
+    metadata:
+      labels:
+        app: checkout
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: localhost/checkout:1.0
+          imagePullPolicy: IfNotPresent   # k3d image import, no registry: a tag that was not imported fails
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PAYMENT_URL
+              value: https://payments.example.com/v2
+            - name: PAYMENT_TIMEOUT_MS
+              value: "3000"
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 64Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkout
+  namespace: sre-demo
+spec:
+  selector:
+    app: checkout
+  ports:
+    - port: 80
+      targetPort: 8080

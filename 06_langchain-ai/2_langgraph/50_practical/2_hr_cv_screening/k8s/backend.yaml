@@ -1,0 +1,66 @@
+# The recruiting team's web server. No graph and no model inside: it starts one
+# Job per opening (rbac.yaml) and stores the screenings and the shortlists in Postgres.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 2                       # a Job's answer can reach any pod: the screenings are in Postgres
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      serviceAccountName: recruiting
+      containers:
+        - name: backend
+          image: localhost/hr-backend:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: JOB_RUNNER             # jobs.py: one Kubernetes Job per opening
+              value: kubernetes
+            - name: JOB_TEMPLATE           # agent-job.yaml, from the ConfigMap below
+              value: /etc/agent-job/agent-job.yaml
+            - name: CALLBACK_URL           # where a Job fetches the CVs and sends the shortlist
+              value: http://backend:8000
+            - name: DATABASE_URL           # no password in the URL - psycopg reads PGPASSWORD
+              value: postgresql://hr@postgres:5432/hr
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+          volumeMounts:
+            - name: agent-job
+              mountPath: /etc/agent-job
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+      volumes:
+        - name: agent-job
+          configMap:
+            name: agent-job                # kustomize adds a hash suffix and fixes this name
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 8000

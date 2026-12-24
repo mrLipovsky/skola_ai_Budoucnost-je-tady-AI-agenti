@@ -1,0 +1,90 @@
+# The fraud queue's API: it reads the saved runs and resumes the paused ones.
+# It may also start the night run now - so it gets its own ServiceAccount with
+# the smallest rights for that: read the CronJob, create and list Jobs.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fraud-queue
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: start-night-run
+rules:
+  - apiGroups: ["batch"]
+    resources: ["cronjobs"]
+    resourceNames: ["night-triage"]
+    verbs: ["get"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["create", "get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: fraud-queue-start-night-run
+subjects:
+  - kind: ServiceAccount
+    name: fraud-queue
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: start-night-run
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 2                       # any pod can resume any run: the runs are in Postgres
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      serviceAccountName: fraud-queue
+      containers:
+        - name: backend
+          image: localhost/fraud-backend:1.0   # the same image as the CronJob, another command
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: settings
+            - secretRef:
+                name: model-api-key       # LITELLM_API_KEY - a decision runs the agent to its report
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+            - name: JOB_RUNNER            # "Run triage now" = a Job from the CronJob (jobs.py)
+              value: kubernetes
+            - name: CRONJOB_NAME
+              value: night-triage
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 8000

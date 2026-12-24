@@ -1,0 +1,11 @@
+[project]
+name = "1-basics"
+version = "0.1.0"
+description = "Minimal deep agent running on LiteLLM"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "deepagents>=0.7.34",
+    "langchain[openai]>=1.4.9",
+    "python-dotenv>=1.1.0",
+]

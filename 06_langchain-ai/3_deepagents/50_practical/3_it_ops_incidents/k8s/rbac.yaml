@@ -1,0 +1,65 @@
+# What the incident agent may do - in sre-demo only.
+#
+# Read: pods, their logs, events, Deployments and ReplicaSets (the rollout history).
+# Write: ONE thing - patch the Deployment `checkout`, which is how a rollback works.
+# The model never gets this write on its own: the tool waits for a person
+# (interrupt_on in agent/incident.py), and code checks the target again.
+#
+# No Secrets, no exec into pods, no delete, nothing in other namespaces.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sre-agent
+  namespace: sre
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: incident-read
+  namespace: sre-demo
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: incident-rollback
+  namespace: sre-demo
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["checkout"]   # this one Deployment, by name
+    verbs: ["patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sre-agent-read
+  namespace: sre-demo
+subjects:
+  - kind: ServiceAccount
+    name: sre-agent
+    namespace: sre                 # a ServiceAccount from ANOTHER namespace
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: incident-read
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sre-agent-rollback
+  namespace: sre-demo
+subjects:
+  - kind: ServiceAccount
+    name: sre-agent
+    namespace: sre
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: incident-rollback

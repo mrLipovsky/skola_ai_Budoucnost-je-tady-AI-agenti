@@ -1,0 +1,27 @@
+# The backend creates Jobs through the Kubernetes API, so it needs an identity
+# (a ServiceAccount) with exactly that right - only Jobs, only in this namespace.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: recruiting
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: run-agent-jobs
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs", "jobs/status"]
+    verbs: ["create", "get", "list", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: recruiting-run-agent-jobs
+subjects:
+  - kind: ServiceAccount
+    name: recruiting
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: run-agent-jobs

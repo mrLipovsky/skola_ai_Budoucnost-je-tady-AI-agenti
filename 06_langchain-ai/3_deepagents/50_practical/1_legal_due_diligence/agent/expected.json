@@ -1,0 +1,32 @@
+{
+  "_what": "What is planted in the data rooms. main.py compares the result with it, in the terminal only. flags: the red flags, as clause numbers. removed: the flags that an amendment deletes. requests: a document that a contract names and the data room does not have (the base contract, and words that must be in the request).",
+  "DR-1": {
+    "flags": {
+      "CUS-01_bohemia_retail_msa.txt": ["14.2", "14.1"],
+      "CUS-02_danube_bank_msa.txt": ["14.2", "11.4", "13.1"],
+      "CUS-03_tatra_foods_order.txt": ["3.2"],
+      "SUP-01_cloudnine_hosting.txt": ["4.1", "4.3"],
+      "LIC-01_geocore_licence.txt": ["9.3"],
+      "EMP-01_cto_employment.txt": ["8.1"],
+      "NDA-01_kepler_analytics_nda.txt": [],
+      "RES-01_alpen_partners_reseller.txt": ["5.4"],
+      "RES-01-SL1_alpen_partners_side_letter.txt": ["1.1", "1.2"],
+      "CUS-01-A1_bohemia_retail_amendment.txt": []
+    },
+    "removed": {
+      "CUS-01_bohemia_retail_msa.txt": ["14.2"]
+    },
+    "requests": {
+      "CUS-02_danube_bank_msa.txt": "annex e"
+    }
+  },
+  "DR-2": {
+    "flags": {
+      "CUS-01_elbe_automotive_supply.txt": ["7.2"],
+      "SUP-01_servotech_components.txt": ["6.1"],
+      "EMP-01_managing_director.txt": ["2.3"]
+    },
+    "removed": {},
+    "requests": {}
+  }
+}

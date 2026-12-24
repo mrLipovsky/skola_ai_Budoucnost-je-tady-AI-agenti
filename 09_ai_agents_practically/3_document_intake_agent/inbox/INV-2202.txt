@@ -1,0 +1,20 @@
+PRECISION CARBON WORKS LTD
+Unit 12, Fairview Industrial Park, Bristol BS11 9YZ, United Kingdom
+
+I N V O I C E
+
+Invoice no.  INV-2202                    Date: 2026-07-22
+PO ref.      PO-4419                     Terms: Net 45
+
+To:  Helix Robotics s.r.o., Purkynova 649/127, Brno, CZ
+
+  Item                                   Qty   Rate       Total
+  Carbon fibre airframe shell, K-7        40   287.50   11,500.00
+  Tooling amortisation charge              1   640.00      640.00
+  Freight (ground, DDP)                    1   260.00      260.00
+
+                                    Subtotal        12,400.00
+                                    VAT 0%               0.00
+                                    AMOUNT DUE USD  12,400.00
+
+Bank: Barclays, sort 20-00-00, acct 91827364

@@ -1,0 +1,194 @@
+{
+  "name": "3.4.3 Elasticsearch",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "b5fd6221-7a5f-4096-8fb0-776730bccafb",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "79c9d372-7e91-41dc-a38d-228c1de4b20d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a product search assistant for an online shop. The catalog is in Elasticsearch.\n\nRules:\n- To find products, call \"Search products\" with a few search words (for example: tennis, wireless headphones, yoga).\n- To add a product, call \"Add product\". It writes only to the n8n_products demo index, never to products.\n- Answer with product name, brand, price and rating. Never invent products."
+        }
+      },
+      "id": "1207d7ba-54a1-4d32-9350-8ab1d0e7e0b6",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-6-luna"
+        },
+        "options": {}
+      },
+      "id": "4b491d00-439d-436f-98b8-f8205494405d",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        120,
+        240
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "hEpuRg0PpPg5e5lU",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Full-text search in the product catalog (index products). Returns at most 10 products.",
+        "operation": "getAll",
+        "indexId": "products",
+        "limit": 10,
+        "options": {
+          "query": "={\n  \"query\": {\n    \"multi_match\": {\n      \"query\": \"{{ $fromAI('search_text', 'A few words to search for, for example tennis or wireless headphones', 'string') }}\",\n      \"fields\": [\"name^3\", \"description\", \"brand\", \"category\", \"tags\"]\n    }\n  }\n}",
+          "_source_includes": "id,name,brand,category,price,rating"
+        }
+      },
+      "id": "9b12823c-8cda-42b2-bb55-7c598c8a0238",
+      "name": "Search products",
+      "type": "n8n-nodes-base.elasticsearchTool",
+      "typeVersion": 1,
+      "position": [
+        300,
+        240
+      ],
+      "credentials": {
+        "elasticsearchApi": {
+          "id": "xlxVTgutdG6NnaVC",
+          "name": "Elasticsearch account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Add a new product document to the n8n_products demo index. It never writes to products.",
+        "operation": "create",
+        "indexId": "n8n_products",
+        "dataToSend": "defineBelow",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "title",
+              "fieldValue": "={{ $fromAI('title', 'Product name', 'string') }}"
+            },
+            {
+              "fieldId": "description",
+              "fieldValue": "={{ $fromAI('description', 'One-sentence product description', 'string') }}"
+            },
+            {
+              "fieldId": "price",
+              "fieldValue": "={{ $fromAI('price', 'Price in USD, for example 19.99', 'number') }}"
+            }
+          ]
+        },
+        "additionalFields": {},
+        "options": {}
+      },
+      "id": "ad5a47ce-5f0d-430d-9ed7-509a4b0ae972",
+      "name": "Add product",
+      "type": "n8n-nodes-base.elasticsearchTool",
+      "typeVersion": 1,
+      "position": [
+        480,
+        240
+      ],
+      "credentials": {
+        "elasticsearchApi": {
+          "id": "xlxVTgutdG6NnaVC",
+          "name": "Elasticsearch account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Prompts\n\nDo we have products for tennis?\n\nWhich headphones do we sell, and which one has the best rating?\n\nAdd a product \"Smart Yoga Mat\" for 49 USD to the catalog.\n\n## How it works\n\n- **Search products**: the model gives search words, the tool builds a `multi_match` query.\n- **Add product**: writes to the `n8n_products` demo index only.",
+        "height": 380,
+        "width": 440
+      },
+      "id": "74363694-6c38-45a7-87fd-13b8988e7fa8",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -60
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search products": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add product": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

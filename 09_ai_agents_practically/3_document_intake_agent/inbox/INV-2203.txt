@@ -1,0 +1,21 @@
+BALTIC OPTICS OU
+Tartu mnt 84a, 10112 Tallinn, Estonia
+
+INVOICE INV-2203
+Date: 2026-07-19
+Purchase Order: PO-4421
+Payment terms: Net 30
+
+Helix Robotics s.r.o.
+Purkynova 649/127
+612 00 Brno
+Czech Republic
+
+  Qty  Description                              Unit      Amount
+   12  HX-THERM-2 thermal module                480.00   5,760.00
+    4  Calibration target, NIST traceable       195.00     780.00
+    2  Lens assembly, 25mm f/1.4                610.00   1,220.00
+
+                                     Subtotal         7,860.00
+                                     Tax                  0.00
+                                     TOTAL USD        7,860.00

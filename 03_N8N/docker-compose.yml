@@ -1,0 +1,61 @@
+services:
+  n8n:
+    build: .
+    image: n8n-custom
+    container_name: n8n-custom
+    ports:
+      - "5678:5678"
+    environment:
+      # Allow these external npm packages inside Code nodes. yahoo-finance2 and axios
+      # come from the Dockerfile; the LangChain packages ship with n8n itself
+      # (03_Agents/5-custom-agents: LangChain and LangGraph code in a normal Code node).
+      # The list matches exact names: a subpath like @langchain/core/messages needs its own entry.
+      - NODE_FUNCTION_ALLOW_EXTERNAL=yahoo-finance2,axios,langchain,@langchain/openai,@langchain/core,@langchain/langgraph,zod
+      # 5-custom-agents: the LangChain code reads the OpenAI key with $env.OPENAI_API_KEY.
+      # The key comes from your shell or from .env next to this file (the shell wins).
+      # Turning env access on lets every Code node and expression read ALL variables
+      # of this container - fine for a local course, never for a shared instance.
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      # 5-custom-agents: createAgent() (5.1) runs on LangGraph, 5.2 is a LangGraph
+      # StateGraph, and LangGraph writes
+      # Error.stackTraceLimit on almost every step. The Code node sandbox freezes
+      # Error in its default "secure" mode, so the agent fails with
+      # "Cannot assign to read only property 'stackTraceLimit'". Insecure mode turns
+      # that freeze off for ALL Code nodes - fine for a local course, never for a
+      # shared instance.
+      - N8N_RUNNERS_INSECURE_MODE=true
+    volumes:
+      - n8n_custom_data:/home/node/.n8n
+    # Credentials reach databases on the host as host.docker.internal:<host port>.
+    # Docker Desktop and Podman define this name already; Linux Docker Engine needs this line.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    # n8n's built-in MCP server is exposed by this same instance at
+    # http://localhost:5678/mcp-server/http (Bearer token from n8n Settings -> MCP;
+    # see .mcp.json at the repo root).
+
+  # Community n8n-MCP server (czlonkowski/n8n-mcp): node docs, validation,
+  # and workflow management via the n8n API. MCP endpoint: http://localhost:3100/mcp
+  # (host port 3100 because 3000 is taken by gvproxy on this machine)
+  n8n-mcp:
+    image: ghcr.io/czlonkowski/n8n-mcp:latest
+    container_name: n8n-mcp
+    ports:
+      - "3100:3000"
+    environment:
+      - MCP_MODE=http
+      - AUTH_TOKEN=${N8N_MCP_AUTH_TOKEN:?define N8N_MCP_AUTH_TOKEN in .env}
+      - N8N_API_URL=http://n8n:5678
+      - N8N_API_KEY=${N8N_API_KEY:?define N8N_API_KEY in .env}
+      - LOG_LEVEL=error
+    depends_on:
+      - n8n
+    restart: unless-stopped
+
+volumes:
+  n8n_custom_data:
+    # Reuse the pre-existing named volume (workflows, credentials, MCP token).
+    # On a fresh machine run: docker volume create n8n_custom_data
+    external: true

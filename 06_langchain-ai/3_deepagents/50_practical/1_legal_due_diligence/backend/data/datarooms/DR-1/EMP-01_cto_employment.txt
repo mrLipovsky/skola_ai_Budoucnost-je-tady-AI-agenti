@@ -1,0 +1,48 @@
+EMPLOYMENT AGREEMENT
+Contract no. EMP-01
+
+Between:
+Pragosoft a.s., Na Florenci 15, Prague, Czech Republic ("Employer")
+and
+Martin Svoboda, Prague ("Employee")
+
+Date: 1 April 2021
+
+1. Position
+1.1 The Employee is employed as Chief Technology Officer, reporting to the Chief Executive Officer.
+1.2 The place of work is Prague.
+
+2. Start and Term
+2.1 Employment starts on 1 May 2021 for an indefinite period.
+
+3. Salary
+3.1 The Employee's gross annual salary is CZK 4,800,000, paid in 12 monthly instalments.
+3.2 The Employee may receive an annual bonus of up to 30% of the annual salary, based on targets set by the Board.
+
+4. Working Time
+4.1 Working time is 40 hours per week.
+
+5. Holiday
+5.1 The Employee is entitled to 25 days of paid holiday per calendar year.
+
+6. Intellectual Property
+6.1 All works created by the Employee in the course of employment belong to the Employer.
+
+7. Confidentiality
+7.1 The Employee shall keep the Employer's trade secrets confidential during and after employment.
+
+8. Change of Control
+8.1 If a change of control of the Employer occurs and, within 12 months after it, the Employee's employment ends by notice from the Employer or the Employee resigns for good reason, the Employer shall pay the Employee a one-off payment equal to 2 times the gross annual salary.
+8.2 "Good reason" means a material reduction of the Employee's duties, salary or reporting line.
+
+9. Non-Competition
+9.1 For 6 months after the end of employment, the Employee shall not work for a competitor of the Employer in the Czech Republic or Slovakia. For each month of this obligation the Employer shall pay the Employee compensation of one average monthly salary.
+
+10. Notice
+10.1 Either party may end the employment with 3 months' notice.
+
+11. Governing Law
+11.1 This agreement is governed by the Czech Labour Code.
+
+Signed for the Employer: Jan Novak, CEO
+Signed by the Employee: Martin Svoboda

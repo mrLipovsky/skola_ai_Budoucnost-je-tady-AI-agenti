@@ -1,0 +1,39 @@
+FRAMEWORK SUPPLY AGREEMENT
+Contract no. CUS-01
+
+Between:
+Labe Robotics s.r.o., Prumyslova 3, Usti nad Labem, Czech Republic ("Supplier")
+and
+Elbe Automotive Parts GmbH, Industriestrasse 20, Dresden, Germany ("Buyer")
+
+Date: 3 March 2025
+
+1. Subject
+1.1 The Supplier supplies welding robot cells and spare parts to the Buyer's plants under individual purchase orders.
+
+2. Volumes
+2.1 The Buyer expects to order at least 12 robot cells per year. This forecast is not binding.
+
+3. Prices
+3.1 Prices are set out in Annex 1 and are fixed until 31 December 2026.
+
+4. Delivery
+4.1 Delivery terms are FCA Usti nad Labem (Incoterms 2020).
+4.2 For each week of late delivery the Supplier pays a penalty of 0.5% of the order value, up to 5%.
+
+5. Warranty
+5.1 The Supplier warrants the robot cells for 24 months from acceptance.
+
+6. Liability
+6.1 The Supplier's total liability per year is limited to EUR 1,000,000.
+
+7. Term and Termination
+7.1 This Agreement runs until 31 December 2028.
+7.2 The Buyer may terminate this Agreement with 30 days' notice if the Supplier becomes controlled by a competitor of the Buyer or by any person that the Buyer has not approved in writing.
+7.3 Either party may terminate this Agreement for material breach not cured within 30 days of notice.
+
+8. Governing Law
+8.1 This Agreement is governed by German law.
+
+Signed for the Supplier: Pavel Cerny, Managing Director
+Signed for the Buyer: Julia Becker, Head of Purchasing

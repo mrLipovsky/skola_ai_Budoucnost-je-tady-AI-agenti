@@ -1,0 +1,48 @@
+SOFTWARE LICENCE AGREEMENT
+Contract no. LIC-01
+
+Between:
+GeoCore GmbH, Marienplatz 9, Munich, Germany ("Licensor")
+and
+Pragosoft a.s., Na Florenci 15, Prague, Czech Republic ("Licensee")
+
+Date: 5 May 2022
+
+1. Licence
+1.1 The Licensor grants the Licensee a non-exclusive, non-transferable licence to embed the GeoCore mapping and geocoding library (the "Library") in the Licensee's retail analytics platform.
+1.2 The Licensee may make the Library's functions available to its own customers only as part of that platform.
+
+2. Fees
+2.1 The Licensee pays a royalty of 4% of the net revenue of the platform, reported and paid quarterly.
+
+3. Source Code
+3.1 The Library is delivered in object code only.
+3.2 The Licensor deposits the source code with an escrow agent. The Licensee may receive it only if the Licensor becomes insolvent.
+
+4. Support and Updates
+4.1 The Licensor provides updates for the Library, including map data updates, at least every 6 months.
+
+5. Restrictions
+5.1 The Licensee shall not reverse engineer the Library.
+5.2 The Licensee shall not use the Library to build a stand-alone mapping product.
+
+6. Warranty
+6.1 The Licensor warrants that the Library does not infringe third-party intellectual property rights.
+
+7. Indemnity
+7.1 The Licensor indemnifies the Licensee against third-party claims that the Library infringes their intellectual property rights.
+
+8. Liability
+8.1 Each party's total liability is limited to the royalties paid in the previous 12 months, except under clause 7.
+
+9. Term and Termination
+9.1 This Agreement runs for an indefinite period. Either party may terminate it with 12 months' notice to the end of a calendar year.
+9.2 The Licensor may terminate this Agreement with immediate effect if the Licensee breaches clause 5.
+9.3 This licence terminates automatically if the Licensee undergoes a change of control, unless the Licensor has agreed to the change in writing beforehand.
+9.4 On termination, the Licensee shall stop distributing the Library within 30 days.
+
+10. Governing Law
+10.1 This Agreement is governed by German law. The courts of Munich have exclusive jurisdiction.
+
+Signed for the Licensor: Klaus Weber, Managing Director
+Signed for the Licensee: Jan Novak, CEO

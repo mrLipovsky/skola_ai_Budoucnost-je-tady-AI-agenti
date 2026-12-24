@@ -1,0 +1,18 @@
+# uv / venv
+.venv/
+__pycache__/
+*.pyc
+
+# uv lockfiles are intentionally COMMITTED so lessons are reproducible:
+# !uv.lock
+
+# chapter 7 artefacts
+screenshots/
+*.png
+!**/docs/*.png
+
+# env
+.env
+
+# chapter 5 demo keypair (throwaway, regenerated on first run)
+key.json

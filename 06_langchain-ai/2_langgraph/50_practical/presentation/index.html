@@ -1,0 +1,1988 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangGraph in Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- non-blocking: the deck renders at once offline; installed fonts are used when this cannot load -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-deck="LangGraph in practice">
+
+<!-- shared arrow heads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker>
+    <marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B4FE0"/></marker>
+    <marker id="ah-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F0603C"/></marker>
+    <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1B8A4B"/></marker>
+    <marker id="ah-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C8352B"/></marker>
+  </defs>
+</svg>
+
+<div class="stage">
+
+<!-- ================================================================== INTRO -->
+
+<section class="slide cover" data-section="Intro" data-title="LangGraph in practice">
+  <div>
+    <div class="eyebrow">AI Agents Course · Version 3 · 06 LangGraph · Lesson 50</div>
+    <h1 class="cover-title">In practice<span>Four processes, four graphs</span></h1>
+    <p class="cover-sub">An insurer, a recruiter, a mobile operator and a freight company. Each job is too big for one agent, so each one gets a <b>LangGraph graph</b>.</p>
+    <div class="chips">
+      <span class="chip">langgraph 1.2.16</span>
+      <span class="chip">langchain 1.4.7</span>
+      <span class="chip">gemma-4 E4B · local</span>
+      <span class="chip">4 runnable projects</span>
+      <span class="chip">Deployment · Job · queue + workers</span>
+    </div>
+    <p class="hint">Press <kbd>→</kbd> to start · <kbd>P</kbd> presenter window · <kbd>?</kbd> all keys</p>
+  </div>
+  <svg viewBox="0 0 640 640" width="640" height="640" aria-label="Four graphs in four industries, all built on StateGraph">
+    <circle cx="320" cy="320" r="190" fill="none" stroke="#C9C3F7" stroke-width="2" stroke-dasharray="6 10" class="spin"/>
+    <path class="dg-line a flow" d="M320,232 L320,128"/>
+    <path class="dg-line a flow" d="M408,320 L470,320"/>
+    <path class="dg-line a flow" d="M320,408 L320,512"/>
+    <path class="dg-line a flow" d="M232,320 L170,320"/>
+    <circle r="5" class="dot-a"><animateMotion dur="1.8s" repeatCount="indefinite" path="M320,232 L320,128"/></circle>
+    <circle r="5" class="dot-t"><animateMotion dur="1.8s" begin="-.45s" repeatCount="indefinite" path="M408,320 L470,320"/></circle>
+    <circle r="5" class="dot-a"><animateMotion dur="1.8s" begin="-.9s" repeatCount="indefinite" path="M320,408 L320,512"/></circle>
+    <circle r="5" class="dot-t"><animateMotion dur="1.8s" begin="-1.35s" repeatCount="indefinite" path="M232,320 L170,320"/></circle>
+    <g>
+      <rect class="dg-box" x="220" y="62" width="200" height="66" rx="12"/><text class="dg-t" x="320" y="92" text-anchor="middle">Insurance</text><text class="dg-t s" x="320" y="114" text-anchor="middle">claim intake</text>
+      <rect class="dg-box" x="470" y="287" width="170" height="66" rx="12"/><text class="dg-t" x="555" y="317" text-anchor="middle">HR</text><text class="dg-t s" x="555" y="339" text-anchor="middle">CV screening</text>
+      <rect class="dg-box" x="220" y="512" width="200" height="66" rx="12"/><text class="dg-t" x="320" y="542" text-anchor="middle">Telecom</text><text class="dg-t s" x="320" y="564" text-anchor="middle">support router</text>
+      <rect class="dg-box" x="0" y="287" width="170" height="66" rx="12"/><text class="dg-t" x="85" y="317" text-anchor="middle">Logistics</text><text class="dg-t s" x="85" y="339" text-anchor="middle">exceptions</text>
+    </g>
+    <circle cx="320" cy="320" r="88" fill="none" stroke="#5B4FE0" stroke-width="3" class="hub-ring"/>
+    <circle cx="320" cy="320" r="88" fill="#5B4FE0"/>
+    <text x="320" y="312" text-anchor="middle" class="dg-t w" style="font-size:19px;font-weight:700">State</text>
+    <text x="320" y="338" text-anchor="middle" class="dg-t w" style="font-size:19px;font-weight:700">Graph()</text>
+  </svg>
+  <aside class="notes">
+    <ul>
+      <li>Welcome back. The LangChain practical built four <b>single agents</b>. Today we build four jobs that one agent cannot do well alone. Each one is a <b>graph</b>.</li>
+      <li>About <b>130 minutes</b>: a short theory part, then four use cases. Each use case ends deployed in the k3d cluster from the LangChain practical, each in its own Kubernetes shape. A dark “Now let’s look at the code” slide means: switch to the editor.</li>
+      <li>Everything runs on Gemma 4 E4B in Unsloth Studio, on this laptop, behind the AI gateway (LiteLLM). Every number on the slides is from a real run, 2026-10-23 to 2026-10-25.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-section="Intro" data-title="Agenda">
+  <header class="hd"><div class="eyebrow">Agenda</div><h2 class="title">Six sections, eight code stops</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="agenda-bar">
+      <div style="--m:16;--i:0">01</div><div style="--m:26;--i:1">02</div><div style="--m:24;--i:2">03</div><div style="--m:26;--i:3">04</div><div style="--m:26;--i:4">05</div><div style="--m:10;--i:5">06</div>
+    </div>
+    <div class="agenda-ticks abs"><span style="left:0">0:00</span><span style="left:23.44%">0:30</span><span style="left:46.88%">1:00</span><span style="left:70.31%">1:30</span><span class="end">2:08</span></div>
+    <div class="agenda-grid">
+      <div class="agenda-item anim" style="--d:.30s"><div class="n">01</div><div><div class="t">From one agent to a graph</div><div class="s">what you have · when a graph · where it runs</div></div><div class="m">16′</div></div>
+      <div class="agenda-item anim" style="--d:.36s"><div class="n">02</div><div><div class="t">Insurance</div><div class="s">claim intake · parallel checks · an adjuster · 2 replicas</div></div><div class="m">26′</div></div>
+      <div class="agenda-item anim" style="--d:.42s"><div class="n">03</div><div><div class="t">HR</div><div class="s">CV screening · map-reduce with Send · a Job per opening</div></div><div class="m">24′</div></div>
+      <div class="agenda-item anim" style="--d:.48s"><div class="n">04</div><div><div class="t">Telecom</div><div class="s">support router · agents as nodes · a check · a staff inbox</div></div><div class="m">26′</div></div>
+      <div class="agenda-item anim" style="--d:.54s"><div class="n">05</div><div><div class="t">Logistics</div><div class="s">shipment exceptions · a bounded loop · a queue + workers</div></div><div class="m">26′</div></div>
+      <div class="agenda-item anim" style="--d:.60s"><div class="n">06</div><div><div class="t">Wrap-up</div><div class="s">lessons learned · exercises · what is next</div></div><div class="m">10′</div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Section 01 is theory: what we can already build, which jobs need a graph, and the one question that picks the Kubernetes shape.</li>
+      <li>Sections 02–05 are the use cases. Each one: the job, the graph, the key LangGraph part, what went wrong on the first runs, the code — then the same graph deployed into the cluster, and its deploy code.</li>
+      <li>The order goes from simple to harder: parallel steps → one branch per item → agents inside a graph → a loop behind a queue.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 01 FROM ONE AGENT TO A GRAPH -->
+
+<section class="slide divider" data-section="01 · From one agent to a graph" data-min="16" data-title="01 · From one agent to a graph">
+  <div class="num">01</div>
+  <h2>From one agent to a graph</h2>
+  <p class="sub">What you can already build, the signs that one agent is not enough — and the one question that picks where a graph runs.</p>
+  <div class="meta"><span class="chip time">≈ 16 min</span><span class="chip">theory · the same cluster as before</span><span class="chip">no code stop</span></div>
+  <aside class="notes"><p>Ask the room first: “Name one process in your company that has a form, three checks and a person who signs.” Keep the answers. We come back to them in the wrap-up.</p></aside>
+</section>
+
+<section class="slide" data-title="Everything you have">
+  <header class="hd"><div class="eyebrow">01 · From one agent to a graph · recap</div><h2 class="title">You already have every part</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="grid4" style="gap:18px">
+      <div class="card tight anim" style="--d:.10s"><div class="kicker">00 · basics</div><h4>Nodes and edges</h4><p>one node · many nodes · an <code>if</code> · a loop</p></div>
+      <div class="card tight anim" style="--d:.15s"><div class="kicker">01 · simple</div><h4>The model in a node</h4><p>an LLM call · RAG · a human · a subgraph</p></div>
+      <div class="card tight anim" style="--d:.20s"><div class="kicker">03 · chat · 05 · agent</div><h4>Messages and ReAct</h4><p>chat history · the agent loop, by hand and ready-made</p></div>
+      <div class="card tight anim" style="--d:.25s"><div class="kicker">06 · agents</div><h4>Agents together</h4><p>collaboration · agent as a tool · supervisor · swarm</p></div>
+    </div>
+    <div class="grid4 mt-m" style="gap:18px">
+      <div class="card tight accent-top anim" style="--d:.30s"><div class="kicker">LangChain 10–13</div><h4>One agent</h4><p><code>create_agent(model, tools)</code> · structured output</p></div>
+      <div class="card tight accent-top anim" style="--d:.35s"><div class="kicker">LangChain 15 · 30</div><h4>Memory and a pause</h4><p>a checkpointer · <code>thread_id</code> · pause · ask · resume</p></div>
+      <div class="card tight accent-top anim" style="--d:.40s"><div class="kicker">LangChain 50</div><h4>Rules in code</h4><p>the model proposes · code and people decide</p></div>
+      <div class="card tight accent-top anim" style="--d:.45s"><div class="kicker">LangChain 50 · deploy</div><h4>A cluster on the laptop</h4><p>k3d · Job · Deployment · CronJob</p></div>
+    </div>
+    <div class="callout mt-m f"><span class="lbl">Today</span><b>Four real processes</b>, each a <code>StateGraph</code>. New: parallel nodes, <code>Send</code>, an agent as a node, a bounded loop, a queue.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Top row: the LangGraph lessons 00–06. You drew nodes and edges, put a model in a node, built the ReAct loop by hand, and let agents work together.</li>
+      <li>Bottom row, purple edge: the LangChain lessons and the LangChain practical. One agent, memory, a human pause, rules in code, and the k3d cluster.</li>
+      <li><kbd>→</kbd> Today we combine both: real processes as graphs. Five ideas are new in practice; each use case shows one or two.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="When one agent is not enough">
+  <header class="hd"><div class="eyebrow">01 · From one agent to a graph · the signs</div><h2 class="title">When is <span class="hl">one</span> agent not enough?</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>The sign in the job</th><th>What one agent does</th><th>The graph answer</th><th class="c">Today</th></tr></thead>
+      <tbody>
+        <tr class="f"><td>Three checks that do not depend on each other</td><td>calls them one after the other — or skips one</td><td><b>parallel nodes</b>, then one node that waits for all</td><td class="star c">1</td></tr>
+        <tr class="f"><td>The same work for 6, 60 or 600 items</td><td>one long context with every item in it</td><td><b><code>Send</code></b>: one branch per item, a reducer joins them</td><td class="star c">2</td></tr>
+        <tr class="f"><td>Different experts for different questions</td><td>one prompt with every tool of every team</td><td><b>a router</b> + one agent per team, as nodes</td><td class="star c">3</td></tr>
+        <tr class="f"><td>A plan must pass hard rules</td><td>says “OK” and hopes</td><td><b>a loop</b>: code checks, the model tries again, at most N times</td><td class="star c">4</td></tr>
+        <tr class="f"><td>A person decides — maybe days later</td><td>a middleware pause inside the agent loop</td><td><b><code>interrupt()</code></b> in any node + a checkpointer</td><td class="star c">1 3 4</td></tr>
+      </tbody>
+    </table>
+    <div class="callout mt-m f"><span class="lbl">The test</span>Can you <b>draw the steps</b> before the case arrives? Then draw them as a graph. The model fills only the boxes that need judgment.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>In the LangChain practical, one agent was enough: one job, a few tools, the model picks the order.</li>
+      <li><kbd>→</kbd> Row by row: each sign is one of today’s examples. The right column says which.</li>
+      <li>The last row: the agent of the LangChain practical could pause too, but only before a tool call. In a graph any node can pause — the adjuster, the staff inbox, the ops desk.</li>
+      <li><kbd>→</kbd> The test: if you can draw the process on a whiteboard before the first case, you know the steps. Then a model should not pick them.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Four graphs, four industries">
+  <header class="hd"><div class="eyebrow">01 · From one agent to a graph · use cases</div><h2 class="title">Four graphs, four industries</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>#</th><th>Industry</th><th>The graph</th><th>The one new idea</th><th>Real world</th></tr></thead>
+      <tbody>
+        <tr><td class="star">1</td><td>Insurance</td><td>extract → 3 checks at once → triage → fast track or an adjuster → letter</td><td>Code decides the route; <b>a person decides the money</b></td><td><a href="https://www.allianz.com/en/mediacenter/news/articles/251103-when-the-storm-clears-so-should-the-claim-queue.html" target="_blank" rel="noopener">Allianz, Project Nemo</a></td></tr>
+        <tr><td class="star">2</td><td>HR</td><td>one branch per CV → rank → a note for the manager</td><td><b>Every “yes” needs proof</b> that code finds in the CV</td><td><a href="https://artificialintelligenceact.eu/annex/3/" target="_blank" rel="noopener">EU AI Act, Annex III 4(a)</a></td></tr>
+        <tr><td class="star">3</td><td>Telecom</td><td>a router → billing, tech, sales or a person; one chat moves between them</td><td><b>Check the reply against the CRM</b>, not only the prompt</td><td><a href="https://www.vodafone.com/news/technology/meet-super-tobi-vodafone-s-new-generative-ai-virtual-assistant-now-serving-customers-in-multiple-countries" target="_blank" rel="noopener">Vodafone SuperTOBi</a></td></tr>
+        <tr><td class="star">4</td><td>Logistics</td><td>the model plans, code checks, at most 3 plans — or ops decides</td><td><b>A queue</b> between the world and the model</td><td><a href="https://www.chrobinson.com/en-us/about-us/newsroom/press-releases/2026/chrobinson-lean-ai-agents-for-ltl-pickup-efficiency/" target="_blank" rel="noopener">C.H. Robinson</a></td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn mt-m f"><span class="lbl">Careful</span>The companies are fictional: Elbe Mutual, Pilsen Robotics, Snezka Mobile, Danube Freight. The <b>shape of the job</b> is real — each link goes to the original source.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One graph per industry. Each shows one new LangGraph idea and one way to keep quality under control.</li>
+      <li>The real-world column: each link is the primary source — the company’s own newsroom, or the law text. Open one if someone asks.</li>
+      <li><kbd>→</kbd> All data in the examples is invented. Every person, car, CV and shipment.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="The one rule">
+  <blockquote>The model <em>proposes</em>. Code <em>checks</em>.<br>A person decides what<br>code cannot.</blockquote>
+  <p class="by">The rule behind all four graphs — the LangChain rule, with one more box for a person</p>
+  <aside class="notes">
+    <ul>
+      <li>In all four graphs the rules with money, law and safety are plain code. The model reads, plans and writes.</li>
+      <li>When a plan breaks a rule, the graph says why and the model tries again — or a person takes over.</li>
+      <li>Watch for this sentence in every use case: which box is the model, which is code, which is a person.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Who does what in a node">
+  <header class="hd"><div class="eyebrow">01 · From one agent to a graph · the nodes</div><h2 class="title">Half of the boxes are <span class="hl">plain code</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th>Graph</th><th>model</th><th>code</th><th>a person</th></tr></thead>
+      <tbody>
+        <tr><td>1 · Insurance</td><td><code>extract</code> · <code>assess_damage</code> · <code>write_letter</code></td><td><code>check_policy</code> · <code>check_history</code> · <code>triage</code> · <code>fast_track</code> · <code>settle</code></td><td><code>adjuster</code></td></tr>
+        <tr><td>2 · HR</td><td><code>screen_cv</code> · <code>write_summary</code></td><td><code>load</code> · <code>rank</code></td><td>— a person invites</td></tr>
+        <tr><td>3 · Telecom</td><td><code>router</code> · <code>billing</code> · <code>tech</code> · <code>sales</code></td><td><code>check</code> · <code>human</code></td><td><code>staff</code></td></tr>
+        <tr><td>4 · Logistics</td><td><code>plan</code></td><td><code>triage</code> · <code>gather</code> · <code>check</code> · <code>act</code></td><td><code>escalate</code></td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:14px">
+      <div class="card center anim" style="--d:.3s"><div class="big-stat accent">13 / 26</div><div class="stat-lbl">nodes are plain code — no model call</div></div>
+      <div class="card center anim" style="--d:.45s"><div class="big-stat" style="color:var(--c-low)">3</div><div class="stat-lbl">nodes wait for a person,<br>with <code>interrupt()</code></div></div>
+      <div class="callout f"><span class="lbl">So</span>A code node is free, fast and gives the same answer every time. Use the model only where a rule cannot be written.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>I counted the nodes in the four <code>graph.py</code> files: 26 nodes. 13 are plain Python, 10 call the model, 3 wait for a person.</li>
+      <li>HR has no person node. The graph never rejects anybody: it hands a ranked list to a recruiter, who decides who is invited.</li>
+      <li><code>screen_cv</code> is mixed: the model reads the CV, then code checks every quote. That is section 03.</li>
+      <li><kbd>→</kbd> The message: a graph is mostly ordinary code. The model is a few boxes in it.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Where it runs · which shape">
+  <header class="hd"><div class="eyebrow">01 · Where it runs · the right shape</div><h2 class="title">One question: <span class="hl">does the work end, and who starts it?</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>Graph</th><th>The shape of the work</th><th>Kubernetes</th><th>Where the state lives</th></tr></thead>
+      <tbody>
+        <tr><td>1 · Insurance</td><td>claims at any time; an adjuster answers days later</td><td><b>Deployment + Service</b> × 2, the graph inside</td><td>checkpoints + claims in Postgres</td></tr>
+        <tr class="f"><td>2 · HR</td><td>one opening in, one shortlist out — it ends</td><td><b>Job</b> per opening, created by the backend</td><td>screenings in Postgres; the Job sends the result back</td></tr>
+        <tr class="f"><td>3 · Telecom</td><td>a chat that waits for the next message</td><td><b>Deployment + Service</b> × 2, the graph inside</td><td>chats + CRM in Postgres</td></tr>
+        <tr class="f"><td>4 · Logistics</td><td>events in bursts, from other systems</td><td><b>API + worker Deployments + Redis</b> (Celery)</td><td>events + checkpoints in Postgres, the queue in Redis</td></tr>
+      </tbody>
+    </table>
+    <div class="grid3 mt-m">
+      <div class="callout f"><span class="lbl">New today</span><b>A queue with workers</b>: the shape the LangChain practical did not need.</div>
+      <div class="callout f"><span class="lbl">Every app</span>A <code>backend/</code>, a React <code>frontend/</code>, a Dockerfile for each, a <code>k8s/</code> folder, its own namespace.</div>
+      <div class="callout warn f"><span class="lbl">Careful</span>The graph is the same in all four places: the terminal, the laptop web app, the cluster. Only the checkpointer changes.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The same question as in the LangChain practical, with one more part: who starts the work? A person in a browser, the backend, or another company's system.</li>
+      <li><kbd>→</kbd> HR ends: one opening, one shortlist. So a Job, like the automotive example.</li>
+      <li><kbd>→</kbd> Telecom is a chat, like the shop and the airline: a web server that stays up.</li>
+      <li><kbd>→</kbd> Logistics is new: carriers send events in bursts. A queue sits between them and the model.</li>
+      <li>This table is the map for the rest of the lesson: each use case ends with its own deploy part, in this shape.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Where it runs · four rules">
+  <header class="hd"><div class="eyebrow">01 · Where it runs · the rules</div><h2 class="title">Four rules hold for all four</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:20px 24px">
+    <div class="card f"><div class="kicker">1 · A pause is a row, not a process</div><p><code>interrupt()</code> saves the run in the checkpoint store and the call ends. The answer — a minute or a week later, on any pod — loads the run and goes on.</p></div>
+    <div class="card f"><div class="kicker">2 · State lives outside the pod</div><p>On the laptop a SQLite file, in the cluster Postgres (<code>CHECKPOINT_URL</code>). Any replica answers; a restart loses nothing.</p></div>
+    <div class="card f"><div class="kicker">3 · A pod gets only the secrets it needs</div><p>The backends of examples 2 and 4 call no model, so they have <b>no model key</b>. Only the Job and the workers have it.</p></div>
+    <div class="card f"><div class="kicker">4 · Protect the model server</div><p><code>max_concurrency</code> (example 2) and the worker count (example 4) limit how many calls reach the model at the same time.</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Rule 1 is the most important one for graphs. Three of the four graphs wait for a person. Not one of them keeps a process alive while it waits.</li>
+      <li>Rule 2: the same <code>checkpointer.py</code> in every example. A URL picks SQLite or Postgres.</li>
+      <li>Rule 3: least rights. A web server that only starts Jobs or fills a queue has no reason to hold the model key.</li>
+      <li>Rule 4: a graph can start many model calls at once — six CVs, a storm of events. A small local model server cannot take them all. The graph or the queue must limit it.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Where it runs · the same cluster">
+  <header class="hd"><div class="eyebrow">01 · Where it runs · the cluster</div><h2 class="title">The same k3d cluster, <span class="hl">four new namespaces</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>#</th><th>Namespace</th><th>Images</th><th>Laptop · backend / UI</th><th>port-forward</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>claims</code></td><td>backend · frontend</td><td><code>:8101</code> / <code>:5181</code></td><td><code>:8090</code></td></tr>
+          <tr><td>2</td><td><code>hr</code></td><td>cv-screener · backend · frontend</td><td><code>:8102</code> / <code>:5182</code></td><td><code>:8091</code></td></tr>
+          <tr><td>3</td><td><code>telecom</code></td><td>backend · frontend</td><td><code>:8103</code> / <code>:5183</code></td><td><code>:8092</code></td></tr>
+          <tr><td>4</td><td><code>logistics</code></td><td>backend (API + worker) · frontend</td><td><code>:8104</code> / <code>:5184</code></td><td><code>:8093</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-title">each example · k8s/deploy.sh</div>
+<pre class="code xs" data-lang="bash" data-lines="1-2@1-1 3-4@2-2 5-6@3"><code>docker build --load -t localhost/claims-backend:1.0 backend
+docker build --load -t localhost/claims-frontend:1.0 frontend
+k3d image import localhost/claims-backend:1.0 \
+  localhost/claims-frontend:1.0 -c langchain-agents
+kubectl apply -k k8s/                 # Postgres and Redis: the nodes pull them
+kubectl -n claims port-forward svc/frontend 8090:80</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f"><div class="kicker">One script</div><p><code>./k8s/deploy.sh</code> builds, imports, applies, restarts the pods and keeps the port-forward open — also when a pod is replaced. Run it again after every change.</p></div>
+      <div class="callout warn f"><span class="lbl">Careful</span>The cluster exists already: <code>k3d cluster start langchain-agents</code>, not <code>create</code>. Before an apply: <code>kubectl config current-context</code>.</div>
+      <div class="card tight f"><div class="kicker">Watch it</div><p>Headlamp, or <code>kubectl -n hr get jobs,pods -w</code> next to the browser.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>No new cluster today. The k3d cluster <code>langchain-agents</code> from the LangChain practical (<code>0_local_kubernetes</code>) holds all eight examples, each in its own namespace.</li>
+      <li>Left: one row per example. Each has its own ports on the laptop, so all four can run at the same time.</li>
+      <li>The code: the same three steps as before. Build with <code>--load</code>, or Podman keeps the image in the builder and k3d imports a stale one.</li>
+      <li><kbd>→</kbd> <code>deploy.sh</code> does it all and restarts the pods, so a new image with the same tag is really used.</li>
+      <li><kbd>→</kbd> If Podman was restarted, the cluster is stopped: start it. A second <code>create</code> fails.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 02 INSURANCE -->
+
+<section class="slide divider" data-section="02 · Insurance" data-min="26" data-title="02 · Insurance · claim intake">
+  <div class="num">02</div>
+  <h2>Insurance · car claim intake</h2>
+  <p class="sub">Three checks at the same time. Code picks the route. A person decides the money — minutes or days later.</p>
+  <div class="meta"><span class="chip time">≈ 26 min</span><span class="chip">parallel nodes · conditional edge · interrupt() · 2 replicas</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>The simplest graph of the four: no loop, no agent inside. But it already has the three kinds of box — model, code, a person. At the end it runs as a web app with 2 replicas, and a claim waits for an adjuster while we delete both pods.</p></aside>
+</section>
+
+<section class="slide" data-title="Insurance · the job">
+  <header class="hd"><div class="eyebrow">02 · Insurance · the job</div><h2 class="title">One report, five things to check</h2><div class="rule"></div></header>
+  <div class="body grid-4-6 vcenter">
+    <div class="bubble anim" style="--d:.15s"><div class="who">Policyholder · claim form</div>On <b>18 October 2026</b> my car was parked at the Tesco in Brno. Someone reversed into it and drove off. The rear bumper and the left tail light are broken. The body shop quoted <b>1,840 EUR</b>.</div>
+    <div>
+      <div class="kicker">What a claims handler does today</div>
+      <div class="num-list">
+        <div class="f"><span>Read the report → date, peril, damage, estimate, police report</span></div>
+        <div class="f"><span>Policy: active on that day? does it cover a <b>collision</b>? how much after the deductible?</span></div>
+        <div class="f"><span>History: a new policy? many claims? the same loss twice?</span></div>
+        <div class="f"><span>Damage: does a bumper and a tail light fit a parking hit?</span></div>
+        <div class="f"><span>Pay at once — or hand it to an adjuster · then write the letter</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout mt-m f" style="position:absolute;left:88px;right:88px;bottom:70px"><span class="lbl">Real world</span>Allianz runs claims with “seven task-specific AI agents to handle everything from coverage checks to fraud detection” — and “by design, payout decisions are never automated” (<a href="https://www.allianz.com/en/mediacenter/news/articles/251103-when-the-storm-clears-so-should-the-claim-queue.html" target="_blank" rel="noopener">Allianz, Project Nemo, 2025-11-03</a>).</div>
+  <aside class="notes">
+    <ul>
+      <li>Read the report aloud. This is a first notice of loss (FNOL): the customer’s own words, no form fields.</li>
+      <li><kbd>→</kbd> Steps 2, 3 and 4 do not depend on each other. A person does them one after the other. A graph does them at the same time.</li>
+      <li>Step 2 is maths with a contract. Step 3 is a lookup. Only steps 1 and 4 need a model.</li>
+      <li><kbd>→</kbd> The Allianz quote is the design of this example: many checks are automated, the money is a person’s decision.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Insurance · the graph">
+  <header class="hd"><div class="eyebrow">02 · Insurance · the design</div><h2 class="title">Nine nodes: three read, five compute, <span class="hl">one is a person</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 560" width="1424" height="560" aria-label="extract, then three checks in parallel, then triage; fast track or an adjuster; then settle and write the letter">
+      <text class="dg-t s" x="405" y="22" text-anchor="middle">at the same time</text>
+      <path class="dg-line" d="M290,32 L520,32" stroke-dasharray="4 5"/>
+      <rect class="dg-box accent" x="0" y="200" width="190" height="80" rx="14"/><text class="dg-t" x="95" y="234" text-anchor="middle">extract</text><text class="dg-t s" x="95" y="258" text-anchor="middle">model → ClaimFacts</text>
+      <rect class="dg-box" x="290" y="60" width="230" height="80" rx="14"/><text class="dg-t" x="405" y="94" text-anchor="middle">check_policy</text><text class="dg-t s" x="405" y="118" text-anchor="middle">code · covered? payout</text>
+      <rect class="dg-box" x="290" y="200" width="230" height="80" rx="14"/><text class="dg-t" x="405" y="234" text-anchor="middle">check_history</text><text class="dg-t s" x="405" y="258" text-anchor="middle">code · fraud signals</text>
+      <rect class="dg-box accent" x="290" y="340" width="230" height="80" rx="14"/><text class="dg-t" x="405" y="374" text-anchor="middle">assess_damage</text><text class="dg-t s" x="405" y="398" text-anchor="middle">model · fits the story?</text>
+      <path class="dg-line a" d="M190,226 L286,104" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M190,240 L286,240" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M190,254 L286,376" marker-end="url(#ah-a)"/>
+      <rect class="dg-box" x="620" y="200" width="170" height="80" rx="14"/><text class="dg-t" x="705" y="234" text-anchor="middle">triage</text><text class="dg-t s" x="705" y="258" text-anchor="middle">code · the route</text>
+      <path class="dg-line" d="M520,100 L616,226" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M520,240 L616,240" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M520,380 L616,254" marker-end="url(#ah)"/>
+      <rect class="dg-box" x="870" y="100" width="210" height="80" rx="14"/><text class="dg-t" x="975" y="134" text-anchor="middle">fast_track</text><text class="dg-t s" x="975" y="158" text-anchor="middle">code · pay at once</text>
+      <rect class="dg-box" x="870" y="300" width="210" height="80" rx="14" style="stroke:#F0603C;stroke-width:2"/><text class="dg-t" x="975" y="334" text-anchor="middle">adjuster</text><text class="dg-t s" x="975" y="358" text-anchor="middle" style="fill:#B9401F">a person · interrupt()</text>
+      <path class="dg-line" d="M790,228 L866,146" marker-end="url(#ah)"/>
+      <path class="dg-line o" d="M790,252 L866,334" marker-end="url(#ah-o)"/>
+      <rect class="dg-box" x="1130" y="200" width="130" height="80" rx="14"/><text class="dg-t" x="1195" y="234" text-anchor="middle">settle</text><text class="dg-t s" x="1195" y="258" text-anchor="middle">code</text>
+      <path class="dg-line" d="M1080,140 L1126,226" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M1080,340 L1126,254" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="1095" y="380" width="200" height="80" rx="14"/><text class="dg-t" x="1195" y="414" text-anchor="middle">write_letter</text><text class="dg-t s" x="1195" y="438" text-anchor="middle">model · the letter</text>
+      <path class="dg-line a" d="M1195,280 L1195,376" marker-end="url(#ah-a)"/>
+      <g class="svg-f" data-step="1">
+        <text class="dg-t s" x="705" y="306" text-anchor="middle">waits for all three</text>
+        <text class="dg-t s" x="975" y="82" text-anchor="middle">covered · no signal · ≤ 1,000 EUR</text>
+        <text class="dg-t s" x="935" y="408" text-anchor="middle" style="fill:#B9401F">every other claim — even a “no”</text>
+      </g>
+      <g class="svg-f" data-step="2">
+        <rect class="dg-box accent" x="0" y="500" width="22" height="22" rx="5"/><text class="dg-t s" x="32" y="517">the model reads and writes</text>
+        <rect class="dg-box" x="300" y="500" width="22" height="22" rx="5"/><text class="dg-t s" x="332" y="517">plain code decides (rules.py)</text>
+        <rect class="dg-box" x="620" y="500" width="22" height="22" rx="5" style="stroke:#F0603C;stroke-width:2"/><text class="dg-t s" x="652" y="517">a person decides the money</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left to right. <code>extract</code> turns the customer’s words into data. Then three checks start at the same time.</li>
+      <li><code>check_policy</code> and <code>check_history</code> are plain code: they finish in milliseconds. <code>assess_damage</code> calls the model.</li>
+      <li><kbd>→</kbd> <code>triage</code> waits for all three, then picks the route in code. Fast track only for a covered claim, with no signal, up to 1,000 EUR. Everything else goes to an adjuster — also a clear “no”, because an automatic rejection is a decision about a person.</li>
+      <li><kbd>→</kbd> The colours: purple = the model, grey = code, orange = a person. We use them in all four graphs.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Insurance · fan out, fan in">
+  <header class="hd"><div class="eyebrow">02 · Insurance · parallel nodes</div><h2 class="title">Fan out, fan in: <span class="hl">four lines</span> of code</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">backend/graph.py · build_graph()</div>
+<pre class="code sm" data-lang="py" data-lines="1@1-1 2-3@2-2 4@3-3 5@4-4 6-9@5"><code>graph.add_edge(START, "extract")
+for check in ("check_policy", "check_history", "assess_damage"):
+    graph.add_edge("extract", check)    # fan out: same time
+graph.add_edge(["check_policy", "check_history",
+                "assess_damage"], "triage")  # fan in: wait for all
+graph.add_conditional_edges("triage", after_triage)
+graph.add_edge("fast_track", "settle")
+graph.add_edge("adjuster", "settle")
+graph.add_edge("settle", "write_letter")</code></pre>
+      <div class="code-title mt-s">the router is a plain function</div>
+<pre class="code xs" data-lang="py"><code>def after_triage(state) -> Literal["fast_track", "adjuster"]:
+    return state["route"]          # triage (code) wrote it</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="2"><div class="kicker">Three edges out</div><p>Three nodes after one node = <b>one step</b>. LangGraph runs them at the same time, and each writes its own key of the state: <code>policy</code>, <code>history</code>, <code>damage</code>.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">A list of sources</div><p><code>add_edge([a, b, c], "triage")</code> — triage runs <b>once</b>, after all three. Three single edges would also work here: they end in the same step.</p></div>
+      <div class="card tight f" data-step="4"><div class="kicker">The route is code</div><p>No model picks the branch. <code>triage</code> applies the rules, <code>after_triage</code> reads the result.</p></div>
+      <div class="term f" data-step="5" style="background:#15161C"><div class="term-bar"><i></i><i></i><i></i><span>uv run main.py 2 · real run · 2026-10-25</span></div>
+<pre style="font-size:13.5px"><span class="out">[  1.4s] extract
+[  1.4s] check_policy     <span class="c">code: done at once</span>
+[  1.4s] check_history    <span class="c">code: done at once</span>
+[  4.7s] assess_damage    <span class="c">the model: 3.3 s</span>
+[  4.7s] triage           <span class="hi">route: adjuster</span></span></pre></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: every graph starts at <code>START</code>.</li>
+      <li>Step 2: three edges out of <code>extract</code>. That is the whole fan-out. No threads, no <code>asyncio.gather</code> in our code.</li>
+      <li>Step 3: the fan-in. With a list, LangGraph waits until every source has run. Here the three single edges would behave the same, because the three checks end in the same step. The list says what we mean, and it stays right if one check gets a second step later.</li>
+      <li>Step 4: the conditional edge. The function returns the name of the next node.</li>
+      <li>Step 5: a real run. The two code checks are done with <code>extract</code>; the model’s check takes 3.3 s. Here the gain is small, because two checks are code. It grows when each check calls a slow system: then the step takes as long as the slowest check, not the sum.</li>
+      <li>Each parallel node returns a different key. If two of them wrote the same key, you would need a reducer — that comes in section 03.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Insurance · a person decides the money">
+  <header class="hd"><div class="eyebrow">02 · Insurance · rules in code · human in the loop</div><h2 class="title">Code picks the route, <span class="hl">a person</span> decides the money</h2><div class="rule"></div></header>
+  <div class="body grid2">
+    <div>
+      <div class="code-title">backend/rules.py · triage()</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@1-1 4-7@2-2 8-11@3"><code>signals = list(history["flags"])
+if not damage["consistent"]:
+    signals.append("The damage does not fit the story.")
+if not policy["covered"]:
+    # even a clear NO goes to a person
+    return {"route": "adjuster", "signals": signals,
+            "recommendation": {"action": "reject", ...}}
+recommendation = {"action": "approve", "payout_eur": ...}
+if signals or facts["estimated_eur"] > FAST_TRACK_EUR:   # 1,000
+    return {"route": "adjuster", "signals": signals, ...}
+return {"route": "fast_track", "signals": [], ...}</code></pre>
+    </div>
+    <div>
+      <div class="code-title">backend/graph.py · adjuster()</div>
+<pre class="code xs" data-lang="py" data-lines="1-6@4-4 7-9@5"><code>def adjuster(state):
+    # the run stops HERE, saved in the checkpointer
+    answer = interrupt({
+        "claim_id": state["claim_id"],
+        "recommendation": state["recommendation"],
+        "signals": state["signals"]})
+    return {"decision": {"action": answer["action"],
+            "payout_eur": answer.get("payout_eur") or 0,
+            "by": "adjuster", "note": answer.get("note", "")}}</code></pre>
+      <div class="callout f" data-step="5"><span class="lbl">Resume</span><code>graph.astream(Command(resume={"action": "approve", "payout_eur": 1640}), config)</code> — the same <code>thread_id</code> = the claim id.</div>
+      <div class="callout warn f" data-step="6"><span class="lbl">Code still checks</span>An adjuster approves <b>99,999 EUR</b> → <code>400</code>: above the policy limit. <code>check_payout()</code> runs before the resume.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Steps 1–3: the triage rules. Plain Python — you can unit test them without a model.</li>
+      <li>Step 2 is the line to stop at: an uncovered claim is never rejected by the machine. It goes to a person with the recommendation “reject”.</li>
+      <li>Step 4: <code>interrupt()</code> in a node. Lesson 30 of LangChain used a middleware for the same thing. In a graph any node can pause, and it can show the person anything — here the recommendation and the signals.</li>
+      <li>Step 5: the answer comes back as the return value of <code>interrupt()</code>. The node runs again from its first line, so a node that pauses must not do anything before the interrupt that must not happen twice. Section 04 shows that bug.</li>
+      <li>Step 6: a person may change the amount, but not above the policy. We tested 99,999 EUR: the API refused it.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Insurance · what we saw">
+  <header class="hd"><div class="eyebrow">02 · Insurance · what we saw on the first runs</div><h2 class="title">Four surprises, four short fixes</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:18px 24px">
+    <div class="card tight f">
+      <div class="kicker bad">1 · A crack became “hail”</div>
+      <div class="fix"><div>A windscreen crack from a stone → <code>peril: "hail"</code>. <code>Literal[...]</code> alone was not enough.</div><div class="arrow-r">→</div><div>One description per value in the <code>Field</code>. 3 of 3 runs: <code>"glass"</code>.</div></div>
+    </div>
+    <div class="card tight f">
+      <div class="kicker bad">2 · json_schema mode</div>
+      <div class="fix"><div>A wrong date format, and once a wrong peril.</div><div class="arrow-r">→</div><div><code>method="function_calling"</code>: right in 2 of 2 runs. On a small model, try both.</div></div>
+    </div>
+    <div class="card tight f">
+      <div class="kicker bad">3 · A run hung for 10 minutes</div>
+      <div class="fix"><div>A dropped connection to the model. The OpenAI client waits <b>600 s</b> by default.</div><div class="arrow-r">→</div><div><code>timeout=120, max_retries=1</code>: it fails fast.</div></div>
+    </div>
+    <div class="card tight f">
+      <div class="kicker">4 · The note goes into the letter</div>
+      <p>The adjuster’s note becomes the reason in the customer’s letter. On purpose — so the UI calls it “note for the letter”. An internal note needs its own field.</p>
+    </div>
+  </div>
+  <div class="src" style="position:absolute;left:88px;bottom:58px">Terminal, Gemma 4 E4B: 7.0 s (windscreen, fast track) · 7.4 s (hit-and-run, to the adjuster) · 8.2 s (theft) — measured 2026-10-23</div>
+  <aside class="notes">
+    <ul>
+      <li>All four came from real runs while building this example.</li>
+      <li>Card 1: the type says which values are allowed, not what they mean. The model needs the meaning: “glass = only a window or the windscreen broke”.</li>
+      <li>Card 2: the same schema, two ways to ask for it. On this model function calling won. That can change with the next model — test it.</li>
+      <li>Card 3: the most expensive default in the stack. Set a timeout on every client. In section 05 the timeout becomes part of a time budget.</li>
+      <li>Card 4: not a bug, a design choice. Say it out loud, or someone writes “fraud suspected” in the note.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 1 insurance">
+  <header class="hd"><div class="eyebrow">Code stop 1 / 8 · 02 · Insurance · the graph</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>1_insurance_claim_intake/backend</code><span class="stop-meta"><span class="stop-chip">offline</span><span class="stop-chip">≈ 7 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">1_insurance_claim_intake/backend/</span>
+├── <span class="go">graph.py</span>        <span class="c">ClaimFacts · 9 nodes · build_graph</span>
+├── <span class="go">rules.py</span>        <span class="c">policy · history · triage · payout</span>
+├── claims.py       <span class="c">the claims register</span>
+├── checkpointer.py <span class="c">SQLite / Postgres</span>
+├── <span class="go">main.py</span>         <span class="c">the terminal: you are the adjuster</span>
+├── server.py       <span class="c">the API → code stop 2</span>
+└── data/policies.json <span class="c">3 policies · 4 claims</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>graph.py</code> — <code>build_graph()</code>: the fan-out, the list in the fan-in, the conditional edge.</li><li><code>rules.py</code> — <code>triage()</code>: why even a “no” goes to a person.</li><li><code>graph.py</code> — <code>ClaimFacts</code>: the description per <code>peril</code>. Then <code>adjuster()</code>.</li><li>Run <code>main.py 1</code> (fast track), then <code>main.py 2</code> and approve.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/1_insurance_claim_intake/backend · 2026-10-25</span></div>
+<pre><span class="cmd">uv run main.py 2</span><span class="out">[  4.7s] triage   {"route": "adjuster", ... "payout_eur": 1640.0}
+<span class="warn">!!! A CLAIM WAITS FOR AN ADJUSTER !!!</span>
+[a]pprove / [c]hange the amount / [r]eject ? a
+[  5.2s] write_letter  {"letter": "Dear Jana Dvorakova, ...
+<span class="hi">DECISION (adjuster): approve 1640.0 EUR</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Switch to the editor. Open <code>50_practical/1_insurance_claim_intake/backend</code>. The frontend and <code>k8s/</code> come in the deploy part, code stop 2.</li><li>The payout: 1,840 EUR estimate − 200 EUR deductible = 1,640 EUR. Code computed it; the letter only repeats it.</li><li>Live timing: the first run after the model was idle took 21.7 s (the first call was slow); the next one 5.2 s. If the first run is slow, say why.</li><li>Good live test: <code>main.py 4</code> — the policy ended on 2026-09-30. The recommendation is “reject”, and it still waits for you.</li></ul></aside>
+</section>
+
+<section class="slide" data-title="Insurance · deploy · architecture">
+  <header class="hd"><div class="eyebrow">02 · Insurance · deploy · architecture</div><h2 class="title">Namespace <span class="hl">claims</span>: the graph inside a web server</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <svg viewBox="0 0 860 444" width="860" height="444" aria-label="Namespace claims: frontend, backend with 2 replicas and Postgres; the backend calls the AI gateway on the laptop">
+      <text class="dg-t s" x="0" y="34">outside the cluster</text>
+      <rect class="dg-box" x="0" y="54" width="150" height="90" rx="12"/><text class="dg-t" x="75" y="88" text-anchor="middle">browser</text><text class="dg-t s" x="75" y="110" text-anchor="middle">port-forward</text><text class="dg-t s" x="75" y="130" text-anchor="middle">:8090</text>
+      <rect class="dg-box" x="0" y="216" width="150" height="84" rx="12"/><text class="dg-t" x="75" y="252" text-anchor="middle">AI gateway</text><text class="dg-t s" x="75" y="276" text-anchor="middle">laptop :24000</text>
+      <rect class="dg-box host" x="180" y="1" width="678" height="442" rx="16"/>
+      <text class="dg-t a" x="200" y="34">namespace claims</text>
+      <rect class="dg-box accent" x="200" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="295" y="80" text-anchor="middle">Deployment × 1</text><text class="dg-t" x="295" y="104" text-anchor="middle">frontend</text><text class="dg-t s" x="295" y="127" text-anchor="middle">nginx · svc :80</text>
+      <rect class="dg-box accent" x="425" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="520" y="80" text-anchor="middle">Deployment × 2</text><text class="dg-t" x="520" y="104" text-anchor="middle">backend</text><text class="dg-t s" x="520" y="127" text-anchor="middle">the graph · svc :8000</text>
+      <rect class="dg-box accent" x="650" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="745" y="80" text-anchor="middle">StatefulSet × 1</text><text class="dg-t" x="745" y="104" text-anchor="middle">postgres</text><text class="dg-t s" x="745" y="127" text-anchor="middle">svc :5432</text>
+      <path class="dg-line a" d="M150,99 L196,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M390,99 L421,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line" d="M615,99 L646,99" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M745,144 L745,160"/>
+      <rect class="dg-box soft" x="680" y="160" width="130" height="32" rx="8"/><text class="dg-t s" x="745" y="181" text-anchor="middle">PVC · 1 Gi</text>
+      <path class="dg-line a" d="M425,130 L408,130 L408,258 L154,258" marker-end="url(#ah-a)" stroke-dasharray="6 5"/><text class="dg-t s" x="290" y="248" text-anchor="middle">host.containers.internal</text>
+      <rect class="dg-box soft" x="440" y="216" width="400" height="84" rx="12"/><text class="dg-t" x="640" y="250" text-anchor="middle">checkpoints + claims</text><text class="dg-t s" x="640" y="274" text-anchor="middle">a waiting claim = rows, no pod waits</text>
+      <path class="dg-line" d="M745,192 L745,212" marker-end="url(#ah)"/>
+      <text class="dg-t s" x="200" y="340">config · secrets</text>
+      <rect class="dg-box" x="200" y="352" width="155" height="72" rx="10"/><text class="dg-t s a" x="277" y="374" text-anchor="middle">ConfigMap</text><text class="dg-t" x="277" y="395" text-anchor="middle" style="font-size:14px">backend</text><text class="dg-t s" x="277" y="414" text-anchor="middle" style="font-size:13px">→ backend</text>
+      <rect class="dg-box" x="365" y="352" width="155" height="72" rx="10"/><text class="dg-t s a" x="442" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="442" y="395" text-anchor="middle" style="font-size:14px">model-api-key</text><text class="dg-t s" x="442" y="414" text-anchor="middle" style="font-size:13px">→ backend</text>
+      <rect class="dg-box" x="530" y="352" width="155" height="72" rx="10"/><text class="dg-t s a" x="607" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="607" y="395" text-anchor="middle" style="font-size:14px">postgres</text><text class="dg-t s" x="607" y="414" text-anchor="middle" style="font-size:13px">→ backend + db</text>
+    </svg>
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>Comes from</th><th>Objects</th></tr></thead>
+        <tbody>
+          <tr><td><code>namespace.yaml</code></td><td>Namespace</td></tr>
+          <tr><td><code>frontend.yaml</code></td><td>Deployment + Service</td></tr>
+          <tr><td><code>backend.yaml</code></td><td>ConfigMap + Deployment + Service</td></tr>
+          <tr><td><code>postgres.yaml</code></td><td>StatefulSet + Service → PVC</td></tr>
+          <tr><td><code>secrets.yaml</code></td><td>2 Secrets, local defaults</td></tr>
+        </tbody>
+      </table>
+      <div class="callout f"><span class="lbl">Like the airline</span>The same shape as the airline in the LangChain practical. New: the pause is <b>inside a graph node</b>, not a tool call.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Everything in the frame lives in namespace <code>claims</code>: 10 objects from the YAML. The browser and the model are outside the cluster.</li>
+      <li>The graph runs inside the backend process. One HTTP call per new claim, one per adjuster decision.</li>
+      <li>Postgres holds two things: the checkpoints (every step of every claim) and the claims register. Both URLs point to the same database.</li>
+      <li>Nothing comes and goes: a Deployment never ends. A claim that waits for the adjuster is only rows in Postgres.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Insurance · deploy · a pause is a row">
+  <header class="hd"><div class="eyebrow">02 · Insurance · deploy · human in the loop on a server</div><h2 class="title">The adjuster answers on a pod that <span class="hl">did not exist</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <div class="code-title">backend/server.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-5@1-1 7-13@2"><code>async for update in graph.astream(payload, config(claim_id),
+                                  stream_mode="updates"):
+    for node, output in update.items():
+        if node == "__interrupt__":   # saved - the call ends here
+            yield emit(claim_id, {"type": "waiting", ...})
+
+@app.post("/api/claims/{claim_id}/decision")
+async def decide(claim_id: str, body: Decision):
+    state = await graph.aget_state(config(claim_id))
+    if not state.interrupts:
+        raise HTTPException(409, "This claim does not wait ...")
+    ...                                     # check_payout -> 400
+    return run(claim_id, Command(resume=body.model_dump()))</code></pre>
+      <p class="small f" data-step="2"><code>config(claim_id)</code> = <code>{"configurable": {"thread_id": claim_id}}</code>. One claim, one thread.</p>
+    </div>
+    <div class="term f" data-step="3" style="background:#15161C">
+      <div class="term-bar"><i></i><i></i><i></i><span>k3d on Podman · 2026-10-24</span></div>
+<pre style="font-size:13.5px;white-space:pre-wrap"><span class="out">POST /api/claims   the hit-and-run, 1,840 EUR
+<span class="warn">{"type": "waiting", ...}</span>   <span class="hi">5.6 s</span> to the adjuster</span><span class="cmd">kubectl -n claims delete pod -l app=backend</span><span class="out">2 pods deleted · 2 new pods ready in <span class="hi">6.2 s</span></span><span class="out">POST /api/claims/CLM-…/decision  {"action": "approve"}
+adjuster → settle → write_letter     <span class="hi">2.5 s</span>, on a new pod</span></pre>
+      <p class="small mt-s" style="color:#8A92A0">Earlier, in kind: 4 claims on both replicas, 6.1–9.3 s each · a decision 0.7–3.1 s</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the stream. When the graph reaches <code>adjuster</code>, the stream yields <code>__interrupt__</code> and ends. The browser gets a “waiting” line; the HTTP call is over.</li>
+      <li>Step 2: the decision, minutes or days later. <code>aget_state</code> loads the thread from Postgres; <code>Command(resume=…)</code> continues from the waiting node.</li>
+      <li><kbd>→</kbd> Step 3: the test. A claim waited, we deleted both backend pods, Kubernetes started two new ones, and the decision went to a pod that was not there when the claim arrived. The run went on from <code>adjuster</code>.</li>
+      <li>The 409: a second click on “approve” finds no interrupt — the claim is done. No double payout.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Insurance · deploy · a web server, or not?">
+  <header class="hd"><div class="eyebrow">02 · Insurance · deploy · the right place</div><h2 class="title">Is a web server the right place for a graph?</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>The run</th><th>Where it belongs</th><th>Examples</th></tr></thead>
+        <tbody>
+          <tr><td>seconds, a person waits for the answer</td><td>inside the web server</td><td>shop, airline, <b>insurance, telecom</b></td></tr>
+          <tr><td>minutes, or it must not be lost</td><td>a queue with workers, or one Job per run</td><td><b>logistics</b> · automotive, <b>HR</b></td></tr>
+          <tr><td>at a fixed time</td><td>a CronJob</td><td>banking</td></tr>
+        </tbody>
+      </table>
+      <div class="card tight badb f"><div class="kicker bad">Why a long run does not belong here</div><p>Kubernetes stops pods for a rollout, a scale down, a node drain. It sends <code>SIGTERM</code>, waits <b>30 s</b> by default, then kills the pod (<a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination" target="_blank" rel="noopener">pod termination</a>). uvicorn lets open requests finish — only for those 30 s (<a href="https://uvicorn.dev/deployment/#graceful-shutdown" target="_blank" rel="noopener">graceful shutdown</a>).</p></div>
+    </div>
+    <div class="card f">
+      <div class="kicker">A production web server adds</div>
+      <ul class="small mt-s">
+        <li><code>terminationGracePeriodSeconds</code> longer than the longest turn, and a short <code>preStop</code> sleep</li>
+        <li>a limit of turns per pod (more get <code>503</code>), and open turns as a metric</li>
+        <li>a <a href="https://kubernetes.io/docs/concepts/workloads/pods/disruptions/" target="_blank" rel="noopener">PodDisruptionBudget</a>: a drain never stops all pods</li>
+        <li>resume a broken turn from its last step: <code>astream(None, config)</code> (<a href="https://docs.langchain.com/oss/python/langgraph/durable-execution" target="_blank" rel="noopener">durable execution</a>)</li>
+        <li>tools that are safe to run twice (an idempotency key)</li>
+      </ul>
+      <p class="small mt-s muted">Not built here.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The question I get after the last slide: “if the graph runs in the web server, what happens on a deploy?”</li>
+      <li>Left: the rule of both practical lessons. A turn of a few seconds, with a person waiting: the web server. Longer, or must not be lost: a queue or a Job. Section 05 shows the queue.</li>
+      <li><kbd>→</kbd> The 30 seconds: a turn longer than the grace period is cut off. The checkpointer keeps every finished step, so the claim is not lost — but this code does not finish the broken turn by itself.</li>
+      <li><kbd>→</kbd> Right: what a real team adds. Each item has a link or a name you can look up. The wait for the adjuster is not a running turn, so none of this matters for the wait itself.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 2 insurance deploy">
+  <header class="hd"><div class="eyebrow">Code stop 2 / 8 · 02 · Insurance · deploy</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>1_insurance_claim_intake</code><span class="stop-meta"><span class="stop-chip">k3d · Podman</span><span class="stop-chip">≈ 7 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">1_insurance_claim_intake/</span>
+├── <span class="d">backend/</span>
+│   ├── <span class="go">server.py</span>       <span class="c">claims · decision · NDJSON</span>
+│   ├── <span class="go">checkpointer.py</span> <span class="c">SQLite / Postgres</span>
+│   └── graph.py · rules.py · Dockerfile
+├── <span class="d">frontend/</span>
+│   └── src/<span class="go">Graph.tsx</span>   <span class="c">the nodes light up live</span>
+└── <span class="d">k8s/</span>
+    ├── <span class="go">backend.yaml</span>  <span class="c">replicas: 2 · CHECKPOINT_URL</span>
+    ├── <span class="go">deploy.sh</span>     <span class="c">build · import · apply</span>
+    └── frontend · postgres · secrets</pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>server.py</code> — <code>run()</code>: each <code>step</code> streams to the UI; <code>__interrupt__</code> ends the call.</li><li><code>decide()</code> — <code>aget_state</code>, the 409, <code>check_payout</code>, <code>Command(resume=…)</code>.</li><li><code>k8s/backend.yaml</code> — <code>replicas: 2</code>, the two URLs, <code>readinessProbe</code>.</li><li>Live: send claim 2, <code>kubectl -n claims delete pod -l app=backend</code>, approve.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/1_insurance_claim_intake</span></div>
+<pre><span class="cmd">./k8s/deploy.sh</span><span class="out"><span class="c">build · k3d image import · kubectl apply -k k8s/ · restart · port-forward :8090</span></span><span class="cmd">kubectl -n claims get pods -l app=backend -w</span><span class="cmd">kubectl -n claims delete pod -l app=backend</span><span class="out"><span class="c">the UI: the claim still waits · approve → the letter, on a new pod</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Before the session: start the cluster, run <code>./k8s/deploy.sh</code> once (it builds two images), then stop the port-forward.</li><li>The UI shows each node of the graph live — <code>Graph.tsx</code>, fed by the streamed <code>step</code> events. Under each claim it prints which pod answered.</li><li>Keep a terminal with <code>kubectl -n claims get pods -w</code> next to the browser while you delete the pods.</li><li>Measured: <code>kubectl apply -k</code> → both Deployments ready in 13 s (kind). Images: backend 430 MB, frontend 55.7 MB.</li></ul></aside>
+</section>
+
+<!-- ================================================================== 03 HR -->
+
+<section class="slide divider" data-section="03 · HR" data-min="24" data-title="03 · HR · CV screening">
+  <div class="num">03</div>
+  <h2>HR · CV screening for one opening</h2>
+  <p class="sub">Every CV at the same time. Every “yes” needs a quote that code can find. A person decides who is invited.</p>
+  <div class="meta"><span class="chip time">≈ 24 min</span><span class="chip">Send · a reducer · max_concurrency · RetryPolicy · a Job</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>Map-reduce in a graph: the number of branches is known only at run time. The work ends — one opening in, one shortlist out — so at the end it runs as one Kubernetes Job per opening, like the automotive example.</p></aside>
+</section>
+
+<section class="slide" data-title="HR · the job">
+  <header class="hd"><div class="eyebrow">03 · HR · the job</div><h2 class="title">Six CVs, seven requirements — and a law</h2><div class="rule"></div></header>
+  <div class="body grid2">
+    <div class="card">
+      <div class="kicker">Pilsen Robotics · OPN-101</div>
+      <h3>Senior Python Engineer — robot fleet backend</h3>
+      <table class="t compact mt-s">
+        <tbody>
+          <tr><td><b>M1</b></td><td>At least <b>5 years</b> of professional Python</td></tr>
+          <tr><td><b>M2</b></td><td>Builds async web APIs (FastAPI, aiohttp …)</td></tr>
+          <tr><td><b>M3</b></td><td>Has used PostgreSQL in production</td></tr>
+          <tr><td><b>M4</b></td><td>Works in English</td></tr>
+          <tr><td class="muted">N1–N3</td><td class="muted">Kubernetes · ROS or robotics · speaks Czech</td></tr>
+        </tbody>
+      </table>
+      <p class="small mt-s">Must-have = 2 points, nice-to-have = 1. Shortlist = the top 3 that meet every must-have.</p>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="card warnb f">
+        <div class="kicker warn">The EU AI Act: high-risk</div>
+        <p>AI “to analyse and filter job applications, and to evaluate candidates” is listed as high-risk — <a href="https://artificialintelligenceact.eu/annex/3/" target="_blank" rel="noopener">Annex III, point 4(a)</a>.</p>
+      </div>
+      <div class="card f">
+        <div class="kicker">So the hard parts are code</div>
+        <ul>
+          <li>The personal lines are removed <b>before</b> the model reads a CV</li>
+          <li>A “yes” counts only with a quote that <b>is in the CV</b></li>
+          <li><b>Code</b> counts the years</li>
+          <li>Nobody is rejected by the machine — <b>a person</b> invites</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One opening, six CVs (the second opening, OPN-102, has four). All invented.</li>
+      <li>The scoring is code: points for each requirement met, and “qualified” only if every must-have is met.</li>
+      <li><kbd>→</kbd> The law: in the EU, CV screening by AI is a high-risk system. The link goes to the Annex III text. That does not forbid it; it means logs, human oversight, data quality — the duties of the provider and the user.</li>
+      <li><kbd>→</kbd> The design follows from it. The model reads; code checks the proof; a person decides.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="HR · the graph">
+  <header class="hd"><div class="eyebrow">03 · HR · the design</div><h2 class="title">Map-reduce: <span class="hl">one branch per CV</span>, decided at run time</h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 540" width="1424" height="540" aria-label="load, then one screen_cv branch per CV via Send, then rank and write_summary">
+      <rect class="dg-box" x="0" y="210" width="170" height="90" rx="14"/><text class="dg-t" x="85" y="248" text-anchor="middle">load</text><text class="dg-t s" x="85" y="272" text-anchor="middle">code · no names</text>
+      <path class="dg-line" d="M170,255 L226,255" marker-end="url(#ah)"/>
+      <rect class="dg-box" x="230" y="220" width="150" height="70" rx="35" style="stroke-dasharray:6 5"/><text class="dg-t" x="305" y="250" text-anchor="middle">fan_out</text><text class="dg-t s" x="305" y="272" text-anchor="middle">Send × 6</text>
+      <text class="dg-t s" x="630" y="22" text-anchor="middle">screen_cv · one branch per CV · the model reads, code checks</text>
+      <rect class="dg-box accent" x="470" y="40" width="320" height="66" rx="12"/><text class="dg-t" x="630" y="80" text-anchor="middle">screen_cv · CV-101-01</text>
+      <rect class="dg-box accent" x="470" y="130" width="320" height="66" rx="12"/><text class="dg-t" x="630" y="170" text-anchor="middle">screen_cv · CV-101-02</text>
+      <rect class="dg-box accent" x="470" y="220" width="320" height="66" rx="12"/><text class="dg-t" x="630" y="260" text-anchor="middle">screen_cv · CV-101-03</text>
+      <rect class="dg-box accent" x="470" y="310" width="320" height="66" rx="12" style="stroke-dasharray:6 5"/><text class="dg-t" x="630" y="350" text-anchor="middle">… CV-101-06</text>
+      <path class="dg-line a" d="M380,245 L466,73" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M380,250 L466,163" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M380,255 L466,253" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M380,262 L466,343" marker-end="url(#ah-a)"/>
+      <rect class="dg-box" x="880" y="210" width="170" height="90" rx="14"/><text class="dg-t" x="965" y="248" text-anchor="middle">rank</text><text class="dg-t s" x="965" y="272" text-anchor="middle">code · top 3</text>
+      <path class="dg-line" d="M790,73 L876,240" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M790,163 L876,248" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M790,253 L876,255" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M790,343 L876,264" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="1130" y="210" width="230" height="90" rx="14"/><text class="dg-t" x="1245" y="248" text-anchor="middle">write_summary</text><text class="dg-t s" x="1245" y="272" text-anchor="middle">model · a note</text>
+      <path class="dg-line a" d="M1050,255 L1126,255" marker-end="url(#ah-a)"/>
+      <g class="svg-f" data-step="1">
+        <text class="dg-t s" x="305" y="320" text-anchor="middle">a function, not a node:</text>
+        <text class="dg-t s" x="305" y="342" text-anchor="middle">it returns list[Send]</text>
+        <text class="dg-t s" x="965" y="190" text-anchor="middle">results: operator.add</text>
+        <text class="dg-t s" x="965" y="326" text-anchor="middle">runs once, after all</text>
+      </g>
+      <g class="svg-f" data-step="2">
+        <rect class="dg-box soft" x="470" y="410" width="320" height="56" rx="10"/><text class="dg-t s" x="630" y="444" text-anchor="middle">max_concurrency = 4: 4 run, 2 wait</text>
+        <rect class="dg-box soft" x="880" y="410" width="480" height="56" rx="10"/><text class="dg-t s" x="1120" y="444" text-anchor="middle">RetryPolicy(max_attempts=3): a bad reply retries ONE CV</text>
+      </g>
+      <text class="dg-t s" x="1245" y="340" text-anchor="middle">the names come back</text>
+      <text class="dg-t s" x="1245" y="362" text-anchor="middle">after the ranking (ats.py)</text>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li><code>load</code> gets the opening and its CVs, and removes the personal lines in code: name, email, phone, born, nationality, marital status, photo, address.</li>
+      <li>The graph does not know how many CVs there are. <code>fan_out</code> returns one <code>Send</code> per CV: “run <code>screen_cv</code> with this input”. Six CVs, six branches.</li>
+      <li><kbd>→</kbd> Each branch returns a list with one result. The reducer <code>operator.add</code> joins the six lists. <code>rank</code> runs once, after every branch is done.</li>
+      <li><kbd>→</kbd> Two limits: <code>max_concurrency</code> protects the model server; <code>RetryPolicy</code> keeps one bad reply from failing the whole screening.</li>
+      <li>The model never sees a name. The backend puts the names back in the UI, after the ranking.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="HR · Send and a reducer">
+  <header class="hd"><div class="eyebrow">03 · HR · Send · reducer · limits</div><h2 class="title"><code>Send</code> maps, the <span class="hl">reducer</span> joins</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">agent/graph.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@1-1 5-7@2-2 9-12@3-3 14-18@4"><code>class ScreenState(TypedDict, total=False):
+    cvs: list[dict]
+    results: Annotated[list[dict], operator.add]  # the reduce
+
+def fan_out(state) -> list[Send]:        # the map
+    return [Send("screen_cv", {"opening": state["opening"], "cv": cv})
+            for cv in state["cvs"]]
+
+def screen_cv(item: dict) -> dict:       # gets ONE cv, not the state
+    assessment = assessor.invoke([...])
+    return {"results": [score(item["opening"], item["cv"],
+                              assessment)]}
+
+graph.add_conditional_edges("load", fan_out, ["screen_cv"])
+graph.add_node(screen_cv,
+    retry_policy=RetryPolicy(max_attempts=3, retry_on=Exception))
+graph.add_edge("screen_cv", "rank")      # rank: once, after all
+graph.compile()               # no checkpointer: a Job runs again</code></pre>
+      <div class="code-title mt-s">agent/main.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-2@5"><code>graph.stream({"opening_id": opening_id},
+             {"max_concurrency": max_concurrency}, stream_mode="updates")</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">The reducer</div><p>Without <code>operator.add</code>, six branches write the same key and the last one wins. With it, the lists are joined.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">The map</div><p>Each <code>Send</code> carries <b>its own input</b>: one CV and the opening. A branch never sees the other CVs.</p></div>
+      <div class="card tight f" data-step="4"><div class="kicker">One bad reply, one retry</div><p>A pydantic error in one branch retries <b>that CV</b>. The five finished CVs stay done.</p></div>
+      <div class="card tight f" data-step="5"><div class="kicker">The model server decides the speed</div><p><code>max_concurrency=4</code>: <b>26–32 s</b> for 6 CVs. <code>MAX_CONCURRENCY=1</code>: <b>46.0 s</b>.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the state. <code>results</code> has a reducer. That is the “reduce” of map-reduce.</li>
+      <li>Step 2: <code>fan_out</code> is the function of a conditional edge. It returns <code>Send</code> objects, not a node name.</li>
+      <li>Step 3: <code>screen_cv</code> gets the <code>Send</code> payload, not the whole state. It returns a list of one result.</li>
+      <li>Step 4: the wiring. <code>RetryPolicy</code> is per node. No checkpointer: the run is short, and a failed Job simply runs again.</li>
+      <li>Step 5: <code>max_concurrency</code> is a run setting, not a graph setting. In the cluster it comes from a ConfigMap. 4 at once was 1.5× faster than 1 at once on this laptop — not 4×, because the model server is the limit.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="HR · proof in code">
+  <header class="hd"><div class="eyebrow">03 · HR · rules in code</div><h2 class="title">Every “yes” needs <span class="hl">proof</span> that code can find</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">agent/graph.py · score()</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@1-1 4-8@2-2 9-13@3"><code># the SUMMARY is the candidate's own claim - not proof
+proof_text = _norm(without_summary(cv["text"]))
+for check in assessment.checks:
+    # a quote counts only if it is really in the CV
+    found = [q for q in check.evidence
+             if _norm(q) and _norm(q) in proof_text]
+    row = {"met": check.met and bool(found),
+           "dropped": check.met and not found}
+    # the model picks the jobs, the code counts the years
+    if check.id in min_years:
+        picked = [j for j in dict.fromkeys(check.jobs) if j in cv_jobs]
+        row["years"] = sum(cv_jobs[j]["years"] for j in picked)
+        row["met"] = row["years"] >= min_years[check.id]</code></pre>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="term" style="background:#15161C"><div class="term-bar"><i></i><i></i><i></i><span>CV-101-03 · what the model reads</span></div>
+<pre style="font-size:13.5px"><span class="out">SUMMARY
+<span class="err">Python and FastAPI developer, 3 years. I like clean async code.</span>
+
+JOBS IN THIS CV:
+J1: 2023 - now   Python Developer, MealBox, Prague / FastAPI ...
+J2: 2022 - 2023  Intern, MealBox</span></pre></div>
+      <div class="term f" style="background:#15161C"><div class="term-bar"><i></i><i></i><i></i><span>uv run main.py · real run · 2026-10-25</span></div>
+<pre style="font-size:13.5px"><span class="out">[ 4.4s] screen_cv CV-101-03: score  27 not qualified
+        · <span class="warn">evidence not in the CV for M4</span>
+[20.5s] screen_cv CV-101-06: score  55 not qualified
+        · <span class="warn">evidence not in the CV for N2</span></span></pre></div>
+      <p class="small f">The UI marks an ignored quote with ⚑. The recruiter sees the quote, the job lines and the years for every cell.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the SUMMARY is the candidate’s own claim. Self-praise is not evidence, so the code removes it before it checks a quote.</li>
+      <li>Step 2: a “yes” stays a yes only if one of its quotes is really in the CV text. Else it is “dropped” — and the run prints it.</li>
+      <li>Step 3: the years. The code numbers the jobs J1, J2 …; the model only says which jobs are Python jobs; the code adds the years from the dates.</li>
+      <li>Right: CV-101-03 says “3 years” in its summary. The jobs: 2023–now is 3 years, plus the internship 1 year. Below 5 either way.</li>
+      <li><kbd>→</kbd> Today’s run: for two CVs the model said “yes” with a quote that is not in the CV. The code ignored it. That is the rule doing its job, live.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="HR · what we saw">
+  <header class="hd"><div class="eyebrow">03 · HR · what we saw on the first runs</div><h2 class="title">Four mistakes, and each one became <span class="hl">code</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <div class="card tight f"><div class="kicker bad">1 · Self-praise as proof</div><div class="fix"><div>The model quoted the candidate’s own SUMMARY.</div><div class="arrow-r">→</div><div>The code ignores quotes from the SUMMARY.</div></div></div>
+      <div class="card tight f"><div class="kicker bad">2 · An invented quote</div><div class="fix"><div>“2021 - now” — not in the CV.</div><div class="arrow-r">→</div><div>Every quote is checked against the CV text. ⚑ in the UI.</div></div></div>
+      <div class="card tight f"><div class="kicker bad">3 · Wrong years</div><div class="fix"><div>The model counted the years itself.</div><div class="arrow-r">→</div><div>The model picks jobs, <b>code adds</b> the years.</div></div></div>
+      <div class="card tight f"><div class="kicker bad">4 · One reply failed a whole Job</div><div class="fix"><div>No <code>jobs</code> list → pydantic <code>Field required</code>.</div><div class="arrow-r">→</div><div><code>default_factory=list</code> + <code>RetryPolicy</code> on <code>screen_cv</code>.</div></div></div>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="kicker">Real runs on Gemma 4 E4B · OPN-101, 6 CVs</div>
+      <div class="hbar-wrap" style="gap:12px">
+        <div class="hbar" style="grid-template-columns:120px 1fr 100px"><div class="name">4 at once</div><div class="track"><div class="fillbar" style="--w:65%"></div></div><div class="val">26–32 s</div></div>
+        <div class="hbar" style="grid-template-columns:120px 1fr 100px"><div class="name">1 at once</div><div class="track"><div class="fillbar" style="--w:100%;background:#9A92EE"></div></div><div class="val">46.0 s</div></div>
+      </div>
+      <div class="card center"><div class="big-stat accent">6 / 6</div><div class="stat-lbl">runs gave the right shortlist<br>CV-101-01 · -02 · -05</div></div>
+      <div class="callout f"><span class="lbl">So</span>A rule in the prompt is a wish. A rule in <code>score()</code> holds in every run.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>All four from building this example. Each fix is code, not a longer prompt.</li>
+      <li>Card 4 happened in the cluster: one reply without the <code>jobs</code> list. Kubernetes ran the Job again and it was fine, but it took 71 s instead of about 50 s. The fix: a default for every list field, and a retry per CV.</li>
+      <li>Right: the speed. Today’s run (2026-10-25) gave the same shortlist in 25.0 s.</li>
+      <li>OPN-102 (4 CVs): the right shortlist (CV-102-01, -03) in 16–17 s.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 3 HR">
+  <header class="hd"><div class="eyebrow">Code stop 3 / 8 · 03 · HR · the graph</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>2_hr_cv_screening/agent</code><span class="stop-meta"><span class="stop-chip">offline</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">2_hr_cv_screening/</span>
+├── <span class="d">agent/</span>          <span class="c">the screener = the Job image</span>
+│   ├── <span class="go">graph.py</span>    <span class="c">anonymize · score · Send · rank</span>
+│   └── <span class="go">main.py</span>     <span class="c">stream · max_concurrency · POST</span>
+└── <span class="d">backend/data/</span>
+    ├── openings.json <span class="c">OPN-101 · OPN-102</span>
+    └── cvs/          <span class="c">10 CVs, with names</span>
+<span class="c">backend/ · frontend/ · k8s/ → code stop 4</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>graph.py</code> — <code>ScreenState.results</code>, <code>fan_out</code>, <code>build_graph()</code>.</li><li><code>graph.py</code> — <code>anonymize()</code>, then <code>score()</code>: the SUMMARY, the quotes, the years.</li><li><code>main.py</code> — <code>max_concurrency</code>, and the POST at the end.</li><li>Run it. Then <code>MAX_CONCURRENCY=1 uv run main.py</code> and compare.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/2_hr_cv_screening/agent · 2026-10-25</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">[  0.0s] load: Senior Python Engineer - ... - 6 CVs, personal lines removed
+[ 10.5s] screen_cv CV-101-02: score  91 qualified
+[ 14.7s] screen_cv CV-101-05: score 100 qualified
+[ 21.2s] rank
+<span class="hi">SHORTLIST: CV-101-05, CV-101-01, CV-101-02</span>
+6 CVs in 25.0 s (max_concurrency=4)</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Open <code>50_practical/2_hr_cv_screening/agent</code>. This folder is the whole Job: the same code runs in the terminal and in the cluster.</li><li>Point at the order of the lines: the CVs finish in a different order than they started. That is the parallel run.</li><li>Open one CV in <code>backend/data/cvs</code> next to its result: the name line is there, but the model never saw it.</li><li>The <code>MAX_CONCURRENCY=1</code> run takes about 46 s. Start it and talk about the reducer while it runs.</li></ul></aside>
+</section>
+
+<section class="slide" data-title="HR · deploy · architecture">
+  <header class="hd"><div class="eyebrow">03 · HR · deploy · architecture</div><h2 class="title">Namespace <span class="hl">hr</span>: a web app + a Job per opening</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <svg viewBox="0 0 860 444" width="860" height="444" aria-label="Namespace hr: frontend, backend and Postgres are always on; the backend creates one Job per opening; the Job calls the AI gateway and talks back to the backend">
+      <text class="dg-t s" x="0" y="34">outside the cluster</text>
+      <rect class="dg-box" x="0" y="54" width="150" height="90" rx="12"/><text class="dg-t" x="75" y="88" text-anchor="middle">browser</text><text class="dg-t s" x="75" y="110" text-anchor="middle">port-forward</text><text class="dg-t s" x="75" y="130" text-anchor="middle">:8091</text>
+      <rect class="dg-box" x="0" y="216" width="150" height="84" rx="12"/><text class="dg-t" x="75" y="252" text-anchor="middle">AI gateway</text><text class="dg-t s" x="75" y="276" text-anchor="middle">laptop :24000</text>
+      <rect class="dg-box host" x="180" y="1" width="678" height="442" rx="16"/>
+      <text class="dg-t a" x="200" y="34">namespace hr</text>
+      <rect class="dg-box accent" x="200" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="295" y="80" text-anchor="middle">Deployment × 1</text><text class="dg-t" x="295" y="104" text-anchor="middle">frontend</text><text class="dg-t s" x="295" y="127" text-anchor="middle">nginx · svc :80</text>
+      <rect class="dg-box accent" x="425" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="520" y="80" text-anchor="middle">Deployment × 2</text><text class="dg-t" x="520" y="104" text-anchor="middle">backend</text><text class="dg-t s" x="520" y="127" text-anchor="middle">no model · svc :8000</text>
+      <rect class="dg-box accent" x="650" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="745" y="80" text-anchor="middle">StatefulSet × 1</text><text class="dg-t" x="745" y="104" text-anchor="middle">postgres</text><text class="dg-t s" x="745" y="127" text-anchor="middle">svc :5432</text>
+      <path class="dg-line a" d="M150,99 L196,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M390,99 L421,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line" d="M615,99 L646,99" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M745,144 L745,160"/>
+      <rect class="dg-box soft" x="680" y="160" width="130" height="32" rx="8"/><text class="dg-t s" x="745" y="181" text-anchor="middle">PVC · 1 Gi</text>
+      <rect class="dg-box accent" x="425" y="216" width="190" height="84" rx="12" style="stroke-dasharray:7 5"/><text class="dg-t s a" x="520" y="240" text-anchor="middle">Job × n</text><text class="dg-t" x="520" y="263" text-anchor="middle">cv-screener-…</text><text class="dg-t s" x="520" y="285" text-anchor="middle">one per opening</text>
+      <path class="dg-line" d="M490,144 L490,212" marker-end="url(#ah)"/><text class="dg-t s" x="482" y="184" text-anchor="end">creates</text>
+      <path class="dg-line ok" d="M560,216 L560,148" marker-end="url(#ah-ok)"/><text class="dg-t ok" x="568" y="176" style="font-size:14px">GET CVs</text><text class="dg-t ok" x="568" y="196" style="font-size:14px">POST steps · result</text>
+      <path class="dg-line a" d="M425,258 L154,258" marker-end="url(#ah-a)" stroke-dasharray="6 5"/><text class="dg-t s" x="290" y="248" text-anchor="middle">host.containers.internal</text>
+      <text class="dg-t s" x="200" y="340">config · secrets · rights</text>
+      <rect class="dg-box" x="194" y="352" width="128" height="72" rx="10"/><text class="dg-t s a" x="258" y="374" text-anchor="middle">ConfigMap</text><text class="dg-t" x="258" y="395" text-anchor="middle" style="font-size:14px">agent-job</text><text class="dg-t s" x="258" y="414" text-anchor="middle" style="font-size:13px">→ backend</text>
+      <rect class="dg-box" x="326" y="352" width="128" height="72" rx="10"/><text class="dg-t s a" x="390" y="374" text-anchor="middle">ConfigMap</text><text class="dg-t" x="390" y="395" text-anchor="middle" style="font-size:14px">agent-settings</text><text class="dg-t s" x="390" y="414" text-anchor="middle" style="font-size:13px">→ Job</text>
+      <rect class="dg-box" x="458" y="352" width="128" height="72" rx="10"/><text class="dg-t s a" x="522" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="522" y="395" text-anchor="middle" style="font-size:14px">model-api-key</text><text class="dg-t s" x="522" y="414" text-anchor="middle" style="font-size:13px">→ Job only</text>
+      <rect class="dg-box" x="590" y="352" width="128" height="72" rx="10"/><text class="dg-t s a" x="654" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="654" y="395" text-anchor="middle" style="font-size:14px">postgres</text><text class="dg-t s" x="654" y="414" text-anchor="middle" style="font-size:13px">→ backend + db</text>
+      <rect class="dg-box" x="722" y="352" width="128" height="72" rx="10"/><text class="dg-t s a" x="786" y="374" text-anchor="middle">SA + Role</text><text class="dg-t" x="786" y="395" text-anchor="middle" style="font-size:14px">recruiting</text><text class="dg-t s" x="786" y="414" text-anchor="middle" style="font-size:13px">Jobs only</text>
+    </svg>
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>Comes from</th><th>Objects</th></tr></thead>
+        <tbody>
+          <tr><td><code>namespace.yaml</code></td><td>Namespace</td></tr>
+          <tr><td><code>frontend.yaml</code> · <code>backend.yaml</code></td><td>Deployment + Service, each</td></tr>
+          <tr><td><code>postgres.yaml</code></td><td>StatefulSet + Service → PVC</td></tr>
+          <tr><td><code>rbac.yaml</code></td><td>ServiceAccount · Role · RoleBinding</td></tr>
+          <tr><td><code>agent-settings.yaml</code></td><td>ConfigMap</td></tr>
+          <tr><td><code>agent-job.yaml</code></td><td>ConfigMap, made by kustomize</td></tr>
+          <tr><td><code>secrets.yaml</code></td><td>2 Secrets, local defaults</td></tr>
+          <tr><td>the backend, per opening</td><td>Job</td></tr>
+        </tbody>
+      </table>
+      <div class="callout f"><span class="lbl">Least rights</span>The backend has <b>no model key</b>. Its Role may create, read and delete Jobs in <code>hr</code> — nothing else.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The same shape as the automotive example of the LangChain practical. 15 objects from the YAML, plus one Job per screening.</li>
+      <li>Top row, always on: nginx, the backend (2 replicas), Postgres with the screenings.</li>
+      <li>Second row, comes and goes: one Job per opening. The Job is the only pod that calls the model.</li>
+      <li>The green arrow is new: the Job does not get the CVs in its env. It fetches them from the backend with a one-time token, posts each finished step, and posts the result.</li>
+      <li><kbd>→</kbd> The bottom row: who gets what. The model key goes to the Job only.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="HR · deploy · a Job per opening">
+  <header class="hd"><div class="eyebrow">03 · HR · deploy</div><h2 class="title">The Job fetches its work and <span class="hl">reports back</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <svg viewBox="0 0 820 260" width="820" height="260" aria-label="The backend starts a Job with URLs and a token; the Job gets the CVs, posts each step and the result">
+        <rect class="dg-box accent" x="0" y="20" width="220" height="220" rx="14"/><text class="dg-t l" x="110" y="58" text-anchor="middle">backend</text><text class="dg-t s" x="110" y="84" text-anchor="middle">no model inside</text>
+        <rect class="dg-box soft" x="600" y="20" width="220" height="220" rx="14"/><text class="dg-t l" x="710" y="58" text-anchor="middle">Job · the graph</text><text class="dg-t s" x="710" y="84" text-anchor="middle">runs once, exits 0</text>
+        <path class="dg-line a" d="M220,110 L596,110" marker-end="url(#ah-a)"/><text class="dg-t s" x="408" y="100" text-anchor="middle">1 · create the Job: 3 URLs + a token</text>
+        <path class="dg-line ok" d="M600,146 L224,146" marker-end="url(#ah-ok)"/><text class="dg-t ok" x="408" y="138" text-anchor="middle" style="font-size:15px">2 · GET INPUT_URL → the opening + CVs</text>
+        <path class="dg-line ok" d="M600,182 L224,182" marker-end="url(#ah-ok)"/><text class="dg-t ok" x="408" y="174" text-anchor="middle" style="font-size:15px">3 · POST PROGRESS_URL, after each step</text>
+        <path class="dg-line ok" d="M600,218 L224,218" marker-end="url(#ah-ok)"/><text class="dg-t ok" x="408" y="210" text-anchor="middle" style="font-size:15px">4 · POST RESULT_URL → the shortlist</text>
+      </svg>
+      <div class="code-title">k8s/agent-job.yaml</div>
+<pre class="code xs" data-lang="yaml" data-lines="1@1-1 3-5@2-2 8@3"><code>generateName: cv-screener-      # one name per screening
+spec:
+  backoffLimit: 2                # after a failure, 2 more tries
+  activeDeadlineSeconds: 600     # stop after 10 min, also when the model hangs
+  ttlSecondsAfterFinished: 3600  # delete it 1 hour after the end
+  template:
+    spec:
+      restartPolicy: Never       # a failed pod stays for its logs</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">The CVs never sit in the Job</div><p>Not in the env, not in the image. The Job asks for them, with the token, at the start.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">The UI draws the graph live</div><p>Each POST to <code>PROGRESS_URL</code> lights one node. One <code>screen_cv</code> per CV, as it finishes.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">The token is per screening</div><p>A request with a wrong token → <code>403 Wrong token</code>. Only the Job we started may read or answer.</p></div>
+      <div class="callout f"><span class="lbl">After</span>The backend adds the names back from the hiring system (<code>ats.py</code>) — after the ranking.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Four arrows. The backend creates the Job with three URLs and a one-time token. The Job does all the rest by itself.</li>
+      <li>Step 1: why fetch, and not put the CVs in the env? Env values are visible in the Job spec to anybody who can read Jobs. CVs are personal data.</li>
+      <li>Step 2: the progress POSTs are best effort. A lost POST only dims the UI; it never fails the Job.</li>
+      <li>Step 3: the limits. A crash → exit code 1 → a new pod, at most twice. A model that hangs → the deadline stops the Job after 10 minutes.</li>
+      <li>Locally there is no cluster: <code>jobs.py</code> starts <code>agent/main.py</code> as a process. Same env, same callback.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="HR · deploy · what we saw">
+  <header class="hd"><div class="eyebrow">03 · HR · deploy · what we saw</div><h2 class="title">Two openings = <span class="hl">two Jobs</span>, side by side</h2><div class="rule"></div></header>
+  <div class="body grid3">
+    <div class="card okb">
+      <div class="kicker ok">Both openings at once · k3d</div>
+      <div class="term mt-s" style="background:#15161C"><pre style="font-size:13px"><span class="cmd">kubectl -n hr get jobs,pods -w</span><span class="out">cv-screener-…  Running
+cv-screener-…  Running</span><span class="out"><span class="hi">49 s and 41 s</span>
+CV-101-05 · -01 · -02
+CV-102-01 · -03</span></pre></div>
+      <p class="small mt-s">Both shortlists right · 2026-10-24</p>
+    </div>
+    <div class="card badb f">
+      <div class="kicker bad">One bad reply · kind</div>
+      <p>A reply without the <code>jobs</code> list → pydantic <code>Field required</code> → exit code 1.</p>
+      <p class="mt-s">Kubernetes started a second pod. It was fine: <b>71 s</b> instead of about 50 s.</p>
+      <p class="small mt-s">Then the fix: <code>default_factory=list</code> and <code>RetryPolicy</code> — one CV again, not 6.</p>
+    </div>
+    <div class="card f">
+      <div class="kicker">More tests</div>
+      <ul class="small">
+        <li>kind, both openings, 3 runs: 3 of 3 right, 51–71 s for both</li>
+        <li>laptop web, both at once: 28 s and 40 s</li>
+        <li>a wrong token: <code>403 Wrong token</code></li>
+        <li>images: screener 368 MB · backend 518 MB · frontend 55.7 MB</li>
+      </ul>
+      <div class="callout mt-s"><span class="lbl">Two limits</span><code>max_concurrency</code> per Job × the number of Jobs = the calls at the model.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: two recruiters, two openings, two Jobs on different nodes. The web server stayed free the whole time.</li>
+      <li><kbd>→</kbd> Middle: the bug that only the cluster showed. The Job retry saved the screening, but all six CVs ran again. With <code>RetryPolicy</code> on the node, only the one CV runs again.</li>
+      <li><kbd>→</kbd> Right: two Jobs × <code>max_concurrency=4</code> = up to 8 calls at the model. A busy desk needs a limit across Jobs too — a queue, or a Job quota. That is the logistics example.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 4 HR deploy">
+  <header class="hd"><div class="eyebrow">Code stop 4 / 8 · 03 · HR · deploy</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>2_hr_cv_screening</code><span class="stop-meta"><span class="stop-chip">k3d · Podman</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">2_hr_cv_screening/</span>
+├── <span class="d">agent/</span>      <span class="c">code stop 3 · Dockerfile</span>
+├── <span class="d">backend/</span>
+│   ├── <span class="go">server.py</span>  <span class="c">input · progress · result · token</span>
+│   ├── <span class="go">jobs.py</span>    <span class="c">a Job, or a local process</span>
+│   ├── ats.py     <span class="c">the names, after the ranking</span>
+│   └── store.py   <span class="c">SQLite / Postgres</span>
+├── <span class="d">frontend/</span>   <span class="c">openings · status · proof per cell</span>
+└── <span class="d">k8s/</span>
+    ├── <span class="go">agent-job.yaml</span> <span class="c">the Job template</span>
+    ├── <span class="go">rbac.yaml</span>      <span class="c">may create Jobs</span>
+    └── agent-settings · backend · postgres</pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>backend/server.py</code> — <code>POST /api/screenings</code>: 3 URLs and the token; <code>checked()</code>.</li><li><code>backend/jobs.py</code> — YAML in, env added, <code>create_namespaced_job</code>.</li><li><code>k8s/agent-job.yaml</code>, <code>rbac.yaml</code>, the <code>configMapGenerator</code> in <code>kustomization.yaml</code>.</li><li>Open the UI, screen both openings, watch the Jobs.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/2_hr_cv_screening</span></div>
+<pre><span class="cmd">./k8s/deploy.sh</span><span class="out"><span class="c">3 images · k3d image import · apply -k · port-forward :8091</span></span><span class="cmd">kubectl -n hr get jobs,pods -w</span><span class="out"><span class="c">click "Screen" twice → two cv-screener-… Jobs → Complete</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Before the session: <code>./k8s/deploy.sh</code> once. It builds three images: the screener, the backend, the frontend.</li><li>Keep <code>kubectl -n hr get jobs,pods -w</code> next to the browser. Each click makes a new Job appear.</li><li>Show the live graph in the UI: one <code>screen_cv</code> node per CV, lit as its POST arrives.</li><li>Exercise from the README: add OPN-103 with its own CVs, then set <code>MAX_CONCURRENCY</code> to 1, 2, 4 and 8 in <code>k8s/agent-settings.yaml</code> and time it.</li></ul></aside>
+</section>
+
+<!-- ================================================================== 04 TELECOM -->
+
+<section class="slide divider" data-section="04 · Telecom" data-min="26" data-title="04 · Telecom · support router">
+  <div class="num">04</div>
+  <h2>Telecom · a support desk with a router</h2>
+  <p class="sub">One chat moves through billing, tech, sales and a person. Code checks every promise against the CRM.</p>
+  <div class="meta"><span class="chip time">≈ 26 min</span><span class="chip">create_agent as a node · RemoveMessage · config · interrupt() · 2 replicas</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>The first graph with agents inside: three LangChain agents from the LangChain practical, each a node. Around them: a router, a check in code, and a hand-over to a person who answers from a staff inbox. At the end it runs with 2 replicas, and we delete both pods in the middle of a chat.</p></aside>
+</section>
+
+<section class="slide" data-title="Telecom · the job">
+  <header class="hd"><div class="eyebrow">04 · Telecom · the job</div><h2 class="title">Five messages, <span class="hl">four teams</span>, one chat</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:12px">
+      <div class="kicker">Jana · logged in to Snezka Mobile’s support chat</div>
+      <table class="t compact">
+        <thead><tr><th>She writes</th><th>The router sends it to</th></tr></thead>
+        <tbody>
+          <tr class="f"><td>Why is my October bill 63 EUR? It is normally 15.</td><td><b>billing</b></td></tr>
+          <tr class="f"><td>I did not know Switzerland is not in the EU. Can you do anything about it?</td><td><b>billing</b></td></tr>
+          <tr class="f"><td>Also, since this morning I have no mobile data at home in Brno.</td><td><b>tech</b></td></tr>
+          <tr class="f"><td>Is there a cheaper or better plan for me?</td><td><b>sales</b></td></tr>
+          <tr class="f"><td>OK, thanks. I want to talk to a person about my contract.</td><td><b>human</b> → a person answers in the chat</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="card f"><div class="kicker">Real world</div><p>Vodafone’s assistant SuperTOBi “will automatically transfer a question it can’t answer to a person that can” (<a href="https://www.vodafone.com/news/technology/meet-super-tobi-vodafone-s-new-generative-ai-virtual-assistant-now-serving-customers-in-multiple-countries" target="_blank" rel="noopener">Vodafone, 2024-07-04</a>).</p></div>
+      <div class="card f"><div class="kicker">The bill is real too</div><p>“Roam like at home” covers the EU, the EEA, Moldova and Ukraine — “other countries are not covered”, so Switzerland is charged (<a href="https://europa.eu/youreurope/citizens/consumers/internet-telecoms/mobile-roaming-costs/index_en.htm" target="_blank" rel="noopener">Your Europe</a>).</p></div>
+      <div class="callout f"><span class="lbl">The hard part</span>Tech must know what billing said. Every message can go to a <b>different pod</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Read the five messages. One customer, one chat, four topics.</li>
+      <li>Message 2 is the tricky one: “Can you do anything about it?” has no topic. Only the earlier turn says it is about the bill.</li>
+      <li>Message 5 leaves the agents: a person answers, in the same chat.</li>
+      <li><kbd>→</kbd> Both real-world facts link to the source: Vodafone’s own newsroom, and the EU’s Your Europe page for the roaming rules.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Telecom · the graph">
+  <header class="hd"><div class="eyebrow">04 · Telecom · the design</div><h2 class="title">A router, three agents, a check — and a <span class="hl">person</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 540" width="1424" height="540" aria-label="START goes to the router or, during a hand-over, to staff; the router picks billing, tech, sales or human; the teams go to check; human goes to staff">
+      <circle cx="40" cy="250" r="22" class="dg-box"/><text class="dg-t s" x="40" y="255" text-anchor="middle" style="font-size:12px">START</text>
+      <rect class="dg-box accent" x="110" y="210" width="180" height="80" rx="14"/><text class="dg-t" x="200" y="244" text-anchor="middle">router</text><text class="dg-t s" x="200" y="268" text-anchor="middle">model · Route</text>
+      <path class="dg-line a" d="M62,250 L106,250" marker-end="url(#ah-a)"/>
+      <rect class="dg-box accent" x="420" y="40" width="230" height="70" rx="12"/><text class="dg-t" x="535" y="70" text-anchor="middle">billing</text><text class="dg-t s" x="535" y="93" text-anchor="middle">create_agent · 3 tools</text>
+      <rect class="dg-box accent" x="420" y="140" width="230" height="70" rx="12"/><text class="dg-t" x="535" y="170" text-anchor="middle">tech</text><text class="dg-t s" x="535" y="193" text-anchor="middle">create_agent · 3 tools</text>
+      <rect class="dg-box accent" x="420" y="240" width="230" height="70" rx="12"/><text class="dg-t" x="535" y="270" text-anchor="middle">sales</text><text class="dg-t s" x="535" y="293" text-anchor="middle">create_agent · 2 tools</text>
+      <rect class="dg-box" x="420" y="370" width="230" height="70" rx="12"/><text class="dg-t" x="535" y="400" text-anchor="middle">human</text><text class="dg-t s" x="535" y="423" text-anchor="middle">code · a ticket</text>
+      <path class="dg-line a" d="M290,232 L416,80" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M290,242 L416,178" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M290,256 L416,274" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M290,270 L416,400" marker-end="url(#ah-a)"/>
+      <rect class="dg-box" x="765" y="140" width="210" height="70" rx="12"/><text class="dg-t" x="870" y="170" text-anchor="middle">check</text><text class="dg-t s" x="870" y="193" text-anchor="middle">code · vs the CRM</text>
+      <path class="dg-line" d="M650,75 L761,165" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M650,175 L761,175" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M650,275 L761,185" marker-end="url(#ah)"/>
+      <circle cx="1060" cy="175" r="22" class="dg-box"/><text class="dg-t s" x="1060" y="180" text-anchor="middle" style="font-size:12px">END</text>
+      <path class="dg-line" d="M975,175 L1034,175" marker-end="url(#ah)"/>
+      <path class="dg-line bad" d="M870,140 L870,16 L535,16 L535,36" marker-end="url(#ah-bad)" stroke-dasharray="6 5"/>
+      <text class="dg-t bad" x="880" y="40" style="font-size:14px">a note → the same team, once</text>
+      <rect class="dg-box" x="765" y="370" width="210" height="70" rx="12" style="stroke:#F0603C;stroke-width:2"/><text class="dg-t" x="870" y="400" text-anchor="middle">staff</text><text class="dg-t s" x="870" y="423" text-anchor="middle" style="fill:#B9401F">a person · interrupt()</text>
+      <path class="dg-line o" d="M650,405 L761,405" marker-end="url(#ah-o)"/>
+      <circle cx="1060" cy="405" r="22" class="dg-box"/><text class="dg-t s" x="1060" y="410" text-anchor="middle" style="font-size:12px">END</text>
+      <path class="dg-line" d="M975,405 L1034,405" marker-end="url(#ah)"/>
+      <path class="dg-line o" d="M40,272 L40,490 L870,490 L870,444" marker-end="url(#ah-o)" stroke-dasharray="6 5"/>
+      <text class="dg-t s" x="455" y="514" text-anchor="middle" style="fill:#B9401F">with_person = True: the next message goes straight to staff, no router</text>
+      <g class="svg-f" data-step="1">
+        <text class="dg-t s" x="1110" y="70">each team sees only</text>
+        <text class="dg-t s" x="1110" y="92">its own tools</text>
+        <text class="dg-t s" x="1110" y="250">a credit promise with no</text>
+        <text class="dg-t s" x="1110" y="272">credit_account call →</text>
+        <text class="dg-t s" x="1110" y="294">taken back (RemoveMessage)</text>
+        <text class="dg-t s" x="1110" y="380" style="fill:#B9401F">waits in the checkpointer,</text>
+        <text class="dg-t s" x="1110" y="402" style="fill:#B9401F">answered from the</text>
+        <text class="dg-t s" x="1110" y="424" style="fill:#B9401F">staff inbox</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Every customer message starts at <code>START</code> and goes through the router again. So one chat moves from billing to tech to sales, with one shared memory.</li>
+      <li>The router is a model with structured output: <code>Route(department, reason)</code>. It routes the <b>last</b> message; the earlier turns only help to understand it.</li>
+      <li>Billing, tech and sales are full LangChain agents — <code>create_agent</code>, as in the LangChain practical — used as nodes.</li>
+      <li><kbd>→</kbd> After each team: <code>check</code>, plain code. If the reply promises a credit that no tool gave, the reply is removed and the team tries once more.</li>
+      <li><code>human</code> writes a ticket in code; <code>staff</code> waits for a person. While the chat is with a person, a conditional edge from <code>START</code> skips the router — the dashed orange line.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Telecom · an agent as a node">
+  <header class="hd"><div class="eyebrow">04 · Telecom · create_agent in a node · config</div><h2 class="title">An agent is a node. <span class="hl">The login</span> is not in the prompt.</h2><div class="rule"></div></header>
+  <div class="body grid2">
+    <div>
+      <div class="code-title">backend/graph.py · specialist()</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@1-1 5-11@2"><code>DEPARTMENTS = {
+    "billing": create_agent(llm, tools.BILLING, system_prompt=...),
+    "tech": ..., "sales": ...}
+
+def node(state: SupportState, config: RunnableConfig) -> dict:
+    messages = state["messages"]
+    result = agent.invoke({"messages": messages}, config)  # same config
+    new = result["messages"][len(messages):]
+    for message in new:
+        if isinstance(message, AIMessage):
+            message.name = name          # the UI shows which team
+    return {"messages": new}</code></pre>
+      <p class="small mt-s f" data-step="2">The node returns only the <b>new</b> messages. <code>MessagesState</code> appends them to the chat.</p>
+    </div>
+    <div>
+      <div class="code-title">backend/tools.py · server.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-5@3-3 7-9@4"><code>@tool
+def credit_account(amount_eur: float, reason: str,
+                   config: RunnableConfig) -> dict:
+    customer_id = config["configurable"]["customer_id"]
+    if amount_eur > CREDIT_LIMIT_EUR: ...       # 10 EUR, once
+
+def thread(customer_id):   # from the login: the X-Customer-Id header
+    return {"configurable": {"thread_id": f"chat-{customer_id}",
+                             "customer_id": customer_id}}</code></pre>
+      <div class="card tight f mt-s" data-step="3"><div class="kicker">The model never sees <code>config</code></div><p>LangChain hides a <code>RunnableConfig</code> parameter from the tool schema. The model cannot ask for another customer’s bill.</p></div>
+      <div class="callout f" data-step="4"><span class="lbl">No login</span>A request without <code>X-Customer-Id</code> → <code>401</code>. A real app: the session cookie or a JWT.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: three agents, three tool lists. Billing has no <code>reset_data_profile</code>, so it cannot reset a line — whatever the customer writes.</li>
+      <li>Step 2: the node calls the agent with the whole chat and keeps only what is new. The agent’s own tool calls stay in the chat, so tech can read what billing found.</li>
+      <li>Step 3: who the customer is. The backend puts the id into <code>config</code>; the node passes the same config to the agent; every tool reads it. The model has no argument for it.</li>
+      <li>Step 4: the thread id is per customer. One customer = one chat = one thread.</li>
+      <li>The money rules are in the tools: a goodwill credit is at most 10 EUR and only once.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Telecom · the check node">
+  <header class="hd"><div class="eyebrow">04 · Telecom · RemoveMessage</div><h2 class="title">Check the reply against the <span class="hl">CRM</span>, not the prompt</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">backend/graph.py · check()</div>
+<pre class="code xs" data-lang="py" data-lines="1-2@1-1 4-7@2-2 8-11@3-3 12-14@4"><code>CREDIT_PROMISE = re.compile(
+    r"credit[^.]*\b(applied|added|issued)\b|...", re.I)
+
+reply = state["messages"][-1]
+if (not CREDIT_PROMISE.search(reply.text)
+        or credited_in_this_turn(state["messages"])):
+    return {"retry": ""}                         # fine
+if state["attempts"] == 0:        # take it back, try once more
+    return {"messages": [RemoveMessage(id=reply.id)], "attempts": 1,
+            "retry": "CHECK: you told the customer that a credit "
+                     "was applied, but you did not call ..."}
+ticket = crm.record(customer_id, "ticket", {...})   # 2nd time: honest
+return {"messages": [RemoveMessage(id=reply.id), AIMessage(
+    content=f"Sorry, I could not add the credit ... {ticket}.")]}</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight badb f" data-step="1"><div class="kicker bad">What we saw</div><p><i>“I have applied a 10 EUR credit”</i> — and <b>no tool call</b>. The CRM had no credit. 1 of the 2 cluster chats, before this node existed.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">In this turn</div><p><code>credited_in_this_turn()</code> looks only at the tool results since the customer’s last message. A credit from last week does not cover a new promise.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">Back to the same team</div><p>The note goes into <b>this call only</b>, not into the chat. A conditional edge sends <code>check</code> back to the team.</p></div>
+      <div class="card tight okb f" data-step="4"><div class="kicker ok">The test</div><p>A fake false reply: taken back, the team called <code>credit_account</code> on its second try, and neither the false reply nor the note stayed in the chat.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The airline in the LangChain practical had the same bug: “I have filed the claim”, no tool call. There we added a prompt line. A prompt cannot stop it every time, so here the graph checks it.</li>
+      <li>Step 1: a regular expression finds a promise of money. Code, no model.</li>
+      <li>Step 2: the check compares the reply with the tool results of this turn — the system of record, not the text.</li>
+      <li>Step 3: <code>RemoveMessage(id=…)</code> takes the reply out of the saved chat. The team gets the note and one more try.</li>
+      <li>Step 4: the second time, the customer gets an honest reply and a ticket. Never a false promise.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Telecom · a person in the chat">
+  <header class="hd"><div class="eyebrow">04 · Telecom · human in the loop</div><h2 class="title">A person answers <span class="hl">in the same chat</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">backend/graph.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-4@1-1 6-9@2-2 11-13@3"><code>def human(state, config):              # code: a ticket, ONCE
+    ticket = crm.record(customer_id, "ticket", {...})
+    return {"with_person": True, "ticket": ticket, "messages": [
+        AIMessage("... They will answer you here in this chat.")]}
+
+def staff(state):                      # a person: the run stops here
+    answer = interrupt({"ticket": state["ticket"], ...})
+    return {"messages": [AIMessage(name="staff", content=answer["text"])],
+            "with_person": not answer.get("close")}
+
+graph.add_conditional_edges(START,
+    lambda s: "staff" if s.get("with_person") else "router",
+    ["router", "staff"])</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight badb f" data-step="1"><div class="kicker bad">Why two nodes</div><p>A resumed run starts the waiting node <b>again from its first line</b>. A ticket inside <code>staff</code> would be written twice.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">The staff inbox</div><p><code>GET /api/staff/inbox</code> lists the waiting chats. <code>POST …/reply {"text", "close"}</code> = <code>Command(resume=…)</code>. The customer’s window asks for new messages every 3 s.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">Until staff closes it</div><p>The next customer message skips the router. A 2nd message before the answer replaces the old wait; a 2nd answer → <code>409</code>.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: <code>human</code> is plain code. It writes the ticket and sets <code>with_person</code>.</li>
+      <li>Step 2: <code>staff</code> is the pause. The colleague’s answer becomes the return value of <code>interrupt()</code>. “Close” gives the chat back to the router.</li>
+      <li>The bug we avoided: when you resume, LangGraph runs the waiting node again from the top, and <code>interrupt()</code> returns the answer the second time. Anything before the interrupt runs twice. So the ticket is in its own node.</li>
+      <li>Step 3: the edge from <code>START</code>. While a person has the chat, the customer talks to the person, not to the agents.</li>
+      <li>The UI has a second view, <b>Staff inbox</b> (<code>/#staff</code>). In a real app only a logged-in employee can open it — not built here.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Telecom · what we saw">
+  <header class="hd"><div class="eyebrow">04 · Telecom · what we saw on the first runs</div><h2 class="title">Five surprises — four fixed in code or one line</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:12px">
+      <div class="card tight f"><div class="kicker bad">1 · The wrong year</div><div class="fix"><div>Billing asked for the invoice of <code>2023-10</code>.</div><div class="arrow-r">→</div><div><code>"Today is 2026-10-23."</code> in the prompt.</div></div></div>
+      <div class="card tight f"><div class="kicker bad">2 · A negative number</div><div class="fix"><div><code>saves_eur_per_month: -7.0</code> → “saves 7 EUR”.</div><div class="arrow-r">→</div><div>The tool returns a <b>sentence written by code</b>: “… costs 7.00 EUR MORE per month.”</div></div></div>
+      <div class="card tight f"><div class="kicker bad">3 · “Can you do anything?” → a person</div><div class="fix"><div>The description of <code>human</code> said “complains”.</div><div class="arrow-r">→</div><div>Only when the customer <b>asks for a person</b> or wants to cancel. 15 of 15 right.</div></div></div>
+      <div class="card tight f"><div class="kicker bad">4 · A credit with no tool call</div><div class="fix"><div>“I have applied a 10 EUR credit.”</div><div class="arrow-r">→</div><div>The <code>check</code> node — the slide before.</div></div></div>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="card badb f"><div class="kicker bad">5 · Not fixed</div><p>Once, a tech reply was the model’s own notes: <i>“The user is reporting no mobile data … 1. Check for an outage”</i>. A known habit of this small model.</p></div>
+      <div class="card center"><div class="big-stat accent">15 / 15</div><div class="stat-lbl">routes right after the fixes<br>3 runs of the 5-message demo · 21–26 s each</div></div>
+      <div class="callout f"><span class="lbl">Also</span>“Give me 30 EUR back” after a 10 EUR credit: the model said no — and the code says no too.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Card 1: the model does not know the date. Put it in the prompt. Section 05 has the same fix.</li>
+      <li>Card 2: a minus sign is easy to lose. When the meaning matters, let code write the sentence.</li>
+      <li>Card 3: a router is only as good as the descriptions of its choices. One word, “complains”, sent a billing question to a person.</li>
+      <li>Card 5: we did not fix it. Be honest about it. A fix would be one more check: is the reply addressed to the customer?</li>
+      <li>Today’s run (2026-10-25): 5 of 5 routes right, 20.4 s for the whole demo, and the credit was a real tool call.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 5 telecom">
+  <header class="hd"><div class="eyebrow">Code stop 5 / 8 · 04 · Telecom · the graph</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>3_telecom_support_router/backend</code><span class="stop-meta"><span class="stop-chip">offline</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">3_telecom_support_router/backend/</span>
+├── <span class="go">graph.py</span>        <span class="c">router · 3 agents · check · staff</span>
+├── <span class="go">tools.py</span>        <span class="c">8 tools · config · money rules</span>
+├── crm.py          <span class="c">credits · resets · tickets</span>
+├── checkpointer.py <span class="c">SQLite / Postgres</span>
+├── <span class="go">main.py</span>         <span class="c">--demo · or chat as C-1002, C-1003</span>
+├── server.py       <span class="c">the API → code stop 6</span>
+└── data/telecom.json <span class="c">3 customers · plans · roaming</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>graph.py</code> — <code>Route</code>, then <code>build_graph()</code>: the edge from <code>START</code>, the router, the check loop.</li><li><code>graph.py</code> — <code>specialist()</code>, then <code>tools.py</code>: <code>config</code> and <code>credit_account</code>.</li><li><code>graph.py</code> — <code>check()</code>, then <code>human()</code> and <code>staff()</code>.</li><li>Run <code>--demo</code>. Then chat as Pavel: <code>main.py C-1002</code>.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/3_telecom_support_router/backend · 2026-10-25</span></div>
+<pre><span class="cmd">uv run main.py --demo</span><span class="out">YOU: I did not know Switzerland is not in the EU. Can you do ...
+  -> router: billing (billing dispute and goodwill credit offer)
+  -> billing.credit_account({'amount_eur': 10, ...})
+  &lt;- {"credited": true, "credit_id": "C-549CCD", "amount_eur": 10.0}
+YOU: OK, thanks. I want to talk to a person about my contract.
+  -> router: human
+<span class="hi">  .. waiting for a colleague (ticket T-6ED555)</span>
+STAFF: Hello Jana, this is Petra from Snezka Mobile. ...</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Open <code>50_practical/3_telecom_support_router/backend</code>.</li><li>The demo plays all 5 messages, and a fixed staff answer for the hand-over. Without <code>--demo</code> you are the customer, and after a hand-over you answer as staff after <code>STAFF:</code>; end with <code>/close</code>.</li><li>Good live test as Pavel (C-1002): “Is there a cheaper plan?” — he pays for more than he uses. Then say yes: <code>change_plan</code> writes into the CRM.</li><li>As Eva (C-1003): her data stopped yesterday. Tech finds a corrupted profile and resets it.</li></ul></aside>
+</section>
+
+<section class="slide" data-title="Telecom · deploy · architecture">
+  <header class="hd"><div class="eyebrow">04 · Telecom · deploy · architecture</div><h2 class="title">Namespace <span class="hl">telecom</span>: one chat, any pod</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <svg viewBox="0 0 860 444" width="860" height="444" aria-label="Namespace telecom: frontend, backend with 2 replicas and Postgres with the chats and the CRM; the backend calls the AI gateway on the laptop">
+      <text class="dg-t s" x="0" y="34">outside the cluster</text>
+      <rect class="dg-box" x="0" y="54" width="150" height="90" rx="12"/><text class="dg-t" x="75" y="84" text-anchor="middle">browser</text><text class="dg-t s" x="75" y="106" text-anchor="middle">chat · staff inbox</text><text class="dg-t s" x="75" y="128" text-anchor="middle">:8092</text>
+      <rect class="dg-box" x="0" y="216" width="150" height="84" rx="12"/><text class="dg-t" x="75" y="252" text-anchor="middle">AI gateway</text><text class="dg-t s" x="75" y="276" text-anchor="middle">laptop :24000</text>
+      <rect class="dg-box host" x="180" y="1" width="678" height="442" rx="16"/>
+      <text class="dg-t a" x="200" y="34">namespace telecom</text>
+      <rect class="dg-box accent" x="200" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="295" y="80" text-anchor="middle">Deployment × 1</text><text class="dg-t" x="295" y="104" text-anchor="middle">frontend</text><text class="dg-t s" x="295" y="127" text-anchor="middle">nginx · svc :80</text>
+      <rect class="dg-box accent" x="425" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="520" y="80" text-anchor="middle">Deployment × 2</text><text class="dg-t" x="520" y="104" text-anchor="middle">backend</text><text class="dg-t s" x="520" y="127" text-anchor="middle">the graph · svc :8000</text>
+      <rect class="dg-box accent" x="650" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="745" y="80" text-anchor="middle">StatefulSet × 1</text><text class="dg-t" x="745" y="104" text-anchor="middle">postgres</text><text class="dg-t s" x="745" y="127" text-anchor="middle">svc :5432</text>
+      <path class="dg-line a" d="M150,99 L196,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M390,99 L421,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line" d="M615,99 L646,99" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M745,144 L745,160"/>
+      <rect class="dg-box soft" x="680" y="160" width="130" height="32" rx="8"/><text class="dg-t s" x="745" y="181" text-anchor="middle">PVC · 1 Gi</text>
+      <path class="dg-line a" d="M425,130 L408,130 L408,258 L154,258" marker-end="url(#ah-a)" stroke-dasharray="6 5"/><text class="dg-t s" x="290" y="248" text-anchor="middle">host.containers.internal</text>
+      <rect class="dg-box soft" x="440" y="216" width="400" height="84" rx="12"/><text class="dg-t" x="640" y="250" text-anchor="middle">chats (checkpoints) + CRM</text><text class="dg-t s" x="640" y="274" text-anchor="middle">thread_id = chat-C-1001 · a hand-over = a row</text>
+      <path class="dg-line" d="M745,192 L745,212" marker-end="url(#ah)"/>
+      <text class="dg-t s" x="200" y="340">config · secrets</text>
+      <rect class="dg-box" x="200" y="352" width="155" height="72" rx="10"/><text class="dg-t s a" x="277" y="374" text-anchor="middle">ConfigMap</text><text class="dg-t" x="277" y="395" text-anchor="middle" style="font-size:14px">backend</text><text class="dg-t s" x="277" y="414" text-anchor="middle" style="font-size:13px">→ backend</text>
+      <rect class="dg-box" x="365" y="352" width="155" height="72" rx="10"/><text class="dg-t s a" x="442" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="442" y="395" text-anchor="middle" style="font-size:14px">model-api-key</text><text class="dg-t s" x="442" y="414" text-anchor="middle" style="font-size:13px">→ backend</text>
+      <rect class="dg-box" x="530" y="352" width="155" height="72" rx="10"/><text class="dg-t s a" x="607" y="374" text-anchor="middle">Secret</text><text class="dg-t" x="607" y="395" text-anchor="middle" style="font-size:14px">postgres</text><text class="dg-t s" x="607" y="414" text-anchor="middle" style="font-size:13px">→ backend + db</text>
+    </svg>
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>Comes from</th><th>Objects</th></tr></thead>
+        <tbody>
+          <tr><td><code>namespace.yaml</code></td><td>Namespace</td></tr>
+          <tr><td><code>frontend.yaml</code></td><td>Deployment + Service</td></tr>
+          <tr><td><code>backend.yaml</code></td><td>ConfigMap + Deployment + Service</td></tr>
+          <tr><td><code>postgres.yaml</code></td><td>StatefulSet + Service → PVC</td></tr>
+          <tr><td><code>secrets.yaml</code></td><td>2 Secrets, local defaults</td></tr>
+        </tbody>
+      </table>
+      <div class="callout f"><span class="lbl">The same shape</span>The same 10 objects as the insurance example. The graph is different; the deployment is not.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The same deployment as section 02: a Deployment with 2 replicas, the graph inside, Postgres outside. 10 objects from the YAML.</li>
+      <li>Postgres holds the chats — every message, every tool call, the hand-over flag — and the CRM: credits, resets, tickets.</li>
+      <li>The browser has two views: the customer chat and the staff inbox. Both talk to the same backend Service, so a customer and a colleague can land on different pods.</li>
+      <li><kbd>→</kbd> This is the point of the slide: a different graph, the same Kubernetes. The shape comes from the work, not from the graph.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Telecom · deploy · one chat, any pod">
+  <header class="hd"><div class="eyebrow">04 · Telecom · deploy</div><h2 class="title">Both pods deleted <span class="hl">in the middle</span> of a chat</h2><div class="rule"></div></header>
+  <div class="body grid2">
+    <div class="col" style="gap:14px">
+      <div class="code-title">backend/server.py · the stream</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@1-1 4-9@2"><code># subgraphs=True: also the steps INSIDE billing / tech / sales
+async for namespace, update in graph.astream(
+        {"messages": [("user", body.text)]}, config,
+        stream_mode="updates", subgraphs=True):
+    for node, output in update.items():
+        if not namespace:             # a node of the outer graph
+            yield emit(..., {"type": "node", "node": node})
+        elif ...:                     # inside a team: each tool call
+            yield emit(..., {"type": "tool", "department": ..., ...})</code></pre>
+      <p class="small f" data-step="2">The UI lights the outer nodes and lists each tool call of the team, live.</p>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="term f" data-step="3" style="background:#15161C">
+        <div class="term-bar"><i></i><i></i><i></i><span>k3d on Podman · 2026-10-24</span></div>
+<pre style="font-size:13.5px;white-space:pre-wrap"><span class="out">the 5-message demo through the API
+messages 1–2 answered</span><span class="cmd">kubectl -n telecom delete pod -l app=backend</span><span class="out">new pods ready in <span class="hi">6.5 s</span>
+messages 3–5: the chat went on, one memory
+<span class="hi">5 of 5 routes right · 3.1–5.2 s per message</span></span></pre>
+      </div>
+      <div class="card tight f" data-step="4"><div class="kicker">A hand-over across pods · 2026-10-25</div><p>The customer’s chat on pod A; the inbox and the staff answer on pod B. The customer saw the answer.</p></div>
+      <p class="small f" data-step="4">Earlier, in kind: 5 chats, 21 of 21 routes right, 0.6–7.1 s per message, answered by both pods.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: <code>subgraphs=True</code>. Without it, the stream shows only the outer nodes — router, billing, check. With it, it also shows the steps inside the billing agent: each tool call and each tool result.</li>
+      <li>Step 2: the namespace tells you where a step comes from. Empty = the outer graph.</li>
+      <li><kbd>→</kbd> Step 3: the test. Two messages, delete both pods, three more messages. The new pods had never seen this chat; Postgres had.</li>
+      <li><kbd>→</kbd> Step 4: the hand-over. The customer waits on pod A; the colleague answers on pod B; the run resumes from the checkpoint. A waiting chat is not a waiting pod.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 6 telecom deploy">
+  <header class="hd"><div class="eyebrow">Code stop 6 / 8 · 04 · Telecom · deploy</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>3_telecom_support_router</code><span class="stop-meta"><span class="stop-chip">k3d · Podman</span><span class="stop-chip">≈ 7 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">3_telecom_support_router/</span>
+├── <span class="d">backend/</span>
+│   ├── <span class="go">server.py</span>  <span class="c">chat · staff inbox · NDJSON</span>
+│   └── graph.py · tools.py · crm.py · Dockerfile
+├── <span class="d">frontend/src/</span>
+│   ├── <span class="go">App.tsx</span>    <span class="c">login · chat · CRM · polls 3 s</span>
+│   ├── <span class="go">Staff.tsx</span>  <span class="c">the staff inbox</span>
+│   └── Graph.tsx  <span class="c">the outer nodes, live</span>
+└── <span class="d">k8s/</span>        <span class="c">backend ×2 · frontend · postgres</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>server.py</code> — <code>thread()</code> and <code>login()</code>: the header, the 401.</li><li><code>server.py</code> — <code>chat()</code>: <code>subgraphs=True</code>, the <code>__interrupt__</code> line.</li><li><code>server.py</code> — the staff routes: inbox, chat, <code>reply</code> → <code>Command(resume=…)</code>.</li><li>Live: two windows — the customer and <code>/#staff</code>. Ask for a person, answer, close.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/3_telecom_support_router</span></div>
+<pre><span class="cmd">./k8s/deploy.sh</span><span class="out"><span class="c">2 images · k3d image import · apply -k · port-forward :8092</span></span><span class="cmd">kubectl -n telecom logs -l app=backend -f --prefix</span><span class="out"><span class="c">each step of each chat, with the pod name in front</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Before the session: <code>./k8s/deploy.sh</code> once.</li><li>Open two browser windows on <code>localhost:8092</code>. Window 1: log in as Jana and play the demo messages. Window 2: <code>/#staff</code>.</li><li>Keep <code>kubectl logs -l app=backend -f --prefix</code> open: the pod name in front of each line shows that both pods answer the same chat.</li><li>Live: after message 2, <code>kubectl -n telecom delete pod -l app=backend</code>. Send message 3.</li></ul></aside>
+</section>
+
+<!-- ================================================================== 05 LOGISTICS -->
+
+<section class="slide divider" data-section="05 · Logistics" data-min="26" data-title="05 · Logistics · shipment exceptions">
+  <div class="num">05</div>
+  <h2>Logistics · shipment exceptions</h2>
+  <p class="sub">The model plans, code checks, at most three times — or ops decides. A queue between the carriers and the model.</p>
+  <div class="meta"><span class="chip time">≈ 26 min</span><span class="chip">a bounded loop · interrupt() · one thread per event · Celery + Redis</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>The last graph has a loop: a plan that breaks a rule goes back to the model with the problems. And the work does not come from a person in a browser — it comes from other companies’ systems, in bursts. So it is the first example with a queue and workers.</p></aside>
+</section>
+
+<section class="slide" data-title="Logistics · the job">
+  <header class="hd"><div class="eyebrow">05 · Logistics · the job</div><h2 class="title">Four events from the road, <span class="hl">any time of day</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>Event</th><th>Shipment</th><th>What the graph does</th></tr></thead>
+      <tbody>
+        <tr class="f"><td>EVT-1 <code>DELAY</code> — gearbox failure at Rozvadov, about 9 hours</td><td>gearbox housings for a just-in-time plant</td><td>books a replacement truck: 1,450 EUR, arrives 03:00 — in time</td></tr>
+        <tr class="f"><td>EVT-2 <code>DELIVERY_FAILED</code> — nobody at home, twice</td><td>a sofa and a wardrobe, 140 kg</td><td>the pickup point → <b>rejected</b> (max 30 kg) → an evening delivery</td></tr>
+        <tr class="f"><td>EVT-3 <code>TEMP_ALARM</code> — the reefer showed 9.4 °C for 25 minutes</td><td>vaccines</td><td>no plan: straight to a person (the quality team)</td></tr>
+        <tr class="f"><td>EVT-4 <code>CUSTOMS_HOLD</code> — the EUR.1 certificate is missing</td><td>TV sets from Serbia</td><td>3 plans, each breaks a rule (too late, too late, 7,700 EUR) → <b>a person</b></td></tr>
+      </tbody>
+    </table>
+    <div class="callout mt-m f"><span class="lbl">Real world</span>C.H. Robinson’s AI agents chase missed truck pickups: “95% of checks on missed LTL pickups have been automated, saving over 350 hours of manual work per day” (<a href="https://www.chrobinson.com/en-us/about-us/newsroom/press-releases/2026/chrobinson-lean-ai-agents-for-ltl-pickup-efficiency/" target="_blank" rel="noopener">C.H. Robinson, 2026-01-26</a>).</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Danube Freight, a fictional road-freight company. The carriers’ systems send events as webhooks.</li>
+      <li><kbd>→</kbd> Four events, four endings: one plan is enough; the first plan breaks a rule; no plan at all; every plan breaks a rule.</li>
+      <li>EVT-3 is the safety case: a temperature alarm on vaccines. Only the quality team can release the goods — the model never plans it.</li>
+      <li><kbd>→</kbd> C.H. Robinson is a vendor claim from its own newsroom. Copy the shape of the job, not the number.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Logistics · the graph">
+  <header class="hd"><div class="eyebrow">05 · Logistics · the design</div><h2 class="title">Plan, check, plan again — <span class="hl">at most 3 times</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <svg viewBox="0 0 1424 540" width="1424" height="540" aria-label="triage, gather, then plan and check in a loop of at most 3 plans; act, or escalate to a person">
+      <rect class="dg-box" x="0" y="190" width="160" height="80" rx="14"/><text class="dg-t" x="80" y="224" text-anchor="middle">triage</text><text class="dg-t s" x="80" y="248" text-anchor="middle">code</text>
+      <rect class="dg-box" x="220" y="190" width="160" height="80" rx="14"/><text class="dg-t" x="300" y="224" text-anchor="middle">gather</text><text class="dg-t s" x="300" y="248" text-anchor="middle">code · options</text>
+      <path class="dg-line" d="M160,230 L216,230" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="470" y="190" width="190" height="80" rx="14"/><text class="dg-t" x="565" y="224" text-anchor="middle">plan</text><text class="dg-t s" x="565" y="248" text-anchor="middle">model · Plan</text>
+      <path class="dg-line a" d="M380,230 L466,230" marker-end="url(#ah-a)"/>
+      <rect class="dg-box" x="750" y="190" width="190" height="80" rx="14"/><text class="dg-t" x="845" y="224" text-anchor="middle">check</text><text class="dg-t s" x="845" y="248" text-anchor="middle">code · rules.py</text>
+      <path class="dg-line" d="M660,230 L746,230" marker-end="url(#ah)"/>
+      <path class="dg-line bad" d="M845,190 C845,90 565,90 565,186" marker-end="url(#ah-bad)" stroke-dasharray="6 5"/>
+      <text class="dg-t bad" x="705" y="84" text-anchor="middle" style="font-size:15px">problems → plan again, with every earlier “no”</text>
+      <rect class="dg-box" x="1030" y="190" width="160" height="80" rx="14"/><text class="dg-t" x="1110" y="224" text-anchor="middle">act</text><text class="dg-t s" x="1110" y="248" text-anchor="middle">code · books it</text>
+      <path class="dg-line ok" d="M940,230 L1026,230" marker-end="url(#ah-ok)"/><text class="dg-t ok" x="983" y="218" text-anchor="middle" style="font-size:14px">OK</text>
+      <circle cx="1270" cy="230" r="22" class="dg-box"/><text class="dg-t s" x="1270" y="235" text-anchor="middle" style="font-size:12px">END</text>
+      <path class="dg-line" d="M1190,230 L1244,230" marker-end="url(#ah)"/>
+      <rect class="dg-box" x="750" y="380" width="190" height="80" rx="14" style="stroke:#F0603C;stroke-width:2"/><text class="dg-t" x="845" y="414" text-anchor="middle">escalate</text><text class="dg-t s" x="845" y="438" text-anchor="middle" style="fill:#B9401F">ops · interrupt()</text>
+      <path class="dg-line o" d="M845,270 L845,376" marker-end="url(#ah-o)"/><text class="dg-t s" x="855" y="330" style="fill:#B9401F">3 plans broke rules</text>
+      <path class="dg-line o" d="M300,270 L300,420 L746,420" marker-end="url(#ah-o)"/><text class="dg-t s" x="320" y="410" style="fill:#B9401F">TEMP_ALARM: straight to a person</text>
+      <path class="dg-line o" d="M940,420 L1110,420 L1110,274" marker-end="url(#ah-o)"/><text class="dg-t s" x="1120" y="360" style="fill:#B9401F">ops picks an option</text>
+      <g class="svg-f" data-step="1">
+        <rect class="dg-box soft" x="385" y="300" width="360" height="58" rx="10"/><text class="dg-t s" x="565" y="335" text-anchor="middle">plans: Annotated[list, operator.add]</text>
+        <rect class="dg-box soft" x="0" y="480" width="560" height="50" rx="10"/><text class="dg-t s" x="280" y="511" text-anchor="middle">thread_id = event_id · one thread per event</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li><code>triage</code> is code: a temperature alarm goes to a person at once. <code>gather</code> loads the shipment and the carriers’ options — in real life the carrier marketplace API.</li>
+      <li><code>plan</code> is the only model node. It picks one option and writes the message to the customer.</li>
+      <li><code>check</code> is code. If the plan breaks a rule, the graph goes back to <code>plan</code> — with the problems and every earlier rejected plan in the prompt. That is a loop in the graph, not a retry around it.</li>
+      <li>The loop has a bound: after 3 plans, <code>escalate</code>. A person picks an option, maybe hours later, and <code>act</code> books it.</li>
+      <li><kbd>→</kbd> Each checked plan is added to <code>plans</code> with a reducer, so the UI and ops see every try and why it failed.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Logistics · a bounded loop">
+  <header class="hd"><div class="eyebrow">05 · Logistics · a loop with a bound</div><h2 class="title">The loop is an edge, the bound is <span class="hl">one number</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">backend/graph.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-7@1-1 9-14@2-2 16-19@3"><code>def check(state):
+    problems = rules.check(state["shipment"], state["options"],
+                           state["plan"])
+    if problems:
+        return {"plans": [{**state["plan"], "problems": problems}]}
+    return {"plans": [...],
+            "decision": {**state["plan"], "by": "agent"}}
+
+def after_check(state) -> str:
+    if "decision" in state:
+        return "act"
+    if len(state["plans"]) >= MAX_PLANS:
+        return "escalate"
+    return "plan"
+
+earlier = "".join(
+    f"\nEarlier plan '{p['option_id']}' was REJECTED: "
+    f"{' '.join(p['problems'])}" for p in state.get("plans", []))
+# ... into the plan prompt, after "Now: {event['received']}"</code></pre>
+    </div>
+    <div class="term" style="background:#15161C">
+      <div class="term-bar"><i></i><i></i><i></i><span>uv run main.py 2 · real run · 2026-10-25</span></div>
+<pre style="font-size:14px;white-space:pre-wrap"><span class="out">=== EVT-2 DELIVERY_FAILED SHP-7003: Second delivery
+    attempt failed. Nobody at home ...
+  -> plan: pickup-point (... zero cost ...)
+<span class="err">  &lt;- check: 'pickup-point' takes at most 30 kg;
+            this shipment has 140 kg.</span>
+  -> plan: redeliver-evening (... 45 EUR ...)
+<span class="hi">  &lt;- check: OK</span>
+  == act (agent): Redeliver on 2026-10-24 between
+     17:30 and 20:00, 45 EUR, eta 2026-10-24T19:00
+  12.0 s</span></pre>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: <code>check</code> adds the plan with its problems. No problems = a decision.</li>
+      <li>Step 2: the conditional edge. Three ways out: act, plan again, or a person. <code>MAX_PLANS = 3</code> is the whole bound.</li>
+      <li>Step 3: the second plan is not a blind retry. The prompt lists every rejected plan and why.</li>
+      <li>Right: today’s run of EVT-2. The model picked the free pickup point first. Code said no: 140 kg, the pickup point takes 30 kg. The model read the problem and picked the evening delivery.</li>
+      <li>Why a bound? Without one, a model that keeps breaking a rule loops until the recursion limit. With one, the graph hands it to a person after three tries.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Logistics · the rules">
+  <header class="hd"><div class="eyebrow">05 · Logistics · rules in code</div><h2 class="title">The model proposes, <span class="hl">rules.py</span> decides</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div>
+      <div class="code-title">backend/rules.py · check()</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@1-1 4-5@2-2 6-7@3-3 8-11@4"><code>if option["eta"] is None:
+    problems.append("... does not deliver at all - only a person may decide that.")
+elif option["eta"] > shipment["sla"] and not shipment["late_allowed"]:
+    problems.append("... after the deadline ...")
+if option["cost_eur"] > AUTO_LIMIT_EUR:                   # 2,500 EUR
+    problems.append("... above the 2500 EUR the agent may spend alone.")
+if shipment["reefer"] and not option["reefer"]:
+    problems.append("... has no cooling, but the goods need it.")
+# the notes said "works until 17:00" and the model still booked 10:00
+if option.get("home_delivery") and option["eta"][11:16] < shipment["at_home_after"]:
+    problems.append("... nobody is at home before 17:00.")
+if option["eta"][11:16] not in plan["customer_message"]:
+    problems.append("The customer message must say the new time ...")</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">Six rules, no model</div><p>The deadline · 2,500 EUR alone · cooling · weight · the customer is at home · the new time is in the message.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">The money limit</div><p>EVT-4’s third plan cost <b>7,700 EUR</b>. Above the limit → rejected → after 3 plans, ops.</p></div>
+      <div class="card tight f" data-step="4"><div class="kicker">The message is checked too</div><p>A plan without “03:00” in the customer message is rejected like a plan that is too expensive.</p></div>
+      <div class="callout warn f" data-step="4"><span class="lbl">ops</span><code>escalate</code> shows every option and every rejected plan. Ops picks one; <code>act</code> books it.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>These are the rules a dispatcher knows by heart. Each one is two lines of Python and can be unit tested.</li>
+      <li>Step 1–2: the deadline, and “no delivery at all” — only a person may decide that.</li>
+      <li>Step 3: money and cooling.</li>
+      <li>Step 4: two rules that came from real runs. The model ignored “works until 17:00” in the notes, so it became data (<code>at_home_after</code>) and a rule. And the customer must get the new time — a rule, not a wish in the prompt.</li>
+      <li>The shortened strings: the slide cuts the f-strings; the file has the full text with the option ids.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Logistics · what we saw">
+  <header class="hd"><div class="eyebrow">05 · Logistics · what we saw on the first runs</div><h2 class="title">A soft fact is only as good as the <span class="hl">reading</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <div class="card tight f"><div class="kicker bad">1 · “Works until 17:00” — booked 10:00</div><div class="fix"><div>The reason it wrote: “during the customer’s working hours”. 1 of 2 runs.</div><div class="arrow-r">→</div><div><code>at_home_after</code> in the data, checked in <code>rules.py</code>. 3 of 3 runs: the evening.</div></div></div>
+      <div class="card tight f"><div class="kicker bad">2 · “This evening” for tomorrow</div><div class="fix"><div>The model does not know the time.</div><div class="arrow-r">→</div><div>The prompt starts with the time the event arrived. 2 of 2: “tomorrow, 2026-10-24”.</div></div></div>
+      <div class="card tight f"><div class="kicker">3 · Today’s run</div><p>EVT-2 arrived on 2026-10-23. The message said: <i>“the evening today, 2026-10-24 … by 19:00”</i>. The time and the date are right — the word “today” is not. The rule checks only the time.</p></div>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="kicker">Terminal · Gemma 4 E4B · 2026-10-23</div>
+      <div class="hbar-wrap" style="gap:12px">
+        <div class="hbar" style="grid-template-columns:150px 1fr 80px"><div class="name">EVT-1 · 1 plan</div><div class="track"><div class="fillbar" style="--w:20%"></div></div><div class="val">4.5 s</div></div>
+        <div class="hbar" style="grid-template-columns:150px 1fr 80px"><div class="name">EVT-2 · 2 plans</div><div class="track"><div class="fillbar" style="--w:48%"></div></div><div class="val">10.7 s</div></div>
+        <div class="hbar" style="grid-template-columns:150px 1fr 80px"><div class="name">EVT-4 · 3 + ops</div><div class="track"><div class="fillbar" style="--w:100%;background:#F0603C"></div></div><div class="val">22.3 s</div></div>
+      </div>
+      <div class="callout f"><span class="lbl">So</span>Each loop costs one model call. The bound is also a <b>time budget</b> — the next part needs it.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Card 1: the most useful lesson of this example. The fact was in the shipment notes, in plain words. The model read it in one run and not in the other — and wrote a reason that sounded right. So the fact became data, and the rule became code.</li>
+      <li>Card 2: the same fix as in telecom. Put “now” in the prompt.</li>
+      <li>Card 3: today’s run, honestly. A new small mistake: “today” for tomorrow. The customer still gets the right date and time. To catch it, a rule could check the date in the message too.</li>
+      <li>Right: each plan is one model call, about 4–7 s here. Three plans and a pause: 22.3 s, plus however long ops takes.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 7 logistics">
+  <header class="hd"><div class="eyebrow">Code stop 7 / 8 · 05 · Logistics · the graph</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>4_logistics_shipment_exceptions/backend</code><span class="stop-meta"><span class="stop-chip">offline</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">4_logistics_shipment_exceptions/backend/</span>
+├── <span class="go">graph.py</span>     <span class="c">Plan · 6 nodes · after_check</span>
+├── <span class="go">rules.py</span>     <span class="c">triage · check: 6 rules</span>
+├── <span class="go">main.py</span>      <span class="c">the terminal: you are ops</span>
+├── worker.py    <span class="c">Celery tasks → code stop 8</span>
+├── server.py    <span class="c">webhook + API → code stop 8</span>
+└── data/freight.json <span class="c">4 shipments · options · events</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>graph.py</code> — <code>build_graph()</code>: the two conditional edges, <code>MAX_PLANS</code>.</li><li><code>graph.py</code> — <code>plan()</code>: “Now: …” and the earlier rejected plans in the prompt.</li><li><code>rules.py</code> — <code>check()</code>. Then <code>escalate()</code>: <code>interrupt()</code> with every option.</li><li>Run <code>main.py 1 2</code>. Then <code>main.py 4</code>: three “no”, you pick the option.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/4_logistics_shipment_exceptions/backend · 2026-10-25</span></div>
+<pre><span class="cmd">uv run main.py 1 2</span><span class="out">=== EVT-1 DELAY SHP-7002: Truck PL-4411: gearbox failure ...
+  -> plan: replacement-truck
+  &lt;- check: OK
+<span class="hi">  == act (agent): Replacement truck from Morava Logistics,
+     reload at Rozvadov, 1450 EUR, eta 2026-10-24T03:00</span>
+  3.9 s</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Open <code>50_practical/4_logistics_shipment_exceptions/backend</code>. In the terminal there is no queue: <code>main.py</code> runs the graph directly, with an in-memory checkpointer.</li><li>EVT-1 is a one-plan case: 3.9 s today. EVT-2 needs two plans (the slide before).</li><li>Run <code>main.py 4</code> last: three plans, three rejections, then the prompt asks you to pick an option. That is the <code>interrupt()</code>.</li><li><code>main.py 3</code>: the temperature alarm goes to you at once, with no plan.</li></ul></aside>
+</section>
+
+<section class="slide" data-title="Logistics · deploy · architecture">
+  <header class="hd"><div class="eyebrow">05 · Logistics · deploy · architecture</div><h2 class="title">Namespace <span class="hl">logistics</span>: an API, a queue, workers</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <svg viewBox="0 0 860 444" width="860" height="444" aria-label="Namespace logistics: frontend and api with 2 replicas, Postgres; the api puts events into Redis; 2 workers take them, run the graph and call the AI gateway">
+      <text class="dg-t s" x="0" y="34">outside the cluster</text>
+      <rect class="dg-box" x="0" y="54" width="150" height="90" rx="12"/><text class="dg-t" x="75" y="84" text-anchor="middle">browser</text><text class="dg-t s" x="75" y="106" text-anchor="middle">ops UI</text><text class="dg-t s" x="75" y="128" text-anchor="middle">:8093</text>
+      <rect class="dg-box" x="0" y="216" width="150" height="84" rx="12"/><text class="dg-t" x="75" y="252" text-anchor="middle">AI gateway</text><text class="dg-t s" x="75" y="276" text-anchor="middle">laptop :24000</text>
+      <rect class="dg-box host" x="180" y="1" width="678" height="442" rx="16"/>
+      <text class="dg-t a" x="200" y="34">namespace logistics</text>
+      <rect class="dg-box accent" x="200" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="295" y="80" text-anchor="middle">Deployment × 1</text><text class="dg-t" x="295" y="104" text-anchor="middle">frontend</text><text class="dg-t s" x="295" y="127" text-anchor="middle">nginx · svc :80</text>
+      <rect class="dg-box accent" x="425" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="520" y="80" text-anchor="middle">Deployment × 2</text><text class="dg-t" x="520" y="104" text-anchor="middle">api</text><text class="dg-t s" x="520" y="127" text-anchor="middle">no model · svc :8000</text>
+      <rect class="dg-box accent" x="650" y="54" width="190" height="90" rx="12"/><text class="dg-t s a" x="745" y="80" text-anchor="middle">StatefulSet × 1</text><text class="dg-t" x="745" y="104" text-anchor="middle">postgres</text><text class="dg-t s" x="745" y="127" text-anchor="middle">svc :5432 · PVC</text>
+      <rect class="dg-box accent" x="425" y="216" width="190" height="84" rx="12"/><text class="dg-t s a" x="520" y="240" text-anchor="middle">StatefulSet × 1</text><text class="dg-t" x="520" y="263" text-anchor="middle">redis</text><text class="dg-t s" x="520" y="285" text-anchor="middle">the queue · PVC</text>
+      <rect class="dg-box accent" x="650" y="216" width="190" height="84" rx="12"/><text class="dg-t s a" x="745" y="240" text-anchor="middle">Deployment × 2</text><text class="dg-t" x="745" y="263" text-anchor="middle">worker</text><text class="dg-t s" x="745" y="285" text-anchor="middle">runs the graph</text>
+      <path class="dg-line a" d="M150,99 L196,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line a" d="M390,99 L421,99" marker-end="url(#ah-a)"/>
+      <path class="dg-line" d="M615,99 L646,99" marker-end="url(#ah)"/><text class="dg-t s" x="630" y="160" text-anchor="middle" style="font-size:13px">events</text>
+      <path class="dg-line a" d="M520,144 L520,212" marker-end="url(#ah-a)"/><text class="dg-t s" x="512" y="184" text-anchor="end">delay()</text>
+      <path class="dg-line" d="M646,258 L619,258" marker-end="url(#ah)"/>
+      <path class="dg-line" d="M745,216 L745,148" marker-end="url(#ah)"/><text class="dg-t s" x="753" y="184">checkpoints</text>
+      <path class="dg-line a" d="M745,300 L745,322 L75,322 L75,304" marker-end="url(#ah-a)" stroke-dasharray="6 5"/><text class="dg-t s" x="420" y="316" text-anchor="middle">host.containers.internal · at most 2 × 2 calls</text>
+      <text class="dg-t s" x="200" y="348">config · secrets</text>
+      <rect class="dg-box" x="200" y="358" width="200" height="72" rx="10"/><text class="dg-t s a" x="300" y="380" text-anchor="middle">ConfigMap</text><text class="dg-t" x="300" y="401" text-anchor="middle" style="font-size:14px">settings</text><text class="dg-t s" x="300" y="420" text-anchor="middle" style="font-size:13px">→ api + worker</text>
+      <rect class="dg-box" x="420" y="358" width="200" height="72" rx="10"/><text class="dg-t s a" x="520" y="380" text-anchor="middle">Secret</text><text class="dg-t" x="520" y="401" text-anchor="middle" style="font-size:14px">model-api-key</text><text class="dg-t s" x="520" y="420" text-anchor="middle" style="font-size:13px">→ worker only</text>
+      <rect class="dg-box" x="640" y="358" width="200" height="72" rx="10"/><text class="dg-t s a" x="740" y="380" text-anchor="middle">Secret</text><text class="dg-t" x="740" y="401" text-anchor="middle" style="font-size:14px">postgres</text><text class="dg-t s" x="740" y="420" text-anchor="middle" style="font-size:13px">→ api + worker + db</text>
+    </svg>
+    <div class="col" style="gap:14px">
+      <table class="t compact">
+        <thead><tr><th>Comes from</th><th>Objects</th></tr></thead>
+        <tbody>
+          <tr><td><code>namespace.yaml</code></td><td>Namespace</td></tr>
+          <tr><td><code>frontend.yaml</code> · <code>api.yaml</code></td><td>Deployment + Service, each</td></tr>
+          <tr><td><code>worker.yaml</code></td><td>Deployment, <b>no Service</b></td></tr>
+          <tr><td><code>postgres.yaml</code> · <code>redis.yaml</code></td><td>StatefulSet + Service → PVC, each</td></tr>
+          <tr><td><code>settings.yaml</code></td><td>ConfigMap</td></tr>
+          <tr><td><code>secrets.yaml</code></td><td>2 Secrets, local defaults</td></tr>
+        </tbody>
+      </table>
+      <div class="callout f"><span class="lbl">One image</span>The API and the worker are <b>one image</b> with two commands: <code>uvicorn server:app</code> and <code>celery -A worker worker</code>.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>13 objects from the YAML. The new parts: Redis and the workers.</li>
+      <li>The API writes the event into Postgres and puts its id into Redis. It answers the carrier at once and calls no model — it has no model key.</li>
+      <li>The workers have no Service. Nobody calls a worker; the worker takes work from Redis. 2 pods × 2 threads = at most 4 model calls at the same time.</li>
+      <li>The workers save each step in Postgres. The ops UI reads the runs from there, through the API.</li>
+      <li><kbd>→</kbd> Redis is a StatefulSet with a disk: the queue is state too. More events → more worker replicas, by hand or with KEDA on the queue length.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Logistics · deploy · a queue">
+  <header class="hd"><div class="eyebrow">05 · Logistics · deploy · Celery + Redis</div><h2 class="title">At least once, <span class="hl">never lost</span></h2><div class="rule"></div></header>
+  <div class="body grid2">
+    <div class="col" style="gap:14px">
+      <div class="code-title">backend/worker.py</div>
+<pre class="code xs" data-lang="py" data-lines="1-5@1-1 10-16@2-2 18-19@3"><code>app.conf.update(
+    task_acks_late=True,           # delete the message AFTER the task
+    worker_prefetch_multiplier=1,  # one message per thread, not 4
+    broker_transport_options={"visibility_timeout": 600},
+)
+
+@app.task(bind=True, autoretry_for=(Exception,),
+          max_retries=2, retry_backoff=10)
+def process(self, event_id):
+    config = {"configurable": {"thread_id": event_id}}
+    state = graph().get_state(config)
+    if state.interrupts or (state.values and not state.next):
+        return              # waits for ops, or done: a duplicate
+    # no saved steps = a new event
+    # saved steps = a worker died here: None means "go on"
+    payload = None if state.next else {"event": events.get(event_id)}
+
+for update in graph().stream(payload, config, stream_mode="updates",
+                             durability="sync"):  # each step saved first</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">The webhook</div><p><code>202</code> in <b>14 ms</b> (laptop), <b>17 ms</b> (cluster). The same event twice → <code>200 duplicate</code>: <code>event_id</code> is the primary key.</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">A task can run twice — safely</div><p>A worker that dies leaves the message in Redis. After the visibility timeout another worker gets it, and the graph goes on from the <b>last saved step</b>.</p></div>
+      <div class="card tight warnb f" data-step="3"><div class="kicker warn">The time budget</div><p>The visibility timeout (<b>600 s</b>) must be longer than the longest run: 3 plans × 60 s timeout × 2 tries = <b>360 s</b>. Else Redis gives the event to a second worker while the first still works on it.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the Celery settings. <code>acks_late</code> is the important one: the message stays in Redis until the task has finished.</li>
+      <li><kbd>→</kbd> The webhook only stores the event and queues it. The carrier gets an answer in milliseconds, whatever the model does.</li>
+      <li>Step 2: the task is safe to run twice because of the checkpointer. <code>thread_id = event_id</code>. A second run sees the saved steps and passes <code>None</code> as input — that means “go on from where you stopped”.</li>
+      <li>Step 3: <code>durability="sync"</code>: each step is in Postgres before the next one starts. A <code>kill -9</code> loses at most the step that was running.</li>
+      <li><kbd>→</kbd> The time budget connects three numbers in three files: the model timeout in <code>graph.py</code>, <code>MAX_PLANS</code>, and the visibility timeout in <code>settings.yaml</code>.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Logistics · deploy · what we saw">
+  <header class="hd"><div class="eyebrow">05 · Logistics · deploy · what we saw</div><h2 class="title">A killed worker lost <span class="hl">nothing</span></h2><div class="rule"></div></header>
+  <div class="body grid3">
+    <div class="card okb">
+      <div class="kicker ok">kill -9 · laptop</div>
+      <p>The worker died after EVT-4’s first plan.</p>
+      <p class="mt-s"><b>72 s</b> later Redis gave the task to the other worker. It went on at <code>plan</code>, kept plan 1, made 2 more.</p>
+      <p class="small mt-s">In the cluster, <code>kubectl delete pod</code> sends SIGTERM: Celery finished the run, then the pod ended.</p>
+    </div>
+    <div class="card f">
+      <div class="kicker">A storm · kind</div>
+      <p>4 events + a storm of 10. Ten waited in Redis; <b>never more than 4 runs at once</b>. All 14 done after <b>81 s</b>.</p>
+      <p class="small mt-s">k3d, 2026-10-24: 4 events, ops decided EVT-3 and EVT-4 — all done after 43 s. Redis deleted and started again: the workers reconnected; the next event was done after 8 s.</p>
+    </div>
+    <div class="card badb f">
+      <div class="kicker bad">What broke</div>
+      <ul class="small">
+        <li><b>The API pods crashed</b>: <code>graph.py</code> built the model client at import, and the API has no key. Now <code>@cache def planner()</code>.</li>
+        <li><b>An ops decision waited behind the storm</b>: the same queue as new events. Give decisions their own queue (<code>task_routes</code>).</li>
+        <li><b>Two idle workers needed the full 180 s</b> to stop. Only with the older image — not explained.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: the test that matters for a queue. <code>kill -9</code> is a crash: no clean-up. With the default visibility timeout of 600 s the wait is up to 10 minutes. For a live demo, start the workers with <code>VISIBILITY_TIMEOUT=30</code> (the README shows it): then about a minute.</li>
+      <li><kbd>→</kbd> Middle: the storm. The model server got at most 4 calls at a time, however many events came. The queue absorbs the burst.</li>
+      <li><kbd>→</kbd> Right: three honest problems. The first is a classic: a process that does not need a secret crashed because a module wanted it at import. The second is an exercise. The third we could not explain; with the final image idle workers stopped in seconds.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 8 logistics deploy">
+  <header class="hd"><div class="eyebrow">Code stop 8 / 8 · 05 · Logistics · deploy</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">50_practical/</span>4_logistics_shipment_exceptions</code><span class="stop-meta"><span class="stop-chip">k3d · Podman</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">4_logistics_shipment_exceptions/</span>
+├── <span class="d">backend/</span>
+│   ├── <span class="go">server.py</span>  <span class="c">webhook 202 · events · decision</span>
+│   ├── <span class="go">worker.py</span>  <span class="c">process · resume · acks_late</span>
+│   └── graph.py · rules.py · events.py
+├── <span class="d">frontend/</span>   <span class="c">carrier sim · queue · plans · ops</span>
+└── <span class="d">k8s/</span>
+    ├── <span class="go">worker.yaml</span>   <span class="c">no Service · grace 180 s</span>
+    ├── <span class="go">settings.yaml</span> <span class="c">REDIS_URL · VISIBILITY_TIMEOUT</span>
+    └── api · redis · postgres · frontend</pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>server.py</code> — the webhook: store, <code>worker.process.delay()</code>, <code>202</code>.</li><li><code>worker.py</code> — the config, <code>process()</code>, <code>resume()</code> with <code>Command(resume=…)</code>.</li><li><code>k8s/worker.yaml</code> — the command, the init container for Redis, no Service.</li><li>Live: send 4 events, watch the queue; delete a worker pod in the middle of EVT-4.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>50_practical/4_logistics_shipment_exceptions</span></div>
+<pre><span class="cmd">./k8s/deploy.sh</span><span class="out"><span class="c">2 images · k3d image import · apply -k · port-forward :8093</span></span><span class="cmd">kubectl -n logistics logs -f deploy/worker</span><span class="cmd">kubectl -n logistics scale deploy/worker --replicas=4</span><span class="out"><span class="c">4 pods × 2 threads = at most 8 calls at the model</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Before the session: <code>./k8s/deploy.sh</code> once. Postgres and Redis come from Docker Hub — the nodes pull them.</li><li>The UI has a carrier simulator: it posts the four events to the webhook. Ops decides EVT-3 and EVT-4 in the same UI.</li><li>The init container is there because of a real bug: a worker that started before Redis connected later and said “ready”, but took no message.</li><li>Exercise from the README: route <code>worker.resume</code> to its own queue (<code>task_routes</code>) and run the storm again. How long does an ops decision wait now?</li></ul></aside>
+</section>
+
+<!-- ================================================================== 06 WRAP-UP -->
+
+<section class="slide divider" data-section="06 · Wrap-up" data-min="10" data-title="06 · Wrap-up">
+  <div class="num">06</div>
+  <h2>Wrap-up</h2>
+  <p class="sub">Four graphs, four deployments — what the small model and the cluster taught us, and what comes next.</p>
+  <div class="meta"><span class="chip time">≈ 10 min</span><span class="chip">theory only · no code</span></div>
+  <aside class="notes"><p>Go back to the processes the room named at the start. Which box of each one is a model, which is code, which is a person?</p></aside>
+</section>
+
+<section class="slide" data-title="Four graphs × building blocks">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · the map</div><h2 class="title">Four graphs × the building blocks</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>Building block</th><th class="c">1 · Insurance</th><th class="c">2 · HR</th><th class="c">3 · Telecom</th><th class="c">4 · Logistics</th></tr></thead>
+      <tbody>
+        <tr><td>Parallel nodes, fan-out / fan-in</td><td class="c yes">✓ 3 checks</td><td class="c yes">✓ via Send</td><td class="c"></td><td class="c"></td></tr>
+        <tr><td><code>Send</code> + a reducer</td><td class="c"></td><td class="c yes">✓ one per CV</td><td class="c"></td><td class="c yes">reducer: plans</td></tr>
+        <tr><td><code>add_conditional_edges</code></td><td class="c yes">✓ route</td><td class="c yes">✓ fan_out</td><td class="c yes">✓ router · check · START</td><td class="c yes">✓ the loop</td></tr>
+        <tr><td>A loop with a bound</td><td class="c"></td><td class="c"></td><td class="c yes">✓ once</td><td class="c yes">✓ 3 plans</td></tr>
+        <tr><td><code>create_agent</code> as a node</td><td class="c"></td><td class="c"></td><td class="c yes">✓ 3 teams</td><td class="c"></td></tr>
+        <tr><td><code>interrupt()</code> + <code>Command(resume=…)</code></td><td class="c yes">✓ adjuster</td><td class="c"></td><td class="c yes">✓ staff</td><td class="c yes">✓ ops</td></tr>
+        <tr><td>Checkpointer, one thread per …</td><td class="c yes">claim</td><td class="c">— a Job reruns</td><td class="c yes">customer</td><td class="c yes">event</td></tr>
+        <tr><td><code>RetryPolicy</code> · <code>config</code> in tools</td><td class="c"></td><td class="c yes">✓ RetryPolicy</td><td class="c yes">✓ config</td><td class="c"></td></tr>
+        <tr><td>Rules and maths in code</td><td class="c yes">✓ payout</td><td class="c yes">✓ proof, years</td><td class="c yes">✓ credit, plan</td><td class="c yes">✓ 6 rules</td></tr>
+        <tr><td>Runs in Kubernetes as</td><td class="c">Deployment</td><td class="c">Job</td><td class="c">Deployment</td><td class="c">API + workers + Redis</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Read the table by row: “rules and maths in code” is in all four. That is the rule from the start: the model proposes, code checks.</li>
+      <li>Conditional edges are in all four too. They are the heart of a graph: code decides where the run goes.</li>
+      <li>Read it by column: no graph uses everything. Insurance is the simplest; telecom uses the most parts.</li>
+      <li>The last row: the shape comes from the work. Two very different graphs (1 and 3) deploy the same way.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What the small model taught us">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · lessons learned</div><h2 class="title">Seven mistakes — most fixes are <span class="hl">code</span>, not prompt</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th>What the model did</th><th>The fix</th><th class="c">#</th></tr></thead>
+      <tbody>
+        <tr><td>Claimed a credit it never gave</td><td>a <code>check</code> node vs the tool calls</td><td class="c">3</td></tr>
+        <tr><td>Read −7.0 as “saves 7 EUR”</td><td>the tool returns a sentence from code</td><td class="c">3</td></tr>
+        <tr><td>Ignored “works until 17:00”</td><td>the fact became a rule in <code>check</code></td><td class="c">4</td></tr>
+        <tr><td>Did not know today’s date</td><td>the date goes into the prompt</td><td class="c">3 4</td></tr>
+        <tr><td>Quoted proof that is not there</td><td>code finds every quote, counts the years</td><td class="c">2</td></tr>
+        <tr><td>A windscreen crack became “hail”</td><td>a description for each <code>Literal</code> value</td><td class="c">1</td></tr>
+        <tr><td>A missing list field failed a Job</td><td>list defaults + <code>RetryPolicy</code></td><td class="c">2</td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:14px">
+      <div class="kicker">Real runs on Gemma 4 E4B, this Mac</div>
+      <div class="hbar-wrap" style="gap:12px">
+        <div class="hbar" style="grid-template-columns:120px 1fr 100px"><div class="name">1 · Insurance</div><div class="track"><div class="fillbar" style="--w:26%"></div></div><div class="val">7.0–8.2 s</div></div>
+        <div class="hbar" style="grid-template-columns:120px 1fr 100px"><div class="name">2 · HR</div><div class="track"><div class="fillbar" style="--w:100%"></div></div><div class="val">26–32 s</div></div>
+        <div class="hbar" style="grid-template-columns:120px 1fr 100px"><div class="name">3 · Telecom</div><div class="track"><div class="fillbar" style="--w:81%"></div></div><div class="val">21–26 s</div></div>
+        <div class="hbar" style="grid-template-columns:120px 1fr 100px"><div class="name">4 · Logistics</div><div class="track"><div class="fillbar" style="--w:70%"></div></div><div class="val">4.5–22.3 s</div></div>
+      </div>
+      <p class="small">The terminal, 2026-10-23. HR = 6 CVs · telecom = the 5-message chat · logistics = one event, 1–3 plans.</p>
+      <div class="callout f"><span class="lbl">So</span>A graph gives every rule a <b>place</b>: a node, an edge, a tool. A prompt line is the last resort.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>All seven are real, from building these four examples. Every fix was found by running the code.</li>
+      <li>Compare with the LangChain practical: there most fixes were one prompt line. Here five of seven are code. A graph has places for code — a node, an edge, a tool result — so a rule does not have to live in the prompt.</li>
+      <li>Two fixes are still prompt: the date, and the description of a value. Both give the model a fact it cannot know.</li>
+      <li>The speed: the whole process, with every model call, in 4 to 32 seconds on a laptop.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What the deployment taught us">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · lessons learned</div><h2 class="title">What the cluster taught us</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:18px 24px">
+    <div class="card tight f"><div class="kicker bad">A dropped connection hung for 10 minutes</div><p>The OpenAI client waits 600 s by default. Set <code>timeout</code> and <code>max_retries</code> — and in a queue keep the worst case below the visibility timeout.</p></div>
+    <div class="card tight f"><div class="kicker bad">The API crashed for a key it never uses</div><p>The model client was built at import. Build it on first use. A pod gets only the secrets it needs — so the code must not ask for more.</p></div>
+    <div class="card tight okb f"><div class="kicker ok">A killed worker lost nothing</div><p><code>acks_late</code> brought the event back; the checkpoint let the next worker go on from the last step.</p></div>
+    <div class="card tight f"><div class="kicker warn">An ops decision waited behind a storm</div><p>It shares the queue with new events. Give decisions their own queue.</p></div>
+  </div>
+  <div class="callout mt-m f" style="position:absolute;left:88px;right:88px;bottom:70px"><span class="lbl">The test to copy</span>Delete the pods <b>while a run waits</b>. Insurance: the adjuster’s answer reached a pod that did not exist when the claim came in. Telecom and logistics: the chat and the event went on after the pods were gone.</div>
+  <aside class="notes">
+    <ul>
+      <li>Four lessons from running the graphs in the cluster, not on the laptop.</li>
+      <li>The first two are about defaults: a 10-minute timeout, and a client built at import. Both are invisible until a pod is different from your laptop.</li>
+      <li>The third is the reason for the queue and the checkpointer together: at least once, and safe to run twice.</li>
+      <li><kbd>→</kbd> The test to copy: delete the pods while a run waits for a person. If the answer still works, your pause is a row. We did exactly that in insurance; in telecom and logistics we deleted pods in the middle of a chat and of a run.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Your turn">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · exercises</div><h2 class="title">Your turn: one change per graph</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:18px 24px">
+    <div class="card accent-top f"><div class="kicker">1 · Insurance</div><h3>A fourth parallel check</h3><p>Add <code>check_weather</code> for hail claims: a stub with a date → yes / no. Only <code>graph.add_edge</code> changes.</p></div>
+    <div class="card accent-top f"><div class="kicker">2 · HR</div><h3>A new opening, four speeds</h3><p>Add OPN-103 with its own CVs. Set <code>MAX_CONCURRENCY</code> to 1, 2, 4 and 8 in <code>k8s/agent-settings.yaml</code> and time it.</p></div>
+    <div class="card accent-top f"><div class="kicker">3 · Telecom</div><h3>A fourth team</h3><p>Add <code>roaming</code> with one tool. What must change in the router’s <code>Route</code> field?</p></div>
+    <div class="card accent-top f"><div class="kicker">4 · Logistics</div><h3>A queue for decisions</h3><p>Route <code>worker.resume</code> to its own queue (<code>task_routes</code>) and run the storm again. How long does an ops decision wait now?</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Each exercise changes one part: an edge, a setting, a router choice, a queue.</li>
+      <li>Exercise 1: if you need more than one line of graph code, ask why.</li>
+      <li>Exercise 2: watch when more concurrency stops helping. That is the model server’s limit.</li>
+      <li>Exercise 3: the answer is the <code>Literal</code> and its description — the same lesson as the hail claim.</li>
+      <li>Then run each one ten times, and say “no” as the person at least three times.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What is next">
+  <header class="hd"><div class="eyebrow">06 · Wrap-up · what is next</div><h2 class="title">When you cannot draw the steps</h2><div class="rule"></div></header>
+  <div class="body grid3">
+    <div class="card fast">
+      <div class="kicker fast">Done · 1_langchain</div>
+      <h3>One agent</h3>
+      <p>One job, a few tools, the model picks the order. A person at the risky step.</p>
+    </div>
+    <div class="card off">
+      <div class="kicker off">Today · 2_langgraph</div>
+      <h3>A process you can draw</h3>
+      <p>Parallel steps, one branch per item, agents as nodes, loops with a bound, a person in any node.</p>
+    </div>
+    <div class="card low">
+      <div class="kicker low">Next · 3_deepagents</div>
+      <h3>A long task with a plan</h3>
+      <p>A to-do list, sub-agents with their own context, a file system for notes. For work whose steps you cannot draw before it starts.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Three tools for three kinds of work. One agent when the model may pick the order. A graph when you can draw the steps. Deep agents when the task is too big and too open to draw.</li>
+      <li>A deep agent is a LangGraph graph too. Everything from today — checkpointers, interrupts, the deploy shapes — still applies.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="The end">
+  <blockquote>Draw the steps. Let the model<br>fill the boxes that need<br><em>judgment</em> — and code the rest.</blockquote>
+  <p class="by">50_practical · 4 graphs, 4 deployments · start with <code>README.md</code>, then <code>1_insurance_claim_intake</code></p>
+  <aside class="notes">
+    <ul>
+      <li>That is the whole lesson in one line.</li>
+      <li>Questions. Then: pick one exercise.</li>
+      <li>After the session: <code>k3d cluster stop langchain-agents</code>. The namespaces stay for the next time.</li>
+    </ul>
+  </aside>
+</section>
+
+</div>
+
+<script src="deck.js"></script>
+</body>
+</html>

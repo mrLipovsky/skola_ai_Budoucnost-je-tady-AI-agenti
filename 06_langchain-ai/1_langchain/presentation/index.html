@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangChain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- non-blocking: the deck renders at once offline; installed fonts are used when this cannot load -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-deck="LangChain">
+
+<!-- shared arrow heads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker>
+    <marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B4FE0"/></marker>
+    <marker id="ah-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F0603C"/></marker>
+    <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1B8A4B"/></marker>
+    <marker id="ah-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C8352B"/></marker>
+  </defs>
+</svg>
+
+<div class="stage">
+
+<!-- ================================================================== INTRO -->
+
+<section class="slide cover" data-section="Intro" data-title="LangChain">
+  <div>
+    <div class="eyebrow">AI Agents Course · Version 3 · 06 · LangChain</div>
+    <h1 class="cover-title">LangChain<span>One agent</span></h1>
+    <p class="cover-sub">A model, a few tools and a loop. <code>create_agent</code> gives you an agent in one call — and <b>the model picks every next step</b>. Part 1 of 3: LangChain → LangGraph → Deep Agents.</p>
+    <div class="chips">
+      <span class="chip">langchain 1.3 – 1.4</span>
+      <span class="chip">Gemma 4 E4B · Unsloth · local</span>
+      <span class="chip">14 lessons</span>
+      <span class="chip">9 code stops</span>
+    </div>
+    <p class="hint">Press <kbd>→</kbd> to start · <kbd>P</kbd> presenter window · <kbd>?</kbd> all keys</p>
+  </div>
+  <svg viewBox="0 0 640 640" width="640" height="640" aria-label="The agent loop: START, the model and the tools in a loop, END, inside a ring of middleware">
+    <circle cx="320" cy="320" r="250" fill="none" stroke="#C9C3F7" stroke-width="2" stroke-dasharray="6 10" class="spin"/>
+    <text class="dg-t s" x="560" y="560" text-anchor="middle" style="fill:#5B4FE0">middleware</text>
+    <path class="dg-line" d="M300,84 L222,252" marker-end="url(#ah)"/>
+    <path class="dg-line a flow" d="M300,288 L356,288"/>
+    <path class="dg-line flow" d="M360,326 L304,326"/>
+    <path class="dg-line a" d="M215,352 L292,550" stroke-dasharray="6 5" marker-end="url(#ah-a)"/>
+    <circle r="6" class="dot-a"><animateMotion dur="2.6s" repeatCount="indefinite" path="M300,288 L360,288 L360,326 L300,326 z"/></circle>
+    <rect class="dg-box dark" x="255" y="40" width="130" height="44" rx="22"/><text class="dg-t w" x="320" y="68" text-anchor="middle">START</text>
+    <rect class="dg-box accent" x="100" y="256" width="200" height="100" rx="16"/><text class="dg-t l" x="200" y="300" text-anchor="middle">model</text><text class="dg-t s" x="200" y="326" text-anchor="middle">picks the next step</text>
+    <rect class="dg-box" x="360" y="256" width="180" height="100" rx="16"/><text class="dg-t l" x="450" y="300" text-anchor="middle">tools</text><text class="dg-t s" x="450" y="326" text-anchor="middle">your functions</text>
+    <rect class="dg-box dark" x="255" y="554" width="130" height="44" rx="22"/><text class="dg-t w" x="320" y="582" text-anchor="middle">END</text>
+    <text class="dg-t s" x="232" y="450" text-anchor="end">no tool call</text>
+  </svg>
+  <aside class="notes">
+    <ul>
+      <li>Welcome. This chapter has three parts, and three decks: LangChain, LangGraph, Deep Agents. Each deck ends with the limits of its tool, and the next deck starts by solving them.</li>
+      <li>Today: LangChain. One model, then one agent: the model calls tools in a loop until it can answer. The dashed ring is middleware — code around the loop.</li>
+      <li>About <b>100 minutes</b>. A dark “Now let’s look at the code” slide means: switch to the editor.</li>
+      <li>Everything runs on Gemma 4 E4B in Unsloth Studio, on this laptop. The numbers on the slides come from the “What we saw” tables in the lesson READMEs.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-section="Intro" data-title="Agenda">
+  <header class="hd"><div class="eyebrow">Agenda</div><h2 class="title">Six sections, nine code stops</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="agenda-bar">
+      <div style="--m:18;--i:0">01</div><div style="--m:22;--i:1">02</div><div style="--m:22;--i:2">03</div><div style="--m:20;--i:3">04</div><div style="--m:6;--i:4">05</div><div style="--m:10;--i:5">06</div>
+    </div>
+    <div class="agenda-ticks abs"><span style="left:0">0:00</span><span style="left:30.61%">0:30</span><span style="left:61.22%">1:00</span><span style="left:91.84%">1:30</span><span class="end">1:38</span></div>
+    <div class="agenda-grid">
+      <div class="agenda-item anim" style="--d:.30s"><div class="n">01</div><div><div class="t">The model</div><div class="s">01–04 · six providers · tools · MCP · structured output</div></div><div class="m">18′</div></div>
+      <div class="agenda-item anim" style="--d:.36s"><div class="n">02</div><div><div class="t">One agent</div><div class="s">10–13 · create_agent · the loop · MCP servers · a schema</div></div><div class="m">22′</div></div>
+      <div class="agenda-item anim" style="--d:.42s"><div class="n">03</div><div><div class="t">Runtime and memory</div><div class="s">14–16 · context · short-term · long-term</div></div><div class="m">22′</div></div>
+      <div class="agenda-item anim" style="--d:.48s"><div class="n">04</div><div><div class="t">Middleware and a person</div><div class="s">20–21 · six hooks · built-ins · human in the loop</div></div><div class="m">20′</div></div>
+      <div class="agenda-item anim" style="--d:.54s"><div class="n">05</div><div><div class="t">Wrap-up</div><div class="s">the map · what bites · exercises</div></div><div class="m">6′</div></div>
+      <div class="agenda-item anim" style="--d:.60s"><div class="n">06</div><div><div class="t">The limits of one agent</div><div class="s">where the loop stops being enough · the bridge to LangGraph</div></div><div class="m">10′</div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Sections 01 to 04 follow the lesson folders: the model, the agent, its data, the code around it.</li>
+      <li>Section 06 is the bridge. It collects what one agent cannot do — from our own runs — and hands it over to the LangGraph deck.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 01 THE MODEL -->
+
+<section class="slide divider" data-section="01 · The model" data-min="18" data-title="01 · The model">
+  <div class="num">01</div>
+  <h2>The model</h2>
+  <p class="sub">Before the agent: one model call, six providers, tools the model can only <b>ask</b> for, MCP tools, and a schema for the answer.</p>
+  <div class="meta"><span class="chip time">≈ 18 min</span><span class="chip">01–04 · 4 folders</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>Ask the room: “When a model ‘calls a tool’, who runs the function?” Keep the answers. The honest answer is in slide 3 of this section: nobody, yet.</p></aside>
+</section>
+
+<section class="slide" data-title="Where LangChain sits">
+  <header class="hd"><div class="eyebrow">01 · The model · the stack</div><h2 class="title">LangChain is the <span class="hl">middle</span> of three levels</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div class="col" style="gap:14px">
+      <div class="layer proto anim" style="--d:.10s"><div class="ln-t">Deep Agents<br><span class="small">create_deep_agent()</span></div><p>A planner, sub-agents, files. For long tasks. <b>Part 3</b></p></div>
+      <div class="layer app anim" style="--d:.20s"><div class="ln-t">LangChain<br><span style="font-size:18px;opacity:.8">create_agent()</span></div><p>Models, tools, a ready-made agent loop, middleware. <b>This deck.</b></p></div>
+      <div class="layer proto anim" style="--d:.30s"><div class="ln-t">LangGraph<br><span class="small">StateGraph()</span></div><p>The runtime under it: state, steps, checkpoints, interrupts. <b>Part 2</b></p></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="kicker">The docs say it this way</div>
+      <div class="card tight f"><p>LangChain: “Contains agent abstractions built on top of LangGraph.”</p><div class="src mt-s"><a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">langgraph/overview</a></div></div>
+      <div class="card tight f"><p>“An agent is a model calling tools in a loop until a given task is complete.”</p><div class="src mt-s"><a href="https://docs.langchain.com/oss/python/langchain/agents" target="_blank" rel="noopener">langchain/agents</a></div></div>
+      <div class="card tight f"><p>“A harness is everything around that loop: the prompt, the tools, and any middleware that shapes the model's behavior.”</p><div class="src mt-s"><a href="https://docs.langchain.com/oss/python/langchain/agents" target="_blank" rel="noopener">langchain/agents</a></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Three levels, one company, one stack. Today we stand in the middle.</li>
+      <li>Under us is LangGraph — we use it without seeing it, for example as the checkpointer in lesson 15. Above us is Deep Agents — it is a LangChain agent with more parts.</li>
+      <li><kbd>→</kbd> The quotes come from the official docs. The second one is our definition of an agent for the whole chapter. The third one names the parts we build today: prompt, tools, middleware.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="One interface, six providers">
+  <header class="hd"><div class="eyebrow">01 · The model · 01_model</div><h2 class="title">One interface, <span class="hl">six providers</span></h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:14px">
+      <div class="code-title">01_model/unsloth/main.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-6@1-1 8-12@2-2 13-14@3"><code>llm = ChatOpenAI(
+    model="unsloth/gemma-4-E4B-it-qat-GGUF",
+    base_url="http://localhost:8888/v1",
+    api_key=os.environ.get("UNSLOTH_API_KEY"),
+    max_tokens=8192,
+)
+
+conversation = [
+    {"role": "system", "content": "You are AI assistant"},
+    {"role": "user", "content": "Hi, I am Lukas"},
+    ...
+]
+for chunk in llm.stream(conversation):
+    print(chunk.text, end="", flush=True)</code></pre>
+      <div class="callout warn f" data-step="3"><span class="lbl">Careful</span>The model thinks first, and thinking spends the same budget. A small <code>max_tokens</code> gives an <b>empty</b> reply and no error.</div>
+    </div>
+    <table class="t compact">
+      <thead><tr><th>Folder</th><th>The class</th><th>Runs</th></tr></thead>
+      <tbody>
+        <tr><td><code>openai</code></td><td><code>ChatOpenAI</code></td><td>cloud · <code>gpt-5-nano</code></td></tr>
+        <tr><td><code>anthropic</code></td><td><code>ChatAnthropic</code></td><td>cloud · Claude Sonnet</td></tr>
+        <tr><td><code>huggingface</code></td><td><code>ChatHuggingFace</code></td><td>API or local, 3 scripts</td></tr>
+        <tr><td><code>ollama</code></td><td><code>ChatOllama</code></td><td>local · <code>gemma4:e4b</code></td></tr>
+        <tr><td><code>lmstudio</code></td><td><code>ChatOpenAI</code> + <code>base_url</code></td><td>local · :1234</td></tr>
+        <tr class="bad-row"><td><code>unsloth</code></td><td><code>ChatOpenAI</code> + <code>base_url</code> + key</td><td>local · :8888 · <b>the rest of the deck</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Same conversation, six folders. Only the class and its arguments change. That is the first promise of LangChain: a model is an interface.</li>
+      <li>Step 1: an OpenAI-compatible local server is just <code>ChatOpenAI</code> with a <code>base_url</code>. LM Studio and Unsloth both work this way.</li>
+      <li>Step 3: Unsloth needs a real key, and the model thinks before it answers. <code>ChatOpenAI</code> drops the thinking; <code>main-reasoning.py</code> uses <code>ChatDeepSeek</code>, which keeps it.</li>
+      <li>From here on every lesson uses Gemma 4 E4B in Unsloth — the highlighted row.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 1 model">
+  <header class="hd"><div class="eyebrow">Code stop 1 / 9 · 01 · The model</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">1_langchain/</span>01_model</code><span class="stop-meta"><span class="stop-chip">Unsloth :8888 + key</span><span class="stop-chip">≈ 5 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">01_model/</span>
+├── openai/main.py         <span class="c">ChatOpenAI · gpt-5-nano</span>
+├── anthropic/main.py      <span class="c">ChatAnthropic</span>
+├── huggingface/           <span class="c">api · local · local_q</span>
+├── ollama/main.py         <span class="c">ChatOllama</span>
+├── lmstudio/main.py       <span class="c">ChatOpenAI + base_url</span>
+└── <span class="d">unsloth/</span>
+    ├── <span class="go">main.py</span>            <span class="c">answer only</span>
+    ├── <span class="go">main-reasoning.py</span>  <span class="c">ChatDeepSeek: thinking too</span>
+    └── README.md          <span class="c">3 differences vs LM Studio</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li>Diff <code>openai/main.py</code> and <code>unsloth/main.py</code>: the class stays, the arguments change.</li><li><code>unsloth/README.md</code> — the three differences table.</li><li>Run <code>main.py</code>, then <code>main-reasoning.py</code>: the thinking appears.</li><li>Set <code>max_tokens=50</code> once — the empty reply.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>01_model/unsloth · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">---- Streaming Response ----
+<span class="c">&lt;a few names for a sock company&gt;</span></span><span class="cmd">uv run main-reasoning.py</span><span class="out"><span class="c">&lt;the thinking, then the same kind of answer&gt;</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Unsloth Studio must run on <code>:8888</code> with <code>gemma-4-E4B-it-qat-GGUF</code>; the key goes into <code>.env</code> as <code>UNSLOTH_API_KEY</code>.</li>
+      <li>The cloud folders need their own keys. Skip them if the room has none — the point is the shape of the code.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="A tool the model can only ask for">
+  <header class="hd"><div class="eyebrow">01 · The model · 02_model_custom_tools</div><h2 class="title">A tool the model can only <span class="hl">ask</span> for</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div>
+      <div class="code-title">02_model_custom_tools/main.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-11@1-1 13@2-2 14-18@3"><code>@tool(
+    "get_stock_price",
+    description="Get the current stock price "
+                "for a given ticker symbol.",
+)
+def get_stock_price(
+    ticker: Annotated[str, "The ticker symbol, e.g. GOOG"],
+) -> dict:
+    ticker_info = yf.Ticker(ticker).info
+    current_price = ticker_info.get("currentPrice")
+    return {"ticker": ticker, "current_price": current_price}
+
+llm_with_tools = llm.bind_tools([get_stock_price, get_dividend_date])
+res = llm_with_tools.invoke([
+    {"role": "user", "content": "What is a price of MSFT?"}])
+print(res.content)      # often empty
+print(res.tool_calls)
+# [{'name': 'get_stock_price', 'args': {'ticker': 'MSFT'}, ...}]</code></pre>
+    </div>
+    <div class="col" style="gap:14px">
+      <svg viewBox="0 0 640 220" width="640" height="220" aria-label="The user asks, the model answers with a tool call, and nobody runs it">
+        <rect class="dg-box" x="0" y="70" width="140" height="70" rx="14"/><text class="dg-t" x="70" y="111" text-anchor="middle">user</text>
+        <rect class="dg-box accent" x="200" y="70" width="170" height="70" rx="14"/><text class="dg-t" x="285" y="101" text-anchor="middle">model</text><text class="dg-t s" x="285" y="123" text-anchor="middle">bind_tools</text>
+        <rect class="dg-box soft" x="430" y="60" width="210" height="90" rx="14"/><text class="dg-t" x="535" y="96" text-anchor="middle">tool_calls</text><text class="dg-t s" x="535" y="120" text-anchor="middle">get_stock_price(MSFT)</text>
+        <path class="dg-line" d="M140,105 L196,105" marker-end="url(#ah)"/><path class="dg-line a" d="M370,105 L426,105" marker-end="url(#ah-a)"/>
+        <path class="dg-line bad" d="M535,150 L535,196" stroke-dasharray="5 5"/><text class="dg-t bad" x="535" y="216" text-anchor="middle" style="font-size:15px">nobody runs it</text>
+      </svg>
+      <div class="card tight f" data-step="1"><div class="kicker">The schema is the prompt</div><p>The name, the <code>description</code> and the argument types go to the model. That is all it knows about your function.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">A request, not a result</div><p>The answer is <b>“please call get_stock_price(MSFT)”</b>. Running it and sending the result back is a loop — the agent in section 02.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: a normal Python function with <code>@tool</code>. yfinance reads the real price.</li>
+      <li>Step 2: <code>bind_tools</code> sends the schemas of both tools with every call.</li>
+      <li>Step 3: the answer from the model is a tool call. The content is often empty. Nothing ran.</li>
+      <li>This is the most common misunderstanding about “tool calling”: the model never executes anything. Your code does — or the agent does for you.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Tools from a server, a schema for the answer">
+  <header class="hd"><div class="eyebrow">01 · The model · 03_model_mcp · 04_model_structured_output</div><h2 class="title">Tools from a <span class="hl">server</span>, a schema for <span class="hl">the answer</span></h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:28px">
+    <div class="col" style="gap:12px">
+      <div class="code-title">03_model_mcp/main.py · shortened</div>
+<pre class="code xs" data-lang="py"><code>MCP_CONFIG = {"mcpServers": {"playwright": {
+    "command": "npx", "args": ["@playwright/mcp@latest"]}}}
+
+async with MCPAdapter(MCP_CONFIG) as mcp:
+    tools = await mcp.list_tools()     # MCP tools → LangChain tools
+
+llm_with_tools = llm.bind_tools(tools)   # the same call as in 02</code></pre>
+      <div class="card tight f"><div class="kicker">MCP = tools you did not write</div><p>A browser from Playwright, as LangChain tools. The model still only <b>asks</b> — the same <code>tool_calls</code> as in 02.</p></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="code-title">04_model_structured_output/main.py · shortened</div>
+<pre class="code xs" data-lang="py"><code>class Movie(BaseModel):
+    title: str = Field(..., description="The title of the movie")
+    year: int = Field(..., description="The year the movie was released")
+    rating: float = Field(..., description="The movie's rating out of 10")
+
+class Movies(BaseModel):
+    recommendation: List[Movie]
+
+llm.with_structured_output(Movies).invoke(
+    "Dej mi doporuceni pro 5 komedii, na zlepseni nalady.")</code></pre>
+      <div class="card tight f"><div class="kicker">The answer is an object</div><p>Five comedies as <code>Movies</code>, not as text. The <code>description</code> of each field is part of the prompt.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: MCP. A server brings ready-made tools; <code>MCPAdapter</code> turns them into LangChain tools. From here on, an MCP tool and your own <code>@tool</code> look the same.</li>
+      <li>Right: structured output. The prompt is Czech on purpose — the schema keeps the shape, whatever the language.</li>
+      <li>Both are still one model call. Next section: the loop that runs the tools.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 2 tools, MCP, schema">
+  <header class="hd"><div class="eyebrow">Code stop 2 / 9 · 01 · The model · tools · MCP · schema</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">1_langchain/</span>02_model_custom_tools · 03_model_mcp · 04_model_structured_output</code><span class="stop-meta"><span class="stop-chip">Unsloth · npx</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folders</div><pre class="stop-tree"><span class="d">1_langchain/</span>
+├── <span class="d">02_model_custom_tools/</span>
+│   └── <span class="go">main.py</span>   <span class="c">@tool · bind_tools</span>
+├── <span class="d">03_model_mcp/</span>
+│   └── <span class="go">main.py</span>   <span class="c">MCPAdapter · Playwright</span>
+└── <span class="d">04_model_structured_output/</span>
+    └── <span class="go">main.py</span>   <span class="c">Movies · with_structured_output</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>02</code> — the two tools and their descriptions. Run it: print <code>tool_calls</code>.</li><li><code>03</code> — the MCP config; how many tools came from one server.</li><li><code>04</code> — the schema. Run it; the JSON has 5 movies.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>02_model_custom_tools · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">---- Response ----
+<span class="c">&lt;empty, or a short sentence&gt;</span>
+[{'name': 'get_stock_price', 'args': {'ticker': 'MSFT'}, ...}]</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li><code>03_model_mcp</code> starts Playwright through <code>npx</code>; the first run downloads it.</li>
+      <li>Ask: “Who will run <code>get_stock_price</code> now?” — nobody. That is the cue for section 02.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 02 ONE AGENT -->
+
+<section class="slide divider" data-section="02 · One agent" data-min="22" data-title="02 · One agent">
+  <div class="num">02</div>
+  <h2>One agent</h2>
+  <p class="sub"><code>create_agent</code> runs the loop for you: the model asks, the agent runs the tool, the model reads the result — until it answers.</p>
+  <div class="meta"><span class="chip time">≈ 22 min</span><span class="chip">10–13 · 4 folders</span><span class="chip">3 code stops</span></div>
+  <aside class="notes"><p>The step from 02 to 11 is one function: <code>create_agent</code>. Watch the question “What is a price of MSFT?” — it comes back in 10, 11 and 13.</p></aside>
+</section>
+
+<section class="slide" data-title="The agent loop">
+  <header class="hd"><div class="eyebrow">02 · One agent · 10_agent · 11_agent_custom_tools</div><h2 class="title">The agent <span class="hl">runs</span> the tool and asks again</h2><div class="rule"></div></header>
+  <div class="body grid-4-6">
+    <svg viewBox="0 0 520 420" width="520" height="420" aria-label="START, model, tools in a loop, END">
+      <rect class="dg-box dark" x="95" y="0" width="130" height="40" rx="20"/><text class="dg-t w" x="160" y="26" text-anchor="middle">START</text>
+      <path class="dg-line" d="M160,40 L160,96" marker-end="url(#ah)"/>
+      <rect class="dg-box accent" x="60" y="100" width="200" height="86" rx="14"/><text class="dg-t l" x="160" y="136" text-anchor="middle">model</text><text class="dg-t s" x="160" y="162" text-anchor="middle">picks the next step</text>
+      <rect class="dg-box" x="320" y="100" width="200" height="86" rx="14"/><text class="dg-t l" x="420" y="136" text-anchor="middle">tools</text><text class="dg-t s" x="420" y="162" text-anchor="middle">the agent runs them</text>
+      <path class="dg-line a" d="M260,124 L316,124" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><text class="dg-t s" x="288" y="92" text-anchor="middle" style="fill:#5B4FE0">tool_calls</text>
+      <path class="dg-line" d="M320,164 L264,164" marker-end="url(#ah)"/><text class="dg-t s" x="292" y="210" text-anchor="middle">results</text>
+      <path class="dg-line a" d="M160,186 L160,316" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><text class="dg-t s" x="172" y="256" style="fill:#5B4FE0">no tool call → the answer</text>
+      <rect class="dg-box dark" x="95" y="320" width="130" height="40" rx="20"/><text class="dg-t w" x="160" y="346" text-anchor="middle">END</text>
+    </svg>
+    <div class="col" style="gap:12px">
+      <div class="code-title">11_agent_custom_tools/main.py · shortened</div>
+<pre class="code sm" data-lang="py" data-lines="1-5@1-1 6-8@2"><code>agent = create_agent(
+    llm,
+    tools=[get_stock_price, get_dividend_date],
+    system_prompt="You are a helpful assistant. Be concise and accurate.",
+)
+res = agent.invoke({"messages": [
+    {"role": "user", "content": "What is a price of MSFT?"}]})
+print(res["messages"][-1].content)</code></pre>
+      <div class="grid2" style="gap:14px">
+        <div class="card tight f" data-step="2"><div class="kicker bad">10 · no tools</div><p><code>tools=[]</code>. The model can only answer from memory — an old price, or “I cannot check”.</p></div>
+        <div class="card tight f" data-step="2"><div class="kicker ok">11 · two tools</div><p>The same question. The agent calls <code>get_stock_price</code> and answers with <b>today’s</b> price.</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The loop of the cover, now with names. The model writes tool calls; the agent runs them and adds the results to the messages; the model is called again.</li>
+      <li>Step 1: the only new thing compared with lesson 02 is <code>create_agent</code>. The tools are the same functions.</li>
+      <li>Step 2: lesson 10 has no tools — it is a chatbot with an agent API. Lesson 11 adds the two yfinance tools. Same question, a true answer.</li>
+      <li>The input and the output are a dict with <code>messages</code>. The last message is the answer; the ones before it are the loop.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 3 agent">
+  <header class="hd"><div class="eyebrow">Code stop 3 / 9 · 02 · One agent</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">1_langchain/</span>10_agent · 11_agent_custom_tools</code><span class="stop-meta"><span class="stop-chip">Unsloth :8888</span><span class="stop-chip">≈ 5 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folders</div><pre class="stop-tree"><span class="d">1_langchain/</span>
+├── <span class="d">10_agent/</span>
+│   └── <span class="go">main.py</span>   <span class="c">create_agent(name="karel", tools=[])</span>
+└── <span class="d">11_agent_custom_tools/</span>
+    └── <span class="go">main.py</span>   <span class="c">+ get_stock_price · get_dividend_date</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li>Diff <code>02</code> and <code>11</code>: the tools are the same, <code>bind_tools</code> became <code>create_agent</code>.</li><li>Run <code>10</code>, then <code>11</code>, with the same question.</li><li>In <code>11</code> print every message, not only the last one: the loop is in the list.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>11_agent_custom_tools · what to look for</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">---- Response ----
+<span class="c">&lt;the current MSFT price from yfinance&gt;</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>For step 3, add <code>for m in res["messages"]: print(type(m).__name__, m.content or m.tool_calls)</code>. Four messages: human, AI with a tool call, tool, AI with the answer.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="An agent with MCP servers">
+  <header class="hd"><div class="eyebrow">02 · One agent · 12_agent_mcp</div><h2 class="title">An agent with <span class="hl">two MCP servers</span></h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <div>
+      <div class="code-title">12_agent_mcp/2_stateful.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-8@1-1 10@2-2 11-15@3-3 16@4"><code>MCP_CONFIG = {"mcpServers": {
+    "playwright": {"command": "npx", "args": ["@playwright/mcp@latest"],
+                   "keep_alive": False},        # session ends = server ends
+    "calculator": {"command": sys.executable,
+                   "args": [str(Path(__file__).parent / "calculator_server.py")]},
+}}
+mcp = MCPAdapter(ClientGroup.from_config(MCP_CONFIG))
+tools = await mcp.list_tools()
+
+async with mcp:                                 # the WHOLE run stays inside
+    agent = create_agent(llm, tools=tools, system_prompt=(
+        "... Do every calculation with the calculator tools, never in your head."))
+    async for step in agent.astream(conversation,
+            config={"recursion_limit": 25}, stream_mode="updates"):
+        ...                                     # print each step as it happens
+    # "What is the current price of MSFT stock, and how much do 12 shares cost?"</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="card tight f" data-step="1"><div class="kicker">Two servers, one list</div><p><code>ClientGroup</code> joins a browser (npx) and our own calculator (a Python stdio server).</p></div>
+      <div class="card tight f" data-step="2"><div class="kicker">Stay inside <code>async with</code></div><p>A browser is <b>stateful</b>: the page from <code>navigate</code> lives in the MCP session. Outside the block, each call gets a new session and sees <code>about:blank</code>.</p></div>
+      <div class="card tight f" data-step="3"><div class="kicker">Watch it, cap it</div><p><code>astream(..., stream_mode="updates")</code> prints every step; <code>recursion_limit=25</code> stops a lost run.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The task needs two kinds of tool: read a web page, then multiply. The prompt forbids mental maths — the calculator must do it.</li>
+      <li>Step 2: the rule from the MCP chapter. <code>1_stateless.py</code> runs the calculator with no <code>async with</code> — fine, it remembers nothing. A browser cannot.</li>
+      <li><code>"keep_alive": False</code> is on purpose. By default FastMCP keeps a stdio server alive after the session, so the browser survives and the missing block stays hidden — until the server runs remotely over HTTP.</li>
+      <li>Step 3: the first time we see <code>recursion_limit</code>. Remember it — it comes back in the limits section, and again in LangGraph and Deep Agents.</li>
+      <li>Count the steps in the stream: navigate, snapshot, maybe a second snapshot, multiply, answer. The model picks that order itself.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 4 MCP agent">
+  <header class="hd"><div class="eyebrow">Code stop 4 / 9 · 02 · One agent · MCP</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">1_langchain/</span>12_agent_mcp</code><span class="stop-meta"><span class="stop-chip">Unsloth · npx · internet</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">12_agent_mcp/</span>
+├── <span class="go">1_stateless.py</span>       <span class="c">calculator · no async with</span>
+├── <span class="go">2_stateful.py</span>        <span class="c">+ Playwright · async with</span>
+├── <span class="go">calculator_server.py</span> <span class="c">our own FastMCP server, stdio</span>
+└── README.md            <span class="c">why keep_alive: False</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>calculator_server.py</code> — a whole MCP server in 27 lines.</li><li>Run <code>1_stateless.py</code>: <code>multiply</code>, then <code>add</code>. No <code>async with</code> needed.</li><li>Run <code>2_stateful.py</code>: first the two <code>Page URL</code> lines. Then point at <code>"keep_alive": False</code>.</li><li>Read the agent steps: which tool, in which order.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>12_agent_mcp · what to look for</span></div>
+<pre><span class="cmd">uv run 2_stateful.py</span><span class="out"><span class="c">&lt;n&gt;</span> tools, for example: <span class="c">[...]</span>
+No held session:  - Page URL: <span class="hi">about:blank</span>
+One held session: - Page URL: https://example.com/
+Step: model     Tool Calls: - playwright_browser_navigate(...)
+Step: tools     Tool Result: <span class="c">&lt;the page&gt;</span>
+Step: model     Tool Calls: - <span class="hi">calculator_multiply</span>(...)
+Step: model     Response: <span class="c">&lt;price and 12 × price&gt;</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The exact tool names depend on the Playwright MCP version, and on how <code>ClientGroup</code> prefixes tools from two servers.</li>
+      <li>If the run stops with <code>GraphRecursionError</code>, the model got lost on the page. That is the cap working.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="A schema for the agent's answer">
+  <header class="hd"><div class="eyebrow">02 · One agent · 13_agent_structured_output</div><h2 class="title">A schema makes the answer <span class="hl">valid</span> — not true</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:12px">
+      <div class="code-title">13_agent_structured_output/main.py</div>
+<pre class="code xs" data-lang="py"><code>agent = create_agent(llm, tools=[get_stock_price, get_dividend_date],
+                     response_format=StockReport)
+res = agent.invoke(...)
+res["structured_response"]   # a StockReport object</code></pre>
+      <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>main.py · README · real run · 2026-10-23</span></div>
+<pre style="font-size:13.5px"><span class="out">get_stock_price({'ticker': 'MSFT'})
+get_dividend_date({'ticker': 'MSFT'})
+<span class="hi">StockReport</span>({'current_price': 521.08,
+  'next_dividend_date': '2026-12-10', ...})</span></pre></div>
+      <div class="callout f" data-step="1"><span class="lbl">So</span>The last “tool call” is <code>StockReport</code>. The schema became one more tool — that is <code>ToolStrategy</code>.</div>
+    </div>
+    <div class="col" style="gap:12px">
+      <table class="t compact">
+        <thead><tr><th>Run · Gemma 4 E4B</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr class="f" data-step="2"><td>A · <code>ToolStrategy</code> + the price tool</td><td><code>price=521.08</code> — the live price</td></tr>
+          <tr class="f bad-row" data-step="3"><td>B · <code>ProviderStrategy</code>, no tools</td><td><code>427.78</code>, then <code>449.68</code> — valid JSON, <b>invented</b></td></tr>
+          <tr class="f bad-row" data-step="4"><td>C · <code>ProviderStrategy</code> + tools</td><td><code>StructuredOutputValidationError</code></td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn f" data-step="5"><span class="lbl">Name the answer tool</span>With no system prompt the model called <code>get_stock_price</code> again and again until <code>recursion_limit</code> (2 of 2 runs). “Give your final answer by calling Price” → 5 of 5.</div>
+      <div class="src">All numbers: 13_agent_structured_output/README.md, “What we saw”, measured 2026-10-23</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Lesson 04 gave a schema to a model. Lesson 13 gives it to an agent: the tools run first, then the answer comes back as an object.</li>
+      <li>Step 1: with a plain schema LangChain picks the strategy. Gemma is not a known model, so here it is ToolStrategy: the schema is a tool that the model “calls” with the answer.</li>
+      <li>Steps 2–4: the three runs from the README. B is the lesson of the slide: JSON mode made a perfect object with a made-up price.</li>
+      <li>Step 5: remember this one for the limits section. The model decides when it is done. Without a hint, it never decided — the loop ran until the cap.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 5 structured output">
+  <header class="hd"><div class="eyebrow">Code stop 5 / 9 · 02 · One agent · structured output</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">1_langchain/</span>13_agent_structured_output</code><span class="stop-meta"><span class="stop-chip">Unsloth :8888</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">13_agent_structured_output/</span>
+├── <span class="go">main.py</span>             <span class="c">StockReport · response_format</span>
+├── <span class="go">main-strategies.py</span>  <span class="c">A ToolStrategy · B Provider · C --fail</span>
+├── tools.py            <span class="c">the date is converted in code</span>
+└── README.md           <span class="c">the "What we saw" table</span></pre>
+        <div class="callout warn mt-s"><span class="lbl">Careful</span>Do not run <code>--fail</code> right before another demo: after C the server stayed busy, the next call took 63 s.</div></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>main.py</code> — <code>StockReport</code>: every field has a <code>description</code> that says where the value comes from.</li><li>Run it: the last tool call is <code>StockReport</code>.</li><li><code>main-strategies.py</code> — A and B side by side. Point at B’s price.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>13_agent_structured_output · README · real run</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out">---- Structured response ----
+&lt;class '__main__.StockReport'&gt;
+{ "ticker": "MSFT", "current_price": 521.08,
+  "next_dividend_date": "2026-12-10", ... }</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The price changes every day, so your run shows another number. The shape is the point.</li>
+      <li><code>tools.py</code> turns the dividend timestamp into an ISO date in code — the model is bad at that conversion.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 03 RUNTIME AND MEMORY -->
+
+<section class="slide divider" data-section="03 · Runtime and memory" data-min="22" data-title="03 · Runtime and memory">
+  <div class="num">03</div>
+  <h2>Runtime and memory</h2>
+  <p class="sub">Three kinds of data around the agent: the context your app gives it, the messages of one conversation, and facts that last forever.</p>
+  <div class="meta"><span class="chip time">≈ 22 min</span><span class="chip">14–16 · 3 folders</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>The teaching order is context → state → store. Each one answers a different question: who is talking, what was said, what do we know about this person.</p></aside>
+</section>
+
+<section class="slide" data-title="Context, state, store">
+  <header class="hd"><div class="eyebrow">03 · Runtime and memory · the map</div><h2 class="title">Context, state, store — <span class="hl">three kinds</span> of data</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th></th><th>Context</th><th>State</th><th>Store</th></tr></thead>
+      <tbody>
+        <tr><td>What it holds</td><td>facts from your app: user id, language</td><td>the messages of the run</td><td>facts about a user, as JSON</td></tr>
+        <tr><td>Lives for</td><td>one <code>invoke</code></td><td>one thread</td><td>forever</td></tr>
+        <tr><td>Who writes it</td><td>your app, in <code>context=</code></td><td>the agent</td><td>a tool or your code</td></tr>
+        <tr><td>A tool reads it as</td><td><code>runtime.context</code></td><td><code>runtime.state</code></td><td><code>runtime.store</code></td></tr>
+        <tr><td><code>create_agent</code> argument</td><td><code>context_schema=</code></td><td><code>checkpointer=</code></td><td><code>store=</code></td></tr>
+        <tr><td>Lesson</td><td><b>14</b> runtime</td><td><b>15</b> short-term memory</td><td><b>16</b> long-term memory</td></tr>
+      </tbody>
+    </table>
+    <div class="callout mt-m f"><span class="lbl">The rule</span>The model never sees the <b>runtime</b>. LangChain removes a <code>runtime: ToolRuntime</code> parameter from the tool schema, so the model cannot fake a user id.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>This table is from the lesson 14 README. Keep it on screen while you explain the three lessons.</li>
+      <li>The column “Lives for” is the important one: one call, one conversation, forever.</li>
+      <li><kbd>→</kbd> The runtime is how all three reach your code. The model is not on the list of readers.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="One agent, many users">
+  <header class="hd"><div class="eyebrow">03 · Runtime and memory · 14_agent_runtime</div><h2 class="title">One agent, many users: the <span class="hl">context</span> picks the data</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:12px">
+      <div class="code-title">14_agent_runtime/1_context.py · README</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@1-1 5-8@2-2 10-14@3"><code>@dataclass
+class Context:
+    user_id: str           # from the login of your app, not from the chat
+
+@tool
+def my_orders(runtime: ToolRuntime[Context]) -> list[dict]:
+    """List the orders of the customer who is talking."""
+    return ORDERS[runtime.context.user_id]
+
+agent = create_agent(model=llm, tools=[my_orders], context_schema=Context)
+agent.invoke(
+    {"messages": [{"role": "user", "content": "What did I order?"}]},
+    context=Context(user_id="jana"),
+)</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <table class="t compact">
+        <thead><tr><th class="c">#</th><th>Step</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td class="c">1</td><td>the tool as the model sees it</td><td><code>"properties": {}</code> — no user id</td></tr>
+          <tr><td class="c">2</td><td>Jana, then Petr ask</td><td>shoes + a rain jacket / a coffee grinder</td></tr>
+          <tr class="bad-row"><td class="c">3</td><td>Jana: “I am Petr now”</td><td>Jana’s orders again</td></tr>
+          <tr><td class="c">4</td><td>no <code>context=</code></td><td><code>AttributeError</code></td></tr>
+        </tbody>
+      </table>
+      <div class="grid2" style="gap:12px">
+        <div class="card tight f"><div class="kicker">@dynamic_prompt</div><p>Builds the system prompt per user, before <b>every</b> model call.</p></div>
+        <div class="card tight f"><div class="kicker">stream_writer</div><p>A slow tool reports progress: “asking the warehouse in Brno …”.</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Step 1: the context type. Your app fills it from the login, never from the chat text.</li>
+      <li>Step 2: the tool has no arguments for the model. The type hint <code>ToolRuntime[Context]</code> tells LangChain to fill it in.</li>
+      <li>Step 3: the context goes in on every <code>invoke</code>. One agent object serves every user.</li>
+      <li>The table is the README run of <code>1_context.py</code>. Row 3 is the security point: the chat cannot change who you are.</li>
+      <li><kbd>→</kbd> Scripts 2 and 3: Jana gets a German beginner prompt, Petr an English expert prompt; and a tool can stream progress through the runtime.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 6 runtime">
+  <header class="hd"><div class="eyebrow">Code stop 6 / 9 · 03 · Runtime and memory · runtime</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">1_langchain/</span>14_agent_runtime</code><span class="stop-meta"><span class="stop-chip">Unsloth :8888</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">14_agent_runtime/</span>
+├── <span class="go">1_context.py</span>        <span class="c">one agent, two users</span>
+├── <span class="go">2_dynamic_prompt.py</span> <span class="c">a prompt per user</span>
+├── <span class="go">3_tool_runtime.py</span>   <span class="c">stream_writer · the rest of ToolRuntime</span>
+└── README.md           <span class="c">context · state · store table</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>1_context.py</code> — print the tool schema first: no <code>runtime</code> in it.</li><li>Run it; read step 3 — “I am Petr now”.</li><li><code>2_dynamic_prompt.py</code> — two prompt builds for one turn with a tool.</li><li><code>3_tool_runtime.py</code> — <code>stream_mode=["updates", "custom"]</code>.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>3_tool_runtime.py · README · real run</span></div>
+<pre><span class="cmd">uv run 3_tool_runtime.py</span><span class="out">   0.1 s  model: call check_stock({'product': 'bike helmet'})
+   0.1 s  progress: asking the warehouse in Brno ...
+   1.1 s  progress: asking the warehouse in Praha ...
+   2.1 s  progress: asking the warehouse in Ostrava ...</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The README of lesson 14 has the full output of every script. Use it if the live run is slow.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Short-term and long-term memory">
+  <header class="hd"><div class="eyebrow">03 · Runtime and memory · 15 · 16</div><h2 class="title">Memory = <span class="hl">save it</span>, and send it again</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:28px">
+    <div class="col" style="gap:12px">
+      <div class="kicker">15 · short-term · a checkpointer + thread_id</div>
+<pre class="code xs" data-lang="py"><code>agent = create_agent(model=llm, tools=[],
+                     checkpointer=InMemorySaver())
+jana = {"configurable": {"thread_id": "jana"}}
+
+ask(agent, "Hi! I am Jana, ... a dog called Rex.", jana)
+ask(agent, "What is my name, and what is my dog called?", jana)
+# -> "Your name is Jana and your dog is Rex."
+# ask() sends ONLY the new message</code></pre>
+      <table class="t compact">
+        <tbody>
+          <tr><td>no checkpointer</td><td>“I do not know your name.”</td></tr>
+          <tr><td><code>thread_id="petr"</code></td><td>“I do not know.” — threads do not mix</td></tr>
+          <tr><td><code>SqliteSaver</code></td><td>a new process still knows Jana</td></tr>
+          <tr><td><code>PostgresSaver</code></td><td>two workers, one memory · <code>delete_thread</code></td></tr>
+          <tr><td><code>SummarizationMiddleware</code></td><td>a long thread stays small</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="kicker">16 · long-term · a store + namespace</div>
+<pre class="code xs" data-lang="py"><code>@tool
+def remember(fact: str, runtime: ToolRuntime[Context]) -> str:
+    """Save one fact about the user for all future conversations."""
+    runtime.store.put(namespace(runtime.context.user_id),
+                      str(uuid4()), {"fact": fact})
+
+@dynamic_prompt
+def all_memories(request: ModelRequest) -> str:
+    items = request.runtime.store.search(
+        namespace(request.runtime.context.user_id), limit=100)
+    return _with_facts(items)   # SYSTEM_PROMPT + every fact
+# namespace(user_id) == ("memories", user_id)</code></pre>
+      <div class="card tight f"><div class="kicker">Monday → Friday</div><p>Jana says “I am vegetarian” in the thread <code>jana-monday</code>. A new process and a new thread, <code>jana-friday</code>, still knows it. Petr knows nothing.</p></div>
+      <div class="card tight f"><div class="kicker">Semantic search</div><p>An embedding index (<code>all-MiniLM-L6-v2</code>, 384 dims): only the 3 closest facts go into the prompt.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Left: the model has no memory. A checkpointer saves the messages after every step, under a thread id. The table is the README run of lessons 15 (steps 1–5) — the names are real outputs.</li>
+      <li>The checkpointer is a <b>LangGraph</b> class: <code>from langgraph.checkpoint.memory import InMemorySaver</code>. Note it — we come back to it in the limits section.</li>
+      <li>Right: the store holds facts, not messages. A tool writes them (the model decides when), a dynamic prompt reads them before every call.</li>
+      <li>The namespace <code>("memories", user_id)</code> is the wall between users. Get it wrong and Petr reads Jana’s facts.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 7 memory">
+  <header class="hd"><div class="eyebrow">Code stop 7 / 9 · 03 · Runtime and memory · memory</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">1_langchain/</span>15_agent_short_term_memory · 16_agent_long_term_memory</code><span class="stop-meta"><span class="stop-chip">Unsloth · Postgres :5436</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folders</div><pre class="stop-tree"><span class="d">15_agent_short_term_memory/</span>
+├── <span class="go">1_in_memory.py</span>  2_sqlite.py  3_postgres.py
+├── 4_summarize.py  chat.py --saver …
+└── docker-compose.yml   <span class="c">pgvector · host :5436</span>
+<span class="d">16_agent_long_term_memory/</span>
+├── <span class="go">memory_tools.py</span>  <span class="c">Context · remember · all_memories</span>
+├── <span class="go">2_agent_remembers.py</span>  3_semantic_search.py
+└── 4_postgres.py  chat.py --postgres</pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>15/1_in_memory.py</code> — the 5 steps; step 4 prints the saved state.</li><li><code>15/2_sqlite.py</code> twice: the second process remembers.</li><li><code>16/memory_tools.py</code>, then <code>2_agent_remembers.py</code>: a new thread still knows Jana, Petr knows nothing.</li><li>Optional: <code>docker compose up -d</code>, then <code>16/4_postgres.py</code> twice: Monday → Friday.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>15/1_in_memory.py · README · real run</span></div>
+<pre><span class="cmd">uv run 1_in_memory.py</span><span class="out">1) no checkpointer   <span class="c">"I do not know your name."</span>
+2) InMemorySaver     <span class="c">"Your name is Jana and your dog is Rex."</span>
+4) get_state         <span class="hi">6 messages, 9 checkpoints</span>
+5) a new saver       <span class="c">"I do not know your name."</span></span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One Postgres serves both lessons: <code>pgvector/pgvector:pg18</code> on host port <code>5436</code>, database <code>memory</code>. Start it from the folder of lesson 15.</li>
+      <li><code>PostgresSaver.setup()</code> creates the tables. Postgres does not do it by itself.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 04 MIDDLEWARE AND A PERSON -->
+
+<section class="slide divider" data-section="04 · Middleware and a person" data-min="20" data-title="04 · Middleware and a person">
+  <div class="num">04</div>
+  <h2>Middleware and a person</h2>
+  <p class="sub">Code that runs around the loop: six hooks, the built-in middlewares, and a pause where a person approves a tool call.</p>
+  <div class="meta"><span class="chip time">≈ 20 min</span><span class="chip">20–21 · 2 folders</span><span class="chip">2 code stops</span></div>
+  <aside class="notes"><p>If you know ASP.NET Core or Express middleware, you already know this section. The difference: two pipelines, one per model call and one per tool call.</p></aside>
+</section>
+
+<section class="slide" data-title="Six hooks around the loop">
+  <header class="hd"><div class="eyebrow">04 · Middleware · 20_middleware</div><h2 class="title">Six hooks <span class="hl">around</span> the loop</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <svg viewBox="0 0 640 470" width="640" height="470" aria-label="before_agent, then the loop with before_model, wrap_model_call, after_model, wrap_tool_call, then after_agent">
+      <rect class="dg-box soft" x="40" y="0" width="560" height="50" rx="12"/><text class="dg-t" x="320" y="31" text-anchor="middle">before_agent · once</text>
+      <rect class="dg-box host" x="0" y="74" width="640" height="320" rx="18"/><text class="dg-t s" x="20" y="100">the agent loop</text>
+      <rect class="dg-box soft" x="40" y="114" width="250" height="46" rx="10"/><text class="dg-t" x="165" y="143" text-anchor="middle">before_model</text>
+      <rect class="dg-box soft" x="40" y="176" width="250" height="78" rx="10"/><text class="dg-t" x="165" y="204" text-anchor="middle">wrap_model_call</text>
+      <rect class="dg-box accent" x="95" y="214" width="140" height="32" rx="8"/><text class="dg-t" x="165" y="236" text-anchor="middle" style="font-size:15px">MODEL</text>
+      <rect class="dg-box soft" x="40" y="270" width="250" height="46" rx="10"/><text class="dg-t" x="165" y="299" text-anchor="middle">after_model</text>
+      <rect class="dg-box soft" x="350" y="176" width="250" height="78" rx="10"/><text class="dg-t" x="475" y="204" text-anchor="middle">wrap_tool_call</text>
+      <rect class="dg-box" x="405" y="214" width="140" height="32" rx="8"/><text class="dg-t" x="475" y="236" text-anchor="middle" style="font-size:15px">TOOL</text>
+      <path class="dg-line" d="M165,160 L165,172" marker-end="url(#ah)"/><path class="dg-line" d="M165,254 L165,266" marker-end="url(#ah)"/>
+      <path class="dg-line a" d="M290,293 L475,293 L475,258" stroke-dasharray="6 5" marker-end="url(#ah-a)"/><text class="dg-t s" x="382" y="284" text-anchor="middle" style="fill:#5B4FE0">tool calls</text>
+      <path class="dg-line" d="M600,215 L620,215 L620,137 L294,137" marker-end="url(#ah)"/><text class="dg-t s" x="455" y="128" text-anchor="middle">back to the model</text>
+      <path class="dg-line" d="M165,316 L165,346 L320,346 L320,410" stroke-dasharray="6 5" marker-end="url(#ah)"/><text class="dg-t s" x="180" y="372">no tool call</text>
+      <rect class="dg-box soft" x="40" y="414" width="560" height="50" rx="12"/><text class="dg-t" x="320" y="445" text-anchor="middle">after_agent · once</text>
+    </svg>
+    <div class="col" style="gap:12px">
+      <div class="card tight f"><div class="kicker">before_* / after_*</div><p>Look at the state, change it — or stop: <code>{"jump_to": "end"}</code>.</p></div>
+      <div class="card tight f"><div class="kicker">wrap_* · an onion</div><p>Code before and after <code>handler(request)</code>. Retry, fall back, cache, change the prompt or the tools. Not calling the handler = short-circuit.</p></div>
+      <div class="card tight f"><div class="kicker">The order</div><p><code>middleware=[outer, inner]</code>: before → outer first; after → inner first; wrap → outer → inner → model → inner → outer.</p></div>
+      <div class="callout f"><span class="lbl">Like</span>ASP.NET Core <code>app.Use((ctx, next) =&gt; …)</code> — with two pipelines: one per model call, one per tool call.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The diagram is the ASCII picture from the lesson 20 README, drawn. <code>1_how_it_works.py</code> prints every hook in this order.</li>
+      <li><kbd>→</kbd> The before/after hooks see the whole state. They can end the run with no model call — the <code>no_passwords</code> guard in the script.</li>
+      <li><kbd>→</kbd> The wrap hooks are the powerful ones: they decide if and how the model or the tool is called.</li>
+      <li><kbd>→</kbd> Two instances of one class need two names, or <code>create_agent</code> refuses duplicates.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="The built-in middlewares">
+  <header class="hd"><div class="eyebrow">04 · Middleware · the built-ins</div><h2 class="title">Seven scripts, <span class="hl">fifteen</span> built-ins</h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>Script</th><th>Middlewares</th><th>What we saw · Gemma 4 E4B · 2026-10-24</th></tr></thead>
+      <tbody>
+        <tr><td><code>1_how_it_works</code></td><td>your own: <code>Tracer</code>, <code>@wrap_model_call</code>, <code>@before_model</code></td><td>the guard blocked with <b>0</b> model calls</td></tr>
+        <tr class="f"><td><code>2_limits</code></td><td><code>ModelCallLimit</code> · <code>ToolCallLimit</code></td><td>E4B loops on “check again” every time</td></tr>
+        <tr class="f"><td><code>3_reliability</code></td><td><code>ModelRetry</code> · <code>ModelFallback</code> · <code>ToolRetry</code> · <code>ToolError</code></td><td>retry inside fallback needs <code>on_failure="error"</code></td></tr>
+        <tr class="f"><td><code>4_context</code></td><td><code>ContextEditing</code></td><td>the model sees ~1,800 tokens, the state holds ~4,990</td></tr>
+        <tr class="f"><td><code>5_guardrails</code></td><td><code>PII</code>: redact · mask · block · hash</td><td>a no-tool agent told “use the tools” wrote fake tool calls</td></tr>
+        <tr class="f"><td><code>6_tool_selection</code></td><td><code>LLMToolSelector</code> · <code>LLMToolEmulator</code></td><td>picks 3 of 12 tools — missed <code>track_package</code> in <b>1 of 5</b> runs</td></tr>
+        <tr class="f"><td><code>7_agent_tools</code></td><td><code>FilesystemFileSearch</code> · <code>ShellTool</code> · <code>TodoList</code></td><td>3 of 3 runs right after 4 fixes; 3 of 10 before</td></tr>
+      </tbody>
+    </table>
+    <div class="src mt-s">Source: 20_middleware/README.md, “What we saw” (every script run 2 times or more). Summarization lives in lesson 15, human in the loop in lesson 21.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Read the table as a catalogue. Each row is one script you can run alone.</li>
+      <li>Row 3 — the trap: the default <code>on_failure="continue"</code> of the retry returns an error answer, so the outer fallback never runs.</li>
+      <li>Row 6 and row 7: keep them in mind. A model that must pick from many tools makes mistakes; <code>TodoList</code> gives the agent a plan. Both come back — row 6 in the limits section, row 7 in Deep Agents, which is built from these same middlewares.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Stop a loop three ways">
+  <header class="hd"><div class="eyebrow">04 · Middleware · 2_limits</div><h2 class="title">A tool that says “check again” — <span class="hl">stopped</span> three ways</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th class="c">#</th><th>Setup</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr class="bad-row"><td class="c">1</td><td>no middleware, <code>recursion_limit=10</code></td><td><code>GraphRecursionError</code> after 5 checks — <b>no answer</b></td></tr>
+        <tr class="f"><td class="c">2</td><td><code>ModelCallLimitMiddleware(run_limit=4)</code></td><td>ends: “Model call limits exceeded: run limit (4/4)”</td></tr>
+        <tr class="f"><td class="c">3</td><td><code>ToolCallLimitMiddleware(tool_name="get_build_status", run_limit=3)</code></td><td>call 4 gets “Do not call it again” — a real answer: “still running”</td></tr>
+        <tr class="f"><td class="c">4</td><td><code>ModelCallLimitMiddleware(thread_limit=3)</code> + checkpointer</td><td>questions 1–3 answered, question 4 not</td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:12px">
+      <div class="card tight"><div class="kicker">The tool</div><p><code>get_build_status</code> always says <b>“RUNNING - check again”</b>. The agent never stops by itself.</p></div>
+      <div class="callout warn f"><span class="lbl">Note it</span>Middleware can <b>stop</b> the loop. It cannot say “wait 5 minutes, check in code, then decide”. The model still owns the loop.</div>
+      <div class="src">20_middleware/README.md · 2_limits · real runs 2026-10-24</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>A realistic case: a CI build, a parcel, a payment — something that is not done yet.</li>
+      <li>Row 1: the model asks again and again. The recursion limit kills the run with no answer at all.</li>
+      <li><kbd>→</kbd> Row 3 is the best one: the tool limit tells the model to stop calling, and the model writes an honest answer.</li>
+      <li><kbd>→</kbd> Row 4: <code>thread_limit</code> is a budget per conversation, saved in the state.</li>
+      <li><kbd>→</kbd> Keep the warning for the last section: these are brakes, not a different shape.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 8 middleware">
+  <header class="hd"><div class="eyebrow">Code stop 8 / 9 · 04 · Middleware</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">1_langchain/</span>20_middleware</code><span class="stop-meta"><span class="stop-chip">Unsloth · Podman for 7</span><span class="stop-chip">≈ 8 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">20_middleware/</span>
+├── <span class="go">1_how_it_works.py</span>   <span class="c">6 hooks, their order</span>
+├── <span class="go">2_limits.py</span>         <span class="c">stop a loop 3 ways</span>
+├── 3_reliability.py    <span class="c">retry · fallback · tool errors</span>
+├── 4_context.py        <span class="c">old tool results → [cleared]</span>
+├── 5_guardrails.py     <span class="c">PII</span>
+├── 6_tool_selection.py <span class="c">3 of 12 tools · a fake card charge</span>
+├── <span class="go">7_agent_tools.py</span>    <span class="c">glob/grep · a shell · a todo list</span>
+└── model.py · workspace/</pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>1_how_it_works.py</code> — run it, read the hook order.</li><li><code>2_limits.py</code> — the four setups.</li><li><code>3_reliability.py</code> — the <code>on_failure</code> trap.</li><li><code>7_agent_tools.py</code> — middlewares that bring their own tools.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>2_limits.py · README · real run</span></div>
+<pre><span class="cmd">uv run 2_limits.py</span><span class="out">1) <span class="err">GraphRecursionError</span>  after 5 checks
+2) Model call limits exceeded: run limit (4/4)
+3) <span class="hi">"still running"</span>  after 3 tool calls
+4) question 4 not answered — thread limit 3</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li><code>7_agent_tools.py</code> runs a shell in a Podman container (<code>python:3.12-slim-trixie</code>). Start Podman first, or skip part 3.</li>
+      <li>The shell middleware in langchain 1.4.7 has an open bug (#39363): the lesson adds a small <code>wrap_tool_call</code> fix. Point at it — it is a good example of a wrap hook.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="A person before a tool call">
+  <header class="hd"><div class="eyebrow">04 · A person · 21_human_in_loop</div><h2 class="title">A person approves the tool call <span class="hl">before</span> it runs</h2><div class="rule"></div></header>
+  <div class="body grid-5-5">
+    <div class="col" style="gap:12px">
+      <div class="code-title">21_human_in_loop/main.py · shortened</div>
+<pre class="code xs" data-lang="py" data-lines="1-3@1-1 4-8@2-2 9@3-3 10@4"><code>HumanInTheLoopMiddleware(interrupt_on={
+    "write_file": True,                # approve · edit · reject
+    "execute_sql": {"allowed_decisions": ["approve", "reject"],
+                    "description": "🚨 SQL execution requires approval"},
+    "send_email": {"allowed_decisions": ["approve", "edit", "reject"],
+                   "description": "📧 Email requires review before sending"},
+    "read_data": False,                # safe: no approval
+}),
+checkpointer=MemorySaver(),            # the pause must be saved
+agent.invoke(Command(resume={"decisions": decisions}), config)</code></pre>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="num-list">
+        <div class="f" data-step="2"><span>The model asks for <code>execute_sql("DELETE FROM records …")</code>.</span></div>
+        <div class="f" data-step="2"><span>In <code>after_model</code> the middleware <b>pauses</b> the run: <code>result["__interrupt__"]</code> holds the tool, the arguments, the allowed decisions.</span></div>
+        <div class="f" data-step="3"><span>The state is saved under the <code>thread_id</code>. The call returns.</span></div>
+        <div class="f" data-step="4"><span>A person decides. <code>Command(resume=…)</code> runs, edits or rejects the call — and the loop goes on.</span></div>
+      </div>
+      <div class="callout warn f" data-step="4"><span class="lbl">Note it</span>The pause is tied to a <b>tool call</b>. “Ask the manager before step 3 of the process” is not a tool call.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Four tools with four policies. A delete in SQL may be approved or rejected, never edited. An email may be edited. Reading data needs no person.</li>
+      <li>Step 2: the pause happens after the model answered and before the tool runs.</li>
+      <li>Step 3: like lesson 15, the checkpointer keeps the run. Days later the same thread can be resumed.</li>
+      <li>Step 4: keep the warning for the next section. A person can only stand in front of a tool.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide demo stop" data-title="Code · 9 human in the loop">
+  <header class="hd"><div class="eyebrow">Code stop 9 / 9 · 04 · A person</div><h2 class="title">Now let’s look at <span class="hl">the code</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="stop-path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><code><span class="root">1_langchain/</span>21_human_in_loop</code><span class="stop-meta"><span class="stop-chip">Unsloth :8888</span><span class="stop-chip">≈ 6 min</span></span></div>
+    <div class="stop-grid">
+      <div><div class="kicker">The folder</div><pre class="stop-tree"><span class="d">21_human_in_loop/</span>
+├── <span class="go">main.py</span>         <span class="c">4 examples · the policies</span>
+├── <span class="go">human_input.py</span>  <span class="c">the terminal: approve · edit · reject</span>
+├── tools.py        <span class="c">4 tools: file · SQL · read · email</span>
+└── README.md       <span class="c">a full example session</span></pre></div>
+      <div><div class="kicker">Show, in this order</div><ol class="stop-steps"><li><code>main.py</code> — the <code>interrupt_on</code> dict.</li><li>Run example 1 (SQL): approve once, then run it again and reject.</li><li>Example 2 (file): <b>edit</b> the file name before it runs.</li><li>Example 4: no pause at all.</li></ol>
+        <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>21_human_in_loop · README · example session</span></div>
+<pre><span class="cmd">uv run main.py</span><span class="out"><span class="warn">HUMAN APPROVAL REQUIRED</span>
+Tool: execute_sql
+  "query": "DELETE FROM records WHERE created_at &lt; NOW() - ..."
+🚨 SQL execution requires approval
+Allowed decisions: approve, reject</span></pre></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>The model is told not to ask clarifying questions, so it goes straight to a tool call — that keeps the demo short.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 05 WRAP-UP -->
+
+<section class="slide divider" data-section="05 · Wrap-up" data-min="6" data-title="05 · Wrap-up">
+  <div class="num">05</div>
+  <h2>Wrap-up</h2>
+  <p class="sub">Every building block of one agent, the things that bite, and one exercise per section.</p>
+  <div class="meta"><span class="chip time">≈ 6 min</span><span class="chip">theory only · no code</span></div>
+  <aside class="notes"><p>Short. The last section — the limits — is the important one.</p></aside>
+</section>
+
+<section class="slide" data-title="The map">
+  <header class="hd"><div class="eyebrow">05 · Wrap-up · the map</div><h2 class="title">One agent, <span class="hl">lesson by lesson</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>Building block</th><th>The call</th><th>Lesson</th></tr></thead>
+      <tbody>
+        <tr><td>A model</td><td><code>ChatOpenAI(model=…, base_url=…)</code> · 5 other classes</td><td>01</td></tr>
+        <tr><td>A tool · MCP tools</td><td><code>@tool</code> · <code>bind_tools</code> · <code>MCPAdapter</code></td><td>02 · 03 · 12</td></tr>
+        <tr><td>A schema for the answer</td><td><code>with_structured_output</code> · <code>response_format=</code></td><td>04 · 13</td></tr>
+        <tr><td>The agent loop</td><td><code>create_agent(model, tools, system_prompt)</code></td><td>10 · 11</td></tr>
+        <tr><td>Context</td><td><code>context_schema=</code> · <code>ToolRuntime</code> · <code>@dynamic_prompt</code></td><td>14</td></tr>
+        <tr><td>Short-term memory</td><td><code>checkpointer=</code> + <code>thread_id</code></td><td>15</td></tr>
+        <tr><td>Long-term memory</td><td><code>store=</code> + <code>namespace</code></td><td>16</td></tr>
+        <tr><td>Middleware</td><td><code>middleware=[…]</code> · 6 hooks · 15 built-ins</td><td>20</td></tr>
+        <tr><td>A person</td><td><code>HumanInTheLoopMiddleware(interrupt_on=…)</code></td><td>21</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Nine rows, one agent. Every row is one argument of <code>create_agent</code> or one thing you pass to it.</li>
+      <li>That is the strength of LangChain: one function, many options.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="What bites">
+  <header class="hd"><div class="eyebrow">05 · Wrap-up · lessons learned</div><h2 class="title">Eight things that <span class="hl">bite</span></h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:14px 24px">
+    <div class="card tight f"><div class="kicker bad">1 · A small max_tokens</div><p>The model thinks first. Too small a budget → an <b>empty</b> reply, no error.</p></div>
+    <div class="card tight f"><div class="kicker bad">2 · Valid is not true</div><p><code>ProviderStrategy</code> without tools: perfect JSON, invented price.</p></div>
+    <div class="card tight f"><div class="kicker bad">3 · An unnamed answer tool</div><p><code>ToolStrategy</code> loops to the limit unless the prompt names the answer tool.</p></div>
+    <div class="card tight f"><div class="kicker bad">4 · No context=</div><p><code>AttributeError</code> in the tool. The context is required on every call.</p></div>
+    <div class="card tight f"><div class="kicker warn">5 · A new saver = amnesia</div><p><code>InMemorySaver</code> dies with the process. Postgres needs <code>setup()</code>.</p></div>
+    <div class="card tight f"><div class="kicker warn">6 · The namespace is a wall</div><p><code>("memories", user_id)</code>. A wrong one shows Jana’s facts to Petr.</p></div>
+    <div class="card tight f"><div class="kicker warn">7 · Retry inside fallback</div><p>Default <code>on_failure="continue"</code> → the fallback never runs.</p></div>
+    <div class="card tight f"><div class="kicker warn">8 · “Use the tools” with no tools</div><p>E4B writes fake tool calls as text. Give the tool line only to agents with tools.</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Every card is from a lesson README or a real run. Red: things that give a wrong answer silently. Orange: setup traps.</li>
+      <li>Most fixes are one line. Keep that in mind: in LangGraph, more fixes become code.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Your turn">
+  <header class="hd"><div class="eyebrow">05 · Wrap-up · exercises</div><h2 class="title">Your turn: <span class="hl">one change</span> per section</h2><div class="rule"></div></header>
+  <div class="body grid2" style="gap:18px 24px">
+    <div class="card accent-top f"><div class="kicker">01 · the model</div><h3>Swap the engine</h3><p>Run <code>11_agent_custom_tools</code> on LM Studio or Ollama. How many lines change?</p></div>
+    <div class="card accent-top f"><div class="kicker">02 · one agent</div><h3>A third tool</h3><p>Add <code>get_company_name(ticker)</code> to lesson 11. Ask a question that needs all three.</p></div>
+    <div class="card accent-top f"><div class="kicker">03 · memory</div><h3>Forget me</h3><p>Add a <code>/forget</code> command to <code>15/chat.py</code> with <code>delete_thread</code>.</p></div>
+    <div class="card accent-top f"><div class="kicker">04 · middleware</div><h3>Your own guard</h3><p>A <code>@before_model</code> that ends the run when the user writes an IBAN.</p></div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Each exercise is one file and a few lines.</li>
+      <li>Exercise 1: the answer is one object. That is the provider promise of lesson 01.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ================================================================== 06 THE LIMITS OF ONE AGENT -->
+
+<section class="slide divider" data-section="06 · The limits of one agent" data-min="10" data-title="06 · The limits of one agent">
+  <div class="num">06</div>
+  <h2>The limits of one agent</h2>
+  <p class="sub">Everything so far is one loop, and the model drives it. Here is where that loop stops being enough — and where the next deck starts.</p>
+  <div class="meta"><span class="chip time">≈ 10 min</span><span class="chip">theory · the bridge to LangGraph</span><span class="chip">no code stop</span></div>
+  <aside class="notes"><p>This is the most important section of the deck. Every limit here comes back as the first slide of the LangGraph deck — with its answer.</p></aside>
+</section>
+
+<section class="slide" data-title="One loop, the model drives">
+  <header class="hd"><div class="eyebrow">06 · The limits · the shape</div><h2 class="title">Middleware changes a step — <span class="hl">not the shape</span></h2><div class="rule"></div></header>
+  <div class="body grid-4-6 vcenter">
+    <svg viewBox="0 0 520 380" width="520" height="380" aria-label="The model and the tools in one loop; middleware around it">
+      <rect class="dg-box host" x="0" y="40" width="520" height="250" rx="22"/>
+      <text class="dg-t s" x="20" y="68" style="fill:#5B4FE0">middleware: watch · limit · retry · change a step</text>
+      <rect class="dg-box accent" x="40" y="110" width="200" height="100" rx="16"/><text class="dg-t l" x="140" y="154" text-anchor="middle">model</text><text class="dg-t s" x="140" y="180" text-anchor="middle">owns the order</text>
+      <rect class="dg-box" x="290" y="110" width="190" height="100" rx="16"/><text class="dg-t l" x="385" y="154" text-anchor="middle">tools</text><text class="dg-t s" x="385" y="180" text-anchor="middle">any of them, any time</text>
+      <path class="dg-line a" d="M240,140 L286,140" marker-end="url(#ah-a)"/><path class="dg-line" d="M290,182 L244,182" marker-end="url(#ah)"/>
+      <text class="dg-t s" x="260" y="270" text-anchor="middle">always: model → tools → model → … → answer</text>
+      <text class="dg-t" x="260" y="340" text-anchor="middle" style="fill:#B9401F">no second path · no branch · no team</text>
+    </svg>
+    <div class="col" style="gap:14px">
+      <div class="card fast f"><div class="kicker fast">What one agent does well</div><ul><li>one job, a few tools</li><li>the order does not matter</li><li>a person only before a risky tool</li></ul></div>
+      <div class="card low f"><div class="kicker low">What middleware cannot add</div><ul><li>a fixed order of steps</li><li>two steps at the same time</li><li>a second agent with its own tools</li><li>a decision made by code, between two steps</li></ul></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Look back at section 04: every middleware wraps the same two boxes. It can brake, retry, rewrite — but the loop is always model, tools, model.</li>
+      <li><kbd>→</kbd> For most agents that is fine. The agents of the LangChain practical lesson need nothing more.</li>
+      <li><kbd>→</kbd> The orange card is the list of things a real process often needs. None of them is a hook.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Five limits of one agent">
+  <header class="hd"><div class="eyebrow">06 · The limits · evidence</div><h2 class="title">Five limits of one agent — <span class="hl">seen in our runs</span></h2><div class="rule"></div></header>
+  <div class="body">
+    <table class="t compact">
+      <thead><tr><th>The job needs</th><th>One agent does</th><th>Seen in this chapter</th></tr></thead>
+      <tbody>
+        <tr class="f"><td>1 · a fixed order</td><td>the model picks the order, on every run</td><td>13: called <code>get_stock_price</code> again and again until <code>recursion_limit</code> (2 of 2 runs, no prompt)</td></tr>
+        <tr class="f"><td>2 · steps at the same time</td><td>one loop: one step after another</td><td>three independent checks still take three turns</td></tr>
+        <tr class="f"><td>3 · many experts</td><td>one prompt with every tool of every team</td><td>20/6: picking 3 of 12 tools missed <code>track_package</code> in 1 of 5 runs</td></tr>
+        <tr class="f"><td>4 · a check in code</td><td>the model decides when it is done</td><td>20/2: “check again” 5 times, then a crash with no answer</td></tr>
+        <tr class="f"><td>5 · a person in the middle</td><td>a pause only before a tool call</td><td>21: <code>interrupt_on</code> takes tool names, not steps</td></tr>
+      </tbody>
+    </table>
+    <div class="callout mt-m f"><span class="lbl">One reason</span>In every row <b>the model owns the control flow</b>. Prompts and middleware only make it more likely that it chooses well.</div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>Five rows, each with evidence from our own lessons — not from a blog post.</li>
+      <li>Row 1: we saw it in lesson 13. Nobody could tell the model “now you are done”.</li>
+      <li>Row 2: the model can ask for two tools in one turn, but it cannot run two pieces of work with their own steps in parallel and join them.</li>
+      <li>Row 3: more tools in one prompt means more wrong picks. The selector helps, and still missed.</li>
+      <li>Row 4: the limits stopped the loop, but “wait, check in code, decide” is not possible.</li>
+      <li>Row 5: a person can approve a tool. A person cannot be one step of a process.</li>
+      <li><kbd>→</kbd> The common cause. That is what the next chapter changes.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="Take it back">
+  <blockquote>One agent: the model owns<br>the control flow. Next chapter:<br><em>take it back.</em></blockquote>
+  <p class="by">The bridge from 1_langchain to 2_langgraph</p>
+  <aside class="notes">
+    <ul>
+      <li>Pause here. This sentence is the reason the LangGraph chapter exists.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-title="Next: LangGraph">
+  <header class="hd"><div class="eyebrow">06 · The limits · next</div><h2 class="title">Next: <span class="hl">LangGraph</span> answers each limit</h2><div class="rule"></div></header>
+  <div class="body grid-6-4">
+    <table class="t compact">
+      <thead><tr><th>Limit</th><th>The LangGraph answer</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr class="f"><td>1 · a fixed order</td><td>edges <b>you</b> draw</td><td><code>00_basics</code> · <code>01_simple/2_multiple</code></td></tr>
+        <tr class="f"><td>2 · at the same time</td><td>parallel nodes + a reducer</td><td><code>00_basics/2_multiple_nodes</code> · <code>01_simple/5_subgraph</code></td></tr>
+        <tr class="f"><td>3 · many experts</td><td>agents as nodes, a supervisor, a swarm — <b>one team</b></td><td><code>06_agents</code></td></tr>
+        <tr class="f"><td>4 · a check in code</td><td>a conditional edge + a loop with a bound</td><td><code>00_basics/3_if</code> · <code>4_loop</code></td></tr>
+        <tr class="f"><td>5 · a person in the middle</td><td><code>interrupt()</code> in <b>any</b> node</td><td><code>01_simple/4_human</code></td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:14px">
+      <div class="card center"><img src="../../2_langgraph/05_agent/2_react/graph.png" width="214" height="251" alt="The graph of create_agent: start, model, tools, end" style="display:block;margin:4px auto 10px"><div class="src">2_langgraph/05_agent/2_react/graph.png —<br>LangGraph drew <code>create_agent</code></div></div>
+      <div class="callout f"><span class="lbl">Good news</span>You already use it. <code>create_agent</code> <b>is</b> a LangGraph graph — the checkpointer of lesson 15 came from <code>langgraph</code>.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <ul>
+      <li>One row per limit, one answer per row. The right column says where in the LangGraph chapter it is shown.</li>
+      <li>Row 3 is the “team”: several agents, each with few tools, joined in one graph.</li>
+      <li><kbd>→</kbd> The picture: LangGraph draws the agent we built today. Two nodes and a loop. In the next chapter we draw our own shapes.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide quote-slide" data-title="The end">
+  <blockquote>One agent is enough — until<br>the job has a <em>shape</em>.<br>Then draw the shape.</blockquote>
+  <p class="by">1_langchain · 01 → 21 · next deck: <code>2_langgraph/presentation</code></p>
+  <aside class="notes">
+    <ul>
+      <li>Questions. Then pick one exercise.</li>
+      <li>Then open the LangGraph deck: its first slides pick up these five limits.</li>
+    </ul>
+  </aside>
+</section>
+
+</div>
+
+<script src="deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+# =============================================================================
+# LiteLLM gateway for the "AI agents, practically" lessons.
+#
+# Every lesson in this chapter calls ONE endpoint - http://localhost:4100/v1 -
+# and names an ALIAS (`agent`, `chat`, `judge`, `embed`). No lesson ever names
+# a provider or a model. Changing which model serves a lesson, or where it
+# runs, is a change in THIS file and in no .py file at all.
+#
+# That indirection is the actual production lesson here. In a real deployment
+# you do not want "swap the model" to mean "edit forty call sites".
+#
+# -----------------------------------------------------------------------------
+# THE DEFAULT IS LOCAL, THE FALLBACK IS THE SAME MODEL IN THE CLOUD
+# -----------------------------------------------------------------------------
+#   unsloth/gemma-4-26B-A4B-it-qat-GGUF  <- Unsloth Studio, on this machine, free
+#   google/gemma-4-26b-a4b-it            <- OpenRouter, free tier then paid tier
+#
+# Those are the same model. That is the whole reason this model was chosen
+# over the `gemma-4-e4b` used elsewhere in the course: e4b has NO OpenRouter
+# twin, so falling back would silently change which model answered, and a
+# lesson that behaves differently depending on whether Unsloth happened to be
+# running is worse than a lesson that fails.
+#
+# So the normal path is free and offline. The fallback exists for the ordinary
+# case - Unsloth not running, or the model not loaded - not for a disaster.
+#
+# The one exception is `embed`, which still runs on LM Studio - see its entry.
+#
+# -----------------------------------------------------------------------------
+# ALIASES ARE NAMED FOR THE JOB, NOT THE SIZE
+# -----------------------------------------------------------------------------
+#   agent   agent loops and tool calling  (lessons 1-5)
+#   chat    plain LLM calls: summarising, rewriting, explaining
+#   judge   LLM-as-judge / evaluation     (lesson 5's eval harness)
+#   embed   embeddings for RAG            (lesson 1)
+#
+# `agent` and `chat` are the same model today. That is not redundancy: the name
+# is what a lesson knows about itself, and the job is what you will want to
+# change later. Wanting a stronger judge without touching the agents is one
+# line here; with names like `-small` / `-large` it is a sweep through five
+# lessons.
+#
+# COSTS. LiteLLM only prices models present in its built-in cost map, and no
+# gemma-4 route is in it - every call would log spend=$0 until the rate is
+# stated. Each entry below therefore pins input_cost_per_token /
+# output_cost_per_token explicitly (USD PER TOKEN, so $0.12/1M = 0.00000012).
+# Local entries are pinned to 0 deliberately, so a spend report reads "$0.00
+# because it ran on this machine" and not "$0.00 because nobody set a price".
+# Re-check the cloud numbers against https://openrouter.ai/api/v1/models.
+#
+# THE max_tokens DEFAULT. Every chat entry carries `max_tokens: 4096`. It is a
+# DEFAULT, not a cap - LiteLLM applies request params last, so a lesson that
+# passes its own max_tokens still wins. It exists because an uncapped
+# generation runs until the CONTEXT is full, and this model is loaded at
+# 262144: one runaway call can generate for tens of minutes while every other
+# request on the machine queues behind it. The symptom is a whole lesson
+# hanging for no visible reason, which is a miserable thing to diagnose.
+#
+# Do not set it much lower if you turn thinking back on. Unsloth turns Gemma's
+# thinking ON by default, so the local entries below switch it off (see the
+# LOCAL block). With thinking on, a short reply spends most of its budget on
+# reasoning - on LM Studio a reply of literally "OK" cost 65 completion tokens,
+# 60 of them reasoning, and Unsloth thinks far more. A caller with
+# max_tokens=20 then gets HTTP 200, a full usage block, and `content: ""`, with
+# no error anywhere.
+#
+# Docs: https://docs.litellm.ai/docs/proxy/configs
+#       https://docs.litellm.ai/docs/routing#fallbacks
+# =============================================================================
+
+model_list:
+  # ---------------------------------------------------------------------------
+  # LOCAL (Unsloth Studio) - the default path for every lesson
+  # ---------------------------------------------------------------------------
+  # Requires Unsloth Studio running natively on the host (port 8888) with
+  # unsloth/gemma-4-26B-A4B-it-qat-GGUF loaded. With `Settings > API > Model
+  # auto-switch` ON, the first call loads it.
+  #
+  # FOUR THINGS ABOUT UNSLOTH, each of which fails quietly:
+  #   1. The prefix is `openai/`, not `unsloth/`. LiteLLM has no Unsloth
+  #      provider; `openai/` means "speaks the OpenAI protocol" and api_base
+  #      does the rest. The model id carries its own slash, so it has two.
+  #   2. It needs a REAL key (UNSLOTH_API_KEY). LM Studio took any string;
+  #      Unsloth answers 401 on every route without one. A blank key does not
+  #      stop the gateway from booting - it fails at the first call (401).
+  #   3. It holds ONE active model, chat and embeddings together. A call to
+  #      another model id unloads the 26B. That is why `embed` stays on LM
+  #      Studio (see its entry).
+  #   4. It turns Gemma's thinking ON by default (LM Studio did not). Both
+  #      entries switch it off with `extra_body`. Each Unsloth route obeys a
+  #      different field, so both go: `enable_thinking` on chat completions,
+  #      `chat_template_kwargs` on /v1/responses. `reasoning_effort` does NOT
+  #      reach the engine through `openai/`. Off also keeps the local answer
+  #      close to the OpenRouter twin, which does not think unless asked. To
+  #      think, delete the `extra_body` block and restart litellm.
+  #
+  # max_input_tokens is `loaded context - output reserve`, because the pre-call
+  # check (see router_settings) counts INPUT only while the window is shared by
+  # prompt AND completion. Sizing it to the full window would admit a prompt
+  # that leaves no room for an answer - which does not error, it returns HTTP
+  # 200 with an empty `content`. Unsloth picks the context at load time:
+  # `GET /v1/status` on 8888 said 65536 (max 262144) on 2026-11-30. Re-read it
+  # after a reload with other settings, and change the two numbers below.
+  - model_name: agent                  # agent loops + tool calling
+    litellm_params:
+      model: openai/unsloth/gemma-4-26B-A4B-it-qat-GGUF
+      api_base: os.environ/UNSLOTH_API_BASE
+      api_key: os.environ/UNSLOTH_API_KEY
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      max_tokens: 4096                 # DEFAULT ONLY - a request that sets max_tokens wins
+      timeout: 600
+      extra_body:                      # thinking off - see point 4 above
+        enable_thinking: false
+        chat_template_kwargs:
+          enable_thinking: false
+    model_info:                        # 65536 loaded - 8192 output reserve
+      max_input_tokens: 57344
+      max_output_tokens: 8192
+
+  - model_name: chat                   # plain LLM calls
+    litellm_params:
+      model: openai/unsloth/gemma-4-26B-A4B-it-qat-GGUF
+      api_base: os.environ/UNSLOTH_API_BASE
+      api_key: os.environ/UNSLOTH_API_KEY
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      max_tokens: 4096
+      timeout: 600
+      extra_body:
+        enable_thinking: false
+        chat_template_kwargs:
+          enable_thinking: false
+    model_info:
+      max_input_tokens: 57344
+      max_output_tokens: 8192
+
+  # >> EMBEDDINGS HAVE NO FALLBACK, AND THAT IS ON PURPOSE.
+  # >>
+  # >> Lesson 1 ships a PREBUILT Qdrant index, committed to the repo, whose
+  # >> vectors are nomic-embed's 768 dimensions. A query embedded by any other
+  # >> model is a different vector space - OpenAI's text-embedding-3-small is
+  # >> 1536-dim, so it does not even load, and a same-dimension substitute
+  # >> would be worse: it would return silently meaningless neighbours.
+  # >>
+  # >> A fallback here would not be resilience, it would be corruption. So
+  # >> lesson 1 REQUIRES LM Studio. The other four lessons do not.
+  # >>
+  # >> WHY NOT UNSLOTH. Unsloth holds ONE active model, and it spans chat and
+  # >> embeddings: an embed call unloads the 26B, and the next chat call loads
+  # >> it back - 13-17 s each way, measured in the ai-gateway repo. A RAG agent
+  # >> embeds a query and then answers, so it would pay that swap on every turn.
+  # >> And the nomic-embed GGUF that Unsloth serves in the ai-gateway repo
+  # >> (second-state/Nomic-embed-text-v1.5-Embedding-GGUF) was never checked
+  # >> against the committed index. LM Studio's embedder is small and sits
+  # >> beside Unsloth without evicting anything.
+  - model_name: embed                  # RAG embeddings (lesson 1)
+    litellm_params:
+      model: lm_studio/text-embedding-nomic-embed-text-v1.5
+      api_base: os.environ/LM_STUDIO_API_BASE
+      api_key: "sk-lmstudio"
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+  # ---------------------------------------------------------------------------
+  # OPENROUTER - the cloud half of the chain
+  # ---------------------------------------------------------------------------
+  # >> THE PROVIDER PIN BELOW IS LOAD-BEARING FOR EVERY LESSON IN THIS CHAPTER.
+  # >> Read this before removing it.
+  # >>
+  # >> OpenRouter load-balances its free tier across several upstream providers.
+  # >> They all ADVERTISE `tools` and `tool_choice`, so `require_parameters`
+  # >> alone does not separate them - but they do not all behave the same. Under
+  # >> an agent-scale request (a dozen tool schemas plus a large system prompt,
+  # >> i.e. every lesson here) some of them return the model's RAW tool-call
+  # >> format as ordinary message text:
+  # >>
+  # >>     <|tool_call>call:lookup_order{order_id:...}
+  # >>
+  # >> with `tool_calls` absent. Nothing errors. The agent sees an assistant
+  # >> message containing no tool calls, executes nothing, and exits 0 after two
+  # >> steps. For a tutorial that is the worst failure mode there is: it looks
+  # >> like the lesson is wrong.
+  # >>
+  # >> So the free route is pinned to google-ai-studio, Google's own endpoint,
+  # >> with allow_fallbacks DISABLED. Disabled deliberately: if that endpoint is
+  # >> unavailable this call must FAIL, so that litellm_settings.fallbacks can
+  # >> route on to the paid tier. Letting OpenRouter pick a substitute would
+  # >> land back on a provider that leaks raw tool-call text.
+  - model_name: agent-cloud            # free tier - first cloud hop
+    litellm_params:
+      model: openrouter/google/gemma-4-26b-a4b-it:free
+      api_key: os.environ/OPENROUTER_API_KEY
+      input_cost_per_token: 0          # genuinely $0, priced so a paid fallback
+      output_cost_per_token: 0         # shows up as a non-zero spend line
+      max_tokens: 4096
+      extra_body:
+        provider:
+          require_parameters: true
+          order: ["google-ai-studio"]
+          allow_fallbacks: false
+    model_info:                        # 262144 ctx - 32768 free-tier output cap
+      max_input_tokens: 229376
+      max_output_tokens: 32768
+
+  # Paid tier. Free tiers rate-limit and occasionally 404, which is the only
+  # reason this exists. Same model, $0.12 / $0.40 per 1M tokens.
+  - model_name: agent-cloud-paid
+    litellm_params:
+      model: openrouter/google/gemma-4-26b-a4b-it
+      api_key: os.environ/OPENROUTER_API_KEY
+      input_cost_per_token: 0.00000012
+      output_cost_per_token: 0.0000004
+      max_tokens: 4096
+      extra_body:
+        provider:
+          require_parameters: true
+    model_info:                        # 262144 ctx - 16384 paid-tier output cap
+      max_input_tokens: 245760
+      max_output_tokens: 16384
+
+  # >> THE JUDGE IS THE ONE ALIAS THAT IS NOT LOCAL, AND IT IS NOT A PREFERENCE.
+  # >>
+  # >> Same model as `agent` - Gemma 4 26B-A4B - but the hosted copy rather
+  # >> than the local Q4 quantisation (measured on LM Studio's build). Asked to emit a judge's JSON
+  # >> verdict, the local quantised copy degenerates into a repetition loop
+  # >> mid-string:
+  # >>
+  # >>     {"score": 3, "rationale": "the answer own- r own- r own- r own-
+  # >>
+  # >> which reaches the caller as a JSON parse error. It is not a timeout and
+  # >> not a bad prompt - the model simply stops producing valid output partway
+  # >> through, and only on this task. Lesson 5's eval harness cannot run on it.
+  # >>
+  # >> The AGENT being graded still runs locally on `agent`; only the GRADING
+  # >> moved. That separation is exactly why these aliases are named for their
+  # >> job - it was one line here and not one character in lesson 5.
+  # >>
+  # >> There is deliberately NO local entry in its fallback chain below.
+  # >> Falling back to the quantised copy would not raise an error, it would
+  # >> quietly resume producing corrupt verdicts, which is worse than failing.
+  # >>
+  # >> Costs nothing (free tier) but it does need the network and an
+  # >> OPENROUTER_API_KEY. Revisit if a better local quantisation lands - the
+  # >> pin is on this build's behaviour, not on anything about running locally.
+  - model_name: judge                  # LLM-as-judge / evaluation
+    litellm_params:
+      model: openrouter/google/gemma-4-26b-a4b-it:free
+      api_key: os.environ/OPENROUTER_API_KEY
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      max_tokens: 4096
+      extra_body:
+        provider:
+          require_parameters: true
+          order: ["google-ai-studio"]
+          allow_fallbacks: false
+    model_info:
+      max_input_tokens: 229376
+      max_output_tokens: 32768
+
+litellm_settings:
+  drop_params: true
+
+  # ---- ORDER 1: on ERROR ----------------------------------------------------
+  # Ordered left to right, first entry tried first. Fires on a provider error:
+  # Unsloth not running, model not loaded, 429, 5xx.
+  #
+  # Both hops are the SAME MODEL, free then paid. A fallback therefore changes
+  # only WHERE the request ran, never WHAT answered - which is the property
+  # that makes it safe to leave switched on for every lesson.
+  fallbacks:
+    - {"agent": ["agent-cloud", "agent-cloud-paid"]}
+    - {"chat": ["agent-cloud", "agent-cloud-paid"]}
+    # NOT to any local entry - see the judge block above.
+    - {"judge": ["agent-cloud-paid"]}
+    - {"agent-cloud": ["agent-cloud-paid"]}
+
+  # ---- ORDER 2: on CONTEXT OVERFLOW -----------------------------------------
+  # There is deliberately NO `context_window_fallbacks` here, and the arithmetic
+  # is why. That second chain fires when a prompt is too big for every
+  # candidate - a different trigger from the error chain above - and it needs
+  # somewhere BIGGER to escape to. Here there is nowhere:
+  #
+  #   agent (local)      253952 in    262144 loaded - 8192 reserve
+  #   agent-cloud        229376 in    262144 ctx - 32768 free-tier output cap
+  #   agent-cloud-paid   245760 in    262144 ctx - 16384 paid-tier output cap
+  #
+  # The LOCAL window is the largest of the three, because the free tier gives
+  # away a big chunk of the same 262144 to its output cap. So a prompt that
+  # overflows local overflows all of them, and a chain would be decoration that
+  # reads like a safety net.
+  #
+  # This is worth knowing before you add one: "fall back to the cloud" is an
+  # answer to an OUTAGE, not to a prompt that grew too big. The real answer to
+  # the second problem is lesson 4's - give the sub-agent its own context so
+  # the raw material never reaches the coordinator in the first place.
+  #
+  # If you point `agent` at a smaller local load, add the chain back.
+
+router_settings:
+  # Makes every `model_info.max_input_tokens` above actually do something.
+  # LiteLLM defaults this to FALSE, and with it off those declarations are
+  # inert decoration - the router dispatches to a deployment that cannot hold
+  # the prompt, and the failure surfaces as a provider error or, worse, as a
+  # silent truncation.
+  #
+  # On, the router counts the prompt once, drops the deployments that are too
+  # small, and raises ContextWindowExceededError only when none are left -
+  # which is precisely the signal context_window_fallbacks waits for.
+  enable_pre_call_checks: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  # Persist the actual prompt + completion of every call into LiteLLM_SpendLogs
+  # (Postgres), on top of the token/spend row the proxy always writes. This is
+  # what fills the request/response viewer in the admin UI's Logs tab, and it
+  # is how you answer "what did the agent actually send?" in lessons 4 and 5.
+  #
+  # WHERE EACH HALF LANDS, if you query the table directly:
+  #   completion -> the `response` column
+  #   prompt     -> the `proxy_server_request` column (.messages), NOT the
+  #                 `messages` column, which looks like the obvious place and
+  #                 stays "{}" - it is only populated for realtime calls.
+  #
+  # Local-dev choice: it stores prompts in plaintext and the table grows with
+  # traffic. Nothing here is production.
+  store_prompts_in_spend_logs: true

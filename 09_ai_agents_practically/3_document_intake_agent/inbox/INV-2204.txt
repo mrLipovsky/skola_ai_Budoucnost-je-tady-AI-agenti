@@ -1,0 +1,20 @@
+APEX POLYMER MOULDING GMBH
+Industriestrasse 8, 70565 Stuttgart, Germany
+
+RECHNUNG / INVOICE
+
+Invoice:        INV-2204
+Date:           2026-07-25
+Your PO:        PO-9903
+Terms:          Net 30
+
+Helix Robotics s.r.o., Purkynova 649/127, 612 00 Brno, CZ
+
+ Pos  Description                          Qty    Price     Amount
+  1   Injection moulded battery bay          200    11.40   2,280.00
+  2   Gasket set, IP54 rated                 200     6.20   1,240.00
+  3   Mould setup charge                       1   480.00     480.00
+
+                                      Subtotal      4,000.00
+                                      Tax 0%            0.00
+                                      TOTAL USD     4,000.00

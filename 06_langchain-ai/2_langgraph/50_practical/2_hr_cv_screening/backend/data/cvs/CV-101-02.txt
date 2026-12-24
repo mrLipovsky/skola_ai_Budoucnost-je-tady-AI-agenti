@@ -1,0 +1,24 @@
+Name: Ondrej Vesely
+Email: ondra.vesely@example.com
+Phone: +420 777 555 102
+Born: 1988
+Nationality: Slovak
+Marital status: single
+Photo: attached
+
+SUMMARY
+Python developer since 2019, before that PHP. Hobby robotics on weekends.
+
+EXPERIENCE
+2021 - now   Python Developer, LogiTrack, Ostrava
+             Django REST API for warehouse scanners. One aiohttp service for live scanner events.
+             PostgreSQL in production, nightly reports with pandas.
+2019 - 2021  Python Developer, Insure Online, Bratislava
+             Flask apps, MySQL.
+2013 - 2019  PHP Developer, various agencies
+
+PROJECTS
+A ROS 2 line-following robot (github.com/ovesely/linebot).
+
+LANGUAGES
+Slovak (native), Czech (fluent), English (B2)

@@ -1,0 +1,7 @@
+{
+  "from": "Tom Fischer <t.fischer@logistix.example>",
+  "to": "sales@acmecloud.example",
+  "date": "2026-11-10 10:30",
+  "subject": "Pricing for 50 seats + SSO",
+  "body": "Hi,\n\nwe are a logistics company with 50 project managers. We are comparing Acme Cloud with two other tools and will decide by Friday.\n\nCan you send me pricing for 50 seats on the Business plan, and confirm that SSO with Azure AD and an EU data center are included?\n\nBest,\nTom Fischer\nHead of PMO, Logistix"
+}

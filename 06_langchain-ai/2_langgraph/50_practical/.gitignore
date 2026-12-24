@@ -1,0 +1,5 @@
+# local state of the web servers and workers (SQLite) and frontend builds
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+dist/

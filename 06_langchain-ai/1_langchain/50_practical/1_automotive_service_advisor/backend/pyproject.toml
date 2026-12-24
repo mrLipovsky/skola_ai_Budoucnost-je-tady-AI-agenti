@@ -1,0 +1,13 @@
+[project]
+name = "50-1-service-desk-backend"
+version = "0.1.0"
+description = "The service desk's web server: one Kubernetes Job per customer request, no model inside"
+readme = "../README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.161.1",
+    "kubernetes>=37.0.1",
+    "psycopg[binary]>=3.3.6",
+    "pyyaml>=6.0.2",
+    "uvicorn>=0.54.0",
+]

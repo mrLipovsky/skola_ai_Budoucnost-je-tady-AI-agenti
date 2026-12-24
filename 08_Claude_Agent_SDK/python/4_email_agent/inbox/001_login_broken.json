@@ -1,0 +1,7 @@
+{
+  "from": "Jana Novak <jana.novak@brightfoods.example>",
+  "to": "support@acmecloud.example",
+  "date": "2026-11-10 08:12",
+  "subject": "URGENT: nobody in our team can log in",
+  "body": "Hello,\n\nsince this morning none of our 40 users can log in to Acme Cloud. We get the error 'SSO token expired' right after the Google login. We have a client presentation at 14:00 today and all our plans are in your app.\n\nPlease help as soon as possible.\n\nJana Novak\nOperations Manager, Bright Foods"
+}

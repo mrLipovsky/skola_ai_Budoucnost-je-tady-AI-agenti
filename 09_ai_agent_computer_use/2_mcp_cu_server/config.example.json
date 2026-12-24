@@ -1,0 +1,8 @@
+{
+  "failsafe": true,
+  "pause": 0.1,
+  "rate_limit": {
+    "max_actions_per_window": 100,
+    "window_seconds": 60
+  }
+}

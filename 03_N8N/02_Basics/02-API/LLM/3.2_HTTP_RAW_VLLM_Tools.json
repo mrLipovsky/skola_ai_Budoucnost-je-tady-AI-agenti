@@ -1,0 +1,58 @@
+{
+  "name": "3.2_HTTP_RAW_VLLM_Tools",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e5882d48-0bfa-40d2-b984-c88ce6a55bb8",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ttt0nkhw3r2tz3-8080.proxy.runpod.net/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"model\": \"mistralai/Mistral-7B-Instruct-v0.3\",\n    \"messages\": [\n        {\"role\": \"system\", \"content\": \"You are an AI assistant.\"},\n        {\"role\": \"user\", \"content\": \"What is the current stock price for MSFT?\"}\n    ],\n    \"tools\": [\n     {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"get_stock_price\",\n            \"description\": \"Use this function to get the current price of a stock.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"ticker\": {\n                        \"type\": \"string\",\n                        \"description\": \"The ticker symbol for the stock, e.g. GOOG\"\n                    }\n                },\n                \"required\": [\"ticker\"]\n            }\n        }\n    },\n     {\n        \"type\": \"function\",\n            \"function\": {\n            \"name\": \"get_dividend_date\",\n            \"description\": \"Use this function to get the next dividend payment date of a stock.\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"ticker\": {\n                        \"type\": \"string\",\n                        \"description\": \"The ticker symbol for the stock, e.g. GOOG\"\n                    }\n                },\n                \"required\": [\"ticker\"]\n            }\n        }\n    }\n],\n    \"tool_choice\": \"auto\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        220,
+        0
+      ],
+      "id": "c2c32fe6-b9c0-4b0c-9dd2-222631b1b6df",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a4eb2a46-fb5a-40cf-8a5b-0ccb682b845b",
+  "meta": {
+    "instanceId": "920cb5ca3de38fa2a2a1592b0c40fadea77e9a36b95dca7b272578056d96629c"
+  },
+  "id": "mdaOfFAxXTLT4H0R",
+  "tags": []
+}

@@ -1,0 +1,20 @@
+Name: Anna Kowalska
+Email: anna.kowalska@example.pl
+Phone: +48 501 555 105
+Born: 1992
+Nationality: Polish
+Marital status: -
+Photo: attached
+
+SUMMARY
+Robotics software engineer. 7 years of Python for robots in warehouses.
+
+EXPERIENCE
+2021 - now   Software Engineer, AutoStore Partner, Wroclaw
+             Tornado and asyncio APIs that send missions to 600 mobile robots.
+             PostgreSQL in production for the mission log; services run on Kubernetes (k3s).
+2019 - 2021  Robotics Engineer, Warsaw University of Technology lab
+             ROS 1 and ROS 2 navigation for mobile robots, Python and C++.
+
+LANGUAGES
+Polish (native), English (C1), Czech (B1)

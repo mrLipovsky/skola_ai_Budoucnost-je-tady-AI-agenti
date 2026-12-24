@@ -1,0 +1,18 @@
+# nginx in the frontend image. The nginx image fills in ${BACKEND_URL} when it
+# starts (from the Deployment's env), so the same image works in any cluster.
+server {
+    listen 8080;
+    root /usr/share/nginx/html;
+
+    # the API: the same /api path as the Vite dev server, so the app never changes
+    location /api/ {
+        proxy_pass ${BACKEND_URL};
+        proxy_buffering off;       # send each agent step to the browser at once
+        proxy_read_timeout 300s;   # a slow model turn is not an error
+    }
+
+    # the React app: every other path is index.html
+    location / {
+        try_files $uri /index.html;
+    }
+}

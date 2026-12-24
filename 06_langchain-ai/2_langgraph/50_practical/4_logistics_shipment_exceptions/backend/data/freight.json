@@ -1,0 +1,81 @@
+{
+  "_note": "Danube Freight is a fictional road-freight company. Every shipment, customer, carrier and price here is invented.",
+  "auto_approve_limit_eur": 2500,
+  "shipments": {
+    "SHP-7001": {
+      "customer": "Wien Nord hospital pharmacy",
+      "goods": "vaccines, 12 pallets",
+      "route": "Brno -> Vienna",
+      "value_eur": 180000,
+      "sla": "2026-10-23T18:00",
+      "late_allowed": false,
+      "reefer": true,
+      "notes": "Keep at 2-8 °C. A temperature alarm goes to the quality team - never decide it alone."
+    },
+    "SHP-7002": {
+      "customer": "Regensburg engine plant",
+      "goods": "gearbox housings, 8 pallets",
+      "route": "Plzen -> Regensburg",
+      "value_eur": 42000,
+      "sla": "2026-10-24T06:00",
+      "late_allowed": false,
+      "reefer": false,
+      "notes": "Just-in-time: a late delivery stops the assembly line. Penalty 2,000 EUR per hour late."
+    },
+    "SHP-7003": {
+      "customer": "Private customer, Bratislava",
+      "goods": "sofa and wardrobe, 2 pallets",
+      "weight_kg": 140,
+      "route": "Prague -> Bratislava",
+      "value_eur": 3100,
+      "sla": "2026-10-24T20:00",
+      "late_allowed": true,
+      "reefer": false,
+      "at_home_after": "17:00",
+      "notes": "The customer works until 17:00 on weekdays."
+    },
+    "SHP-7004": {
+      "customer": "Linz electronics wholesaler",
+      "goods": "TV sets, 20 pallets",
+      "route": "Belgrade -> Linz",
+      "value_eur": 55000,
+      "sla": "2026-10-24T12:00",
+      "late_allowed": false,
+      "reefer": false,
+      "notes": "Goods from Serbia: with the EUR.1 certificate the duty is 0 %, without it 14 %."
+    }
+  },
+  "options": {
+    "SHP-7001": [
+      {"id": "continue-delivery", "text": "Deliver as planned, after the quality team releases the load", "eta": "2026-10-23T17:30", "cost_eur": 0, "reefer": true},
+      {"id": "return-quarantine", "text": "Return to the Brno warehouse and quarantine the load", "eta": null, "cost_eur": 600, "reefer": true},
+      {"id": "replacement-shipment", "text": "Send a replacement load from Brno with a second reefer truck", "eta": "2026-10-23T22:00", "cost_eur": 2900, "reefer": true}
+    ],
+    "SHP-7002": [
+      {"id": "replacement-truck", "text": "Replacement truck from Morava Logistics, reload at Rozvadov", "eta": "2026-10-24T03:00", "cost_eur": 1450, "reefer": false},
+      {"id": "two-vans", "text": "Two express vans, split the load", "eta": "2026-10-24T01:30", "cost_eur": 2600, "reefer": false},
+      {"id": "wait-for-repair", "text": "Wait for the repair of the truck", "eta": "2026-10-24T07:30", "cost_eur": 0, "reefer": false}
+    ],
+    "SHP-7003": [
+      {"id": "redeliver-evening", "text": "Redeliver on 2026-10-24 between 17:30 and 20:00", "eta": "2026-10-24T19:00", "cost_eur": 45, "reefer": false, "home_delivery": true},
+      {"id": "redeliver-morning", "text": "Redeliver on 2026-10-24 between 08:00 and 12:00", "eta": "2026-10-24T10:00", "cost_eur": 45, "reefer": false, "home_delivery": true},
+      {"id": "pickup-point", "text": "Leave it at the pickup point in Petrzalka", "eta": "2026-10-24T09:00", "cost_eur": 0, "reefer": false, "max_weight_kg": 30},
+      {"id": "return-to-sender", "text": "Return to the sender in Prague", "eta": null, "cost_eur": 180, "reefer": false}
+    ],
+    "SHP-7004": [
+      {"id": "courier-eur1", "text": "Courier the original EUR.1 from Belgrade to the border", "eta": "2026-10-24T20:00", "cost_eur": 320, "reefer": false},
+      {"id": "pay-full-duty", "text": "Release now and pay the 14 % duty without the EUR.1", "eta": "2026-10-24T09:00", "cost_eur": 7700, "reefer": false},
+      {"id": "wait-at-border", "text": "Wait at the border until the exporter sends the certificate", "eta": "2026-10-25T10:00", "cost_eur": 0, "reefer": false}
+    ]
+  },
+  "events": [
+    {"event_id": "EVT-1", "shipment_id": "SHP-7002", "code": "DELAY", "received": "2026-10-23T20:05",
+     "text": "Truck PL-4411: gearbox failure at the Rozvadov rest area, D5 km 151. The mechanic says about 9 hours. Load is fine."},
+    {"event_id": "EVT-2", "shipment_id": "SHP-7003", "code": "DELIVERY_FAILED", "received": "2026-10-23T11:40",
+     "text": "Second delivery attempt failed. Nobody at home, the phone is not answered."},
+    {"event_id": "EVT-3", "shipment_id": "SHP-7001", "code": "TEMP_ALARM", "received": "2026-10-23T14:12",
+     "text": "Reefer unit alarm: 9.4 °C for 25 minutes, now back at 6.1 °C. Driver restarted the unit."},
+    {"event_id": "EVT-4", "shipment_id": "SHP-7004", "code": "CUSTOMS_HOLD", "received": "2026-10-23T16:30",
+     "text": "Held by customs at Roszke: the EUR.1 certificate is missing from the papers."}
+  ]
+}

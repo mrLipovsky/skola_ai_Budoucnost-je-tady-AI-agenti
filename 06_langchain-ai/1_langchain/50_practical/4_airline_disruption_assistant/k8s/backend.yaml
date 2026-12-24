@@ -1,0 +1,68 @@
+# The web server with the agent inside. A chat waits for the next message,
+# so this is a Deployment that never ends - not a Job.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend
+data:
+  # the AI gateway (ai-gateway repo, litellm/) on this Mac, seen from k3d on Podman.
+  # Docker Desktop: http://host.docker.internal:24000/v1 · a real cluster: your gateway's Service
+  LITELLM_BASE_URL: http://host.containers.internal:24000/v1
+  # an alias of the gateway - the gateway decides which engine answers
+  MODEL_NAME: unsloth-gemma4-e4b
+  # no password in the URLs - psycopg reads it from PGPASSWORD (below, from the Secret)
+  CHECKPOINT_URL: postgresql://airline@postgres:5432/airline
+  BOOKINGS_URL: postgresql://airline@postgres:5432/airline
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 2                       # any pod can continue any chat: the state is in Postgres
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: localhost/airline-backend:1.0
+          imagePullPolicy: IfNotPresent   # the nodes have it (k3d image import), no registry
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: backend
+            - secretRef:
+                name: model-api-key       # LITELLM_API_KEY
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+          readinessProbe:                 # no traffic until the database answers
+            httpGet:
+              path: /api/health
+              port: 8000
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}       # the model runs elsewhere - the agent itself is small
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 8000

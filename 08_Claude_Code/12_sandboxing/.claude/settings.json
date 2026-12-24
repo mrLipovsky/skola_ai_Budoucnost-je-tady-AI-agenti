@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "companyAnnouncements": ["We are in 12_sandboxing"],
+  "env": {
+    "DEMO_API_TOKEN": "demo-token-1234-not-a-real-secret"
+  },
+  "permissions": {
+    "allow": [
+      "Agent",
+      "Artifact",
+      "Cd",
+      "Edit",
+      "EnterWorktree",
+      "ExitPlanMode",
+      "Glob",
+      "Grep",
+      "KillShell",
+      "LSP",
+      "Monitor",
+      "MultiEdit",
+      "NotebookEdit",
+      "Read",
+      "ShareOnboardingGuide",
+      "Skill",
+      "TaskCreate",
+      "TaskGet",
+      "TaskList",
+      "TaskOutput",
+      "TaskStop",
+      "TaskUpdate",
+      "TodoWrite",
+      "ToolSearch",
+      "WebFetch",
+      "WebSearch",
+      "Workflow",
+      "Write"
+    ],
+    "ask": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf /)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~)",
+      "Bash(rm -rf ~/*)",
+      "Bash(sudo rm -rf:*)",
+
+      "Read(./secrets/**)",
+      "Edit(./migrations/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": ["docker compose *"],
+    "filesystem": {
+      "allowWrite": ["~/sandbox-lesson-allowed"],
+      "denyWrite": ["./migrations"],
+      "denyRead": ["./secrets"]
+    },
+    "network": {
+      "allowedDomains": [
+        "api.github.com",
+        "registry.npmjs.org",
+        "pypi.org",
+        "files.pythonhosted.org"
+      ],
+      "deniedDomains": ["pastebin.com"]
+    },
+    "credentials": {
+      "files": [
+        { "path": "~/.ssh", "mode": "deny" },
+        { "path": "~/.aws", "mode": "deny" }
+      ],
+      "envVars": [
+        { "name": "DEMO_API_TOKEN", "mode": "deny" }
+      ]
+    }
+  }
+}

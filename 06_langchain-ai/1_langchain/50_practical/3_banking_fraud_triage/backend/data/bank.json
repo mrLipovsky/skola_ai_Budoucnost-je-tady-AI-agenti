@@ -1,0 +1,188 @@
+{
+  "alerts": {
+    "ALR-1042": {
+      "customer_id": "C-1001",
+      "card_id": "CARD-4417",
+      "created": "2026-10-23 02:27",
+      "rule": "3 card-not-present payments in 12 minutes at new merchants, first one 1.00 EUR",
+      "rule_score": 87,
+      "flagged_transactions": ["T-9001", "T-9002", "T-9003"],
+      "status": "open"
+    },
+    "ALR-1043": {
+      "customer_id": "C-1002",
+      "card_id": "CARD-8820",
+      "created": "2026-10-22 19:41",
+      "rule": "Single payment above 2,000 EUR in a foreign country",
+      "rule_score": 64,
+      "flagged_transactions": ["T-9104"],
+      "status": "open"
+    },
+    "ALR-1044": {
+      "customer_id": "C-1003",
+      "card_id": "CARD-5530",
+      "created": "2026-10-23 03:16",
+      "rule": "3 ATM withdrawals abroad in 10 minutes, magnetic stripe (no chip)",
+      "rule_score": 91,
+      "flagged_transactions": ["T-9201", "T-9202", "T-9203"],
+      "status": "open"
+    },
+    "ALR-1045": {
+      "customer_id": "C-1004",
+      "card_id": "CARD-6612",
+      "created": "2026-10-22 20:49",
+      "rule": "First online payment above 1,000 EUR on this card",
+      "rule_score": 58,
+      "flagged_transactions": ["T-9301"],
+      "status": "open"
+    },
+    "ALR-1046": {
+      "customer_id": "C-1005",
+      "card_id": "CARD-7704",
+      "created": "2026-10-22 23:42",
+      "rule": "3 payments to a new crypto exchange in 25 hours",
+      "rule_score": 61,
+      "flagged_transactions": ["T-9401", "T-9402", "T-9403"],
+      "status": "open"
+    }
+  },
+  "customers": {
+    "C-1001": {
+      "name": "Petr Svoboda",
+      "home": "Prague, CZ",
+      "customer_since": "2014-03-02",
+      "segment": "retail",
+      "travel_notice": null,
+      "usual_device": "iPhone 15, Prague",
+      "phone_verified": true
+    },
+    "C-1002": {
+      "name": "Eva Dvorakova",
+      "home": "Brno, CZ",
+      "customer_since": "2019-06-18",
+      "segment": "retail premium",
+      "travel_notice": "Portugal, 2026-10-20 to 2026-10-30",
+      "usual_device": "iPhone 14, Brno",
+      "phone_verified": true
+    },
+    "C-1003": {
+      "name": "Jan Horak",
+      "home": "Ostrava, CZ",
+      "customer_since": "2011-09-14",
+      "segment": "retail",
+      "travel_notice": null,
+      "usual_device": "Samsung Galaxy S24, Ostrava",
+      "phone_verified": true
+    },
+    "C-1004": {
+      "name": "Marie Novotna",
+      "home": "Plzen, CZ",
+      "customer_since": "2017-01-23",
+      "segment": "retail",
+      "travel_notice": null,
+      "usual_device": "iPhone 13, Plzen",
+      "phone_verified": true
+    },
+    "C-1005": {
+      "name": "Tomas Benes",
+      "home": "Liberec, CZ",
+      "customer_since": "2023-05-02",
+      "segment": "retail",
+      "travel_notice": null,
+      "usual_device": "Pixel 8, Liberec",
+      "phone_verified": true
+    }
+  },
+  "cards": {
+    "CARD-4417": {"customer_id": "C-1001", "type": "debit", "last4": "4417", "status": "active"},
+    "CARD-8820": {"customer_id": "C-1002", "type": "credit", "last4": "8820", "status": "active"},
+    "CARD-5530": {"customer_id": "C-1003", "type": "debit", "last4": "5530", "status": "active"},
+    "CARD-6612": {"customer_id": "C-1004", "type": "credit", "last4": "6612", "status": "active"},
+    "CARD-7704": {"customer_id": "C-1005", "type": "debit", "last4": "7704", "status": "active"}
+  },
+  "transactions": {
+    "CARD-4417": [
+      {"id": "T-8801", "time": "2026-10-20 08:12", "merchant_id": "M-10", "amount_eur": 41.30, "country": "CZ", "channel": "chip"},
+      {"id": "T-8802", "time": "2026-10-20 18:40", "merchant_id": "M-11", "amount_eur": 12.90, "country": "CZ", "channel": "online"},
+      {"id": "T-8803", "time": "2026-10-21 07:55", "merchant_id": "M-12", "amount_eur": 1.20, "country": "CZ", "channel": "contactless"},
+      {"id": "T-8804", "time": "2026-10-21 19:02", "merchant_id": "M-10", "amount_eur": 63.75, "country": "CZ", "channel": "chip"},
+      {"id": "T-8805", "time": "2026-10-22 12:30", "merchant_id": "M-13", "amount_eur": 54.00, "country": "CZ", "channel": "contactless"},
+      {"id": "T-9001", "time": "2026-10-23 02:14", "merchant_id": "M-77", "amount_eur": 1.00, "country": "LT", "channel": "online"},
+      {"id": "T-9002", "time": "2026-10-23 02:19", "merchant_id": "M-77", "amount_eur": 1899.00, "country": "LT", "channel": "online"},
+      {"id": "T-9003", "time": "2026-10-23 02:26", "merchant_id": "M-91", "amount_eur": 1749.00, "country": "CY", "channel": "online"}
+    ],
+    "CARD-8820": [
+      {"id": "T-9101", "time": "2026-10-12 21:04", "merchant_id": "M-20", "amount_eur": 312.40, "country": "IE", "channel": "online"},
+      {"id": "T-9102", "time": "2026-10-20 14:22", "merchant_id": "M-21", "amount_eur": 38.50, "country": "PT", "channel": "contactless"},
+      {"id": "T-9103", "time": "2026-10-21 20:15", "merchant_id": "M-22", "amount_eur": 86.00, "country": "PT", "channel": "chip"},
+      {"id": "T-9104", "time": "2026-10-22 19:38", "merchant_id": "M-23", "amount_eur": 2350.00, "country": "PT", "channel": "chip"}
+    ],
+    "CARD-5530": [
+      {"id": "T-8901", "time": "2026-10-19 17:45", "merchant_id": "M-15", "amount_eur": 28.40, "country": "CZ", "channel": "chip"},
+      {"id": "T-8902", "time": "2026-10-20 12:02", "merchant_id": "M-14", "amount_eur": 100.00, "country": "CZ", "channel": "chip"},
+      {"id": "T-8903", "time": "2026-10-21 18:31", "merchant_id": "M-15", "amount_eur": 35.10, "country": "CZ", "channel": "contactless"},
+      {"id": "T-8904", "time": "2026-10-22 18:20", "merchant_id": "M-16", "amount_eur": 61.80, "country": "CZ", "channel": "chip"},
+      {"id": "T-9201", "time": "2026-10-23 03:05", "merchant_id": "M-30", "amount_eur": 400.00, "country": "BG", "channel": "magstripe"},
+      {"id": "T-9202", "time": "2026-10-23 03:09", "merchant_id": "M-30", "amount_eur": 400.00, "country": "BG", "channel": "magstripe"},
+      {"id": "T-9203", "time": "2026-10-23 03:14", "merchant_id": "M-30", "amount_eur": 300.00, "country": "BG", "channel": "magstripe"}
+    ],
+    "CARD-6612": [
+      {"id": "T-8951", "time": "2026-10-18 10:15", "merchant_id": "M-41", "amount_eur": 74.20, "country": "CZ", "channel": "contactless"},
+      {"id": "T-8952", "time": "2026-10-20 19:30", "merchant_id": "M-40", "amount_eur": 129.00, "country": "CZ", "channel": "online"},
+      {"id": "T-8953", "time": "2026-10-21 08:05", "merchant_id": "M-41", "amount_eur": 18.60, "country": "CZ", "channel": "contactless"},
+      {"id": "T-9301", "time": "2026-10-22 20:47", "merchant_id": "M-40", "amount_eur": 1499.00, "country": "CZ", "channel": "online"}
+    ],
+    "CARD-7704": [
+      {"id": "T-8971", "time": "2026-10-17 12:40", "merchant_id": "M-51", "amount_eur": 9.90, "country": "CZ", "channel": "online"},
+      {"id": "T-8972", "time": "2026-10-19 17:22", "merchant_id": "M-15", "amount_eur": 46.30, "country": "CZ", "channel": "chip"},
+      {"id": "T-8973", "time": "2026-10-20 07:58", "merchant_id": "M-12", "amount_eur": 1.20, "country": "CZ", "channel": "contactless"},
+      {"id": "T-9401", "time": "2026-10-21 23:10", "merchant_id": "M-50", "amount_eur": 89.00, "country": "MT", "channel": "online"},
+      {"id": "T-9402", "time": "2026-10-22 23:05", "merchant_id": "M-50", "amount_eur": 89.00, "country": "MT", "channel": "online"},
+      {"id": "T-9403", "time": "2026-10-22 23:40", "merchant_id": "M-50", "amount_eur": 89.00, "country": "MT", "channel": "online"}
+    ]
+  },
+  "logins": {
+    "C-1001": [
+      {"time": "2026-10-22 21:10", "device": "iPhone 15", "ip_country": "CZ", "event": "login"},
+      {"time": "2026-10-23 01:55", "device": "Android 14, Chrome", "ip_country": "NL", "event": "password reset by SMS code"},
+      {"time": "2026-10-23 01:58", "device": "Android 14, Chrome", "ip_country": "NL", "event": "login from new device"},
+      {"time": "2026-10-23 02:03", "device": "Android 14, Chrome", "ip_country": "NL", "event": "card details viewed"}
+    ],
+    "C-1002": [
+      {"time": "2026-10-20 13:02", "device": "iPhone 14", "ip_country": "PT", "event": "login"},
+      {"time": "2026-10-22 19:39", "device": "iPhone 14", "ip_country": "PT", "event": "payment approved in app (3-D Secure)"}
+    ],
+    "C-1003": [
+      {"time": "2026-10-22 22:40", "device": "Samsung Galaxy S24", "ip_country": "CZ", "event": "login"}
+    ],
+    "C-1004": [
+      {"time": "2026-10-22 20:44", "device": "iPhone 13", "ip_country": "CZ", "event": "login"},
+      {"time": "2026-10-22 20:47", "device": "iPhone 13", "ip_country": "CZ", "event": "payment approved in app (3-D Secure)"}
+    ],
+    "C-1005": [
+      {"time": "2026-10-21 23:08", "device": "Pixel 8", "ip_country": "CZ", "event": "login"},
+      {"time": "2026-10-22 23:03", "device": "Pixel 8", "ip_country": "CZ", "event": "login"},
+      {"time": "2026-10-22 23:38", "device": "Pixel 8", "ip_country": "CZ", "event": "login"}
+    ]
+  },
+  "merchants": {
+    "M-10": {"name": "Albert Supermarket", "category": "groceries", "country": "CZ", "risk_list": false},
+    "M-11": {"name": "Netflix", "category": "streaming", "country": "NL", "risk_list": false},
+    "M-12": {"name": "DPP Prague Transit", "category": "public transport", "country": "CZ", "risk_list": false},
+    "M-13": {"name": "Shell", "category": "fuel", "country": "CZ", "risk_list": false},
+    "M-20": {"name": "Ryanair", "category": "airline", "country": "IE", "risk_list": false},
+    "M-21": {"name": "Pingo Doce", "category": "groceries", "country": "PT", "risk_list": false},
+    "M-22": {"name": "Restaurante Ramiro", "category": "restaurant", "country": "PT", "risk_list": false},
+    "M-23": {"name": "Hotel Avenida Lisboa", "category": "hotel", "country": "PT", "risk_list": false},
+    "M-77": {"name": "TechNova Online", "category": "electronics", "country": "LT", "risk_list": false},
+    "M-91": {"name": "GiftCardHub", "category": "gift cards", "country": "CY", "risk_list": true, "risk_note": "3.1% chargeback rate, gift cards resell fast"},
+    "M-14": {"name": "Ceska sporitelna ATM Ostrava", "category": "atm", "country": "CZ", "risk_list": false},
+    "M-15": {"name": "Lidl", "category": "groceries", "country": "CZ", "risk_list": false},
+    "M-16": {"name": "MOL fuel station Ostrava-Poruba", "category": "fuel", "country": "CZ", "risk_list": false},
+    "M-30": {"name": "Euronet ATM Sofia Center", "category": "atm", "country": "BG", "risk_list": false},
+    "M-40": {"name": "Alza.cz", "category": "electronics", "country": "CZ", "risk_list": false},
+    "M-41": {"name": "Billa", "category": "groceries", "country": "CZ", "risk_list": false},
+    "M-50": {"name": "CoinFlux Exchange", "category": "crypto exchange", "country": "MT", "risk_list": false, "risk_note": "licensed in Malta; new merchant for this bank's customers"},
+    "M-51": {"name": "Spotify", "category": "streaming", "country": "SE", "risk_list": false}
+  }
+}
